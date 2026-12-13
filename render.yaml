@@ -1,0 +1,79 @@
+# Free-only deployment. Supply the isolated Atlas URI in Render's secret UI.
+# No local databases, model artifacts, or scientific caches are uploaded.
+services:
+  - type: web
+    name: agrivision-intelligence
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: ai-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: >-
+      sh -c 'exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT" --workers 1 --timeout-graceful-shutdown 65'
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: AGRISPHERE_ENV
+        value: production
+      - key: INTELLIGENCE_API_KEY
+        generateValue: true
+      - key: OPEN_METEO_NONCOMMERCIAL
+        value: "true"
+      - key: COMMODITY_PROVIDER
+        value: mandi
+      - key: RICE_RESEARCH_ENABLED
+        value: "false"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+
+  - type: web
+    name: agrivision-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: APP_URL
+        value: https://agrivision-tn.vercel.app
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTELLIGENCE_API_KEY
+        fromService:
+          name: agrivision-intelligence
+          type: web
+          envVarKey: INTELLIGENCE_API_KEY
+      # Use the actual public HTTPS science URL after Render assigns its name.
+      # Free services cannot receive traffic via Render's private network.
+      - key: INTELLIGENCE_URL
+        sync: false
+      - key: INTELLIGENCE_ALLOWED_ORIGIN
+        sync: false
+      - key: EMAIL_ENABLED
+        value: "false"
+      - key: EMAIL_MODE
+        value: smtp
+      - key: FARM_PLAN_EMAIL_ENABLED
+        value: "false"
+      - key: FARM_PLAN_OLLAMA_ENABLED
+        value: "false"
+      - key: RICE_RESEARCH_ENABLED
+        value: "false"
