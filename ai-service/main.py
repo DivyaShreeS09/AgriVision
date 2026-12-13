@@ -13,7 +13,7 @@ from rice_research import demonstration as rice_demonstration
 def production():
     return os.getenv("AGRISPHERE_ENV", os.getenv("NODE_ENV","")).lower()=="production"
 
-app=FastAPI(title="AgriSphere scientific processing",version="2.0")
+app=FastAPI(title="AgriVision scientific processing",version="2.0")
 @app.middleware("http")
 async def internal_only(request:Request,call_next):
     from starlette.responses import JSONResponse
@@ -36,7 +36,7 @@ def health():
     if production() and len(os.getenv("INTELLIGENCE_API_KEY",""))<32:
         from starlette.responses import JSONResponse
         return JSONResponse(status_code=503,content={"status":"unavailable","reason":"Internal authentication is not configured"})
-    return {"service":"AgriSphere intelligence","status":"healthy","yield_artifact_present":artifact_path().is_file()}
+    return {"service":"AgriVision intelligence","status":"healthy","yield_artifact_present":artifact_path().is_file()}
 
 @app.post("/weather")
 def weather_endpoint(data:WeatherRequest):

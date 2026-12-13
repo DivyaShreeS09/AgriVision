@@ -95,16 +95,17 @@ app.use("/api/loans", (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  res.send("AgriSphere Backend API Running");
+  res.send("AgriVision Backend API Running");
 });
 
 app.get("/health", (req, res) => {
   const ready = mongoose.connection.readyState === 1;
 
   res.status(ready ? 200 : 503).json({
-    service: "AgriSphere Backend",
+    service: "AgriVision Backend",
     status: ready ? "healthy" : "unavailable",
-    database: ready ? "connected" : "disconnected"
+    database: ready ? "connected" : "disconnected",
+    ...(process.env.ACCEPTANCE_DATABASE ? { acceptance_mode: true } : {})
   });
 });
 
@@ -118,8 +119,13 @@ let stopWorkers=[];
 async function start() {
   const port = Number(process.env.PORT || 5000);
   if (!Number.isInteger(port) || port<1 || port>65535) throw new Error("Invalid backend port");
+  const acceptanceDatabase = process.env.ACCEPTANCE_DATABASE;
+  if (acceptanceDatabase && !/^agrisphere_test_[a-f0-9]{16}$/.test(acceptanceDatabase)) {
+    throw new Error("Acceptance database must use a unique agrisphere_test_ name");
+  }
   await mongoose.connect(process.env.MONGO_URI, {
-    serverSelectionTimeoutMS: 5000
+    serverSelectionTimeoutMS: 5000,
+    ...(acceptanceDatabase ? { dbName: acceptanceDatabase } : {})
   });
 
   console.log("MongoDB Connected Successfully");
