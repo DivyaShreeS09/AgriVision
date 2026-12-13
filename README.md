@@ -1171,22 +1171,6 @@ Sathyabama Institute of Science and Technology, Chennai.
 
 ---
 
-## 🤝 Contributions
-
-Suggestions, reproducible issue reports and improvements related to agricultural intelligence, accessibility, scientific computing and sustainable agriculture are welcome.
-
-Please respect the privacy, attribution and dataset-specific usage requirements of the project.
-
----
-
-## 📜 License
-
-The repository does not currently specify a dedicated repository-wide open-source license.
-
-Third-party dependencies, images, datasets and scientific resources retain their respective licenses and usage conditions.
-
----
-
 <div align="center">
 
 # 🌾 AgriVision
