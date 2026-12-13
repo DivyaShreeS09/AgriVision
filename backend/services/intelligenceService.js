@@ -1,15 +1,19 @@
 ﻿async function intelligence(path,body) {
   const base = new URL(process.env.INTELLIGENCE_URL || "http://127.0.0.1:8000");
-  if (base.protocol !== "http:" || !["127.0.0.1","localhost","[::1]"].includes(base.hostname)
+  const local = base.protocol === "http:" && ["127.0.0.1","localhost","[::1]"].includes(base.hostname);
+  const hosted = base.protocol === "https:" && base.origin === process.env.INTELLIGENCE_ALLOWED_ORIGIN;
+  if ((!local && !hosted)
       || base.username || base.password || base.pathname !== "/" || base.search || base.hash
       || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
-    throw Object.assign(new Error("Internal intelligence service must use a loopback URL"),{status:503});
+    throw Object.assign(new Error("Scientific service URL is not explicitly authorized"),{status:503});
   }
-  const response = await fetch(new URL(path,base), {
+  const destination = new URL(path,base);
+  if (destination.origin !== base.origin) throw Object.assign(new Error("Invalid scientific service path"),{status:503});
+  const response = await fetch(destination, {
     method:body ? "POST" : "GET", redirect:"error",
     headers:{"Content-Type":"application/json","X-Intelligence-Key":process.env.INTELLIGENCE_API_KEY||""},
     body:body ? JSON.stringify(body) : undefined,
-    signal:AbortSignal.timeout(path.endsWith("/process")?55000:path==="/climate-comparison"?50000:28000),
+    signal:AbortSignal.timeout(process.env.RENDER === "true" ? 110000 : path.endsWith("/process")?55000:path==="/climate-comparison"?50000:28000),
   });
   const reader=response.body?.getReader();
   if (!reader) throw new Error("Missing scientific service response");
