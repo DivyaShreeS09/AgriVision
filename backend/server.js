@@ -123,7 +123,10 @@ async function start() {
   if (acceptanceDatabase && !/^agrisphere_test_[a-f0-9]{16}$/.test(acceptanceDatabase)) {
     throw new Error("Acceptance database must use a unique agrisphere_test_ name");
   }
-  await mongoose.connect(process.env.MONGO_URI, {
+  const mongoUri = acceptanceDatabase
+    ? process.env.ACCEPTANCE_MONGO_URI || process.env.MONGO_URI
+    : process.env.MONGO_URI;
+  await mongoose.connect(mongoUri, {
     serverSelectionTimeoutMS: 5000,
     ...(acceptanceDatabase ? { dbName: acceptanceDatabase } : {})
   });
