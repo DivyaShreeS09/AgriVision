@@ -1,416 +1,740 @@
-# 🌱 AgriSphere
+<div align="center">
 
-### AI-Powered Digital Agriculture & Farm Intelligence Platform
+# 🌾 AgriVision
 
-> **An intelligent agriculture ecosystem connecting farm monitoring, AI-driven crop intelligence, agricultural finance, digital marketplaces, and farmer decision support in one platform.**
+### AI-Powered Agricultural Intelligence & Digital Farming Ecosystem
 
-AgriSphere is a full-stack digital agriculture platform designed to bring together the major parts of the agricultural ecosystem — **farm management, crop intelligence, financial access, digital crop trading, wallets, notifications, collaboration, and data-driven decision support**.
+**Beyond the field. Ahead of the future.**
 
-The platform is structured as a modular system with a **Next.js frontend**, **Node.js/Express backend**, **MongoDB data layer**, and a dedicated **FastAPI AI intelligence service**.
+An integrated agricultural intelligence platform empowering farmers through satellite monitoring, climate analytics, crop planning, market intelligence, financial education and evidence-driven decision support.
+
+**Monitor · Understand · Predict · Plan · Trade · Act**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+
+**Built with a Tamil Nadu-first approach to intelligent and sustainable agriculture.**
+
+</div>
 
 ---
 
-# 🎯 Vision
+## 🌍 Overview
 
-Agriculture involves much more than crop cultivation.
+Agriculture is an interconnected ecosystem involving land, crops, climate, water, markets, logistics and financial decisions.
 
-Farmers need to manage:
+AgriVision brings these elements together within a unified digital platform, transforming agricultural observations into understandable insights and actionable farm-management workflows.
 
-* 🌾 Land and crops
-* 🛰️ Farm intelligence
-* 📊 Production and yield
-* 💰 Agricultural finance
-* 🏦 Loans and credit
-* 🛒 Buyers and marketplaces
-* 💳 Payments and wallets
-* 🤝 Collaboration
-* 🔔 Notifications and alerts
+The platform combines geospatial computing, machine learning, historical agricultural records, external data services and structured decision support to help farmers understand their fields and make better-informed decisions.
 
-AgriSphere aims to connect these workflows into a **single digital ecosystem**.
+Unlike an isolated crop-prediction application, AgriVision connects the entire agricultural decision-making process.
 
-```text
-                         🌱 AGRISPHERE
-                              │
-       ┌──────────────────────┼──────────────────────┐
-       │                      │                      │
-       ▼                      ▼                      ▼
-  🌾 Farm Intelligence   💰 Financial Access    🛒 Digital Market
-       │                      │                      │
-       ▼                      ▼                      ▼
-   Crop Health            Credit Score          Crop Listings
-   Yield Forecast         Loan Management       Auctions
-   Growth Analysis        Wallet               Buyers
-       │                      │                      │
-       └──────────────────────┼──────────────────────┘
-                              │
-                              ▼
-                     🤖 AI Decision Support
-                              │
-                              ▼
-                       👨‍🌾 Farmer Ecosystem
+```mermaid
+flowchart TD
+    A[AgriVision] --> B[Farm Intelligence]
+    A --> C[Climate Intelligence]
+    A --> D[Market Intelligence]
+    A --> E[Financial Planning]
+    B --> F[Satellite Observations]
+    B --> G[Crop and Soil Analysis]
+    C --> H[Weather and Rainfall]
+    C --> I[Crop Water Balance]
+    D --> J[Commodity Prices]
+    D --> K[Buyer Matching and Auctions]
+    E --> L[Profitability Scenarios]
+    F --> M[Farm Digital Twin]
+    G --> M
+    H --> M
+    I --> M
+    J --> M
+    L --> M
+    M --> N[Adaptive Action Plans]
+    N --> O[Farmer Decision Support]
 ```
 
 ---
 
-# ✨ Core Capabilities
+## 🎯 Project Objectives
 
-## 🌾 Farm Management
-
-AgriSphere provides a dedicated farm-management layer for organizing farmer and farm information.
-
-The backend contains dedicated farm models, controllers, and routes for this functionality.
+- Digitize agricultural land and farm-management workflows.
+- Make satellite-derived agricultural observations accessible to farmers.
+- Integrate weather, climate, soil and market evidence into farm assessments.
+- Support scientifically responsible agricultural machine learning.
+- Help farmers explore crop profitability and market opportunities.
+- Convert agricultural intelligence into practical action plans.
+- Improve accessibility through English and Tamil interfaces.
+- Contribute to sustainable agriculture and climate adaptation.
 
 ---
 
-## 🤖 AI Farm Intelligence
+## ✨ Core Capabilities
 
-The AI service provides multiple agricultural intelligence capabilities.
+| Module | Capabilities |
+|---|---|
+| Farm Management | Interactive maps, field boundaries, area calculation and crop profiles |
+| Satellite Intelligence | Sentinel-2 and Landsat observations, spectral indices and temporal comparisons |
+| Crop Intelligence | Seasonal crop calendars, planting profiles and vegetation trends |
+| Climate Intelligence | Weather forecasts, historical climate comparisons and rainfall context |
+| Soil Intelligence | Soil properties, texture classification and uncertainty |
+| Water Intelligence | Rainfall, evapotranspiration and crop-water balance analysis |
+| Yield Intelligence | Historical regional yield estimation and model validation |
+| Farm Digital Twin | Evidence snapshots, farmer notes and adaptive action plans |
+| Market Intelligence | Dated commodity prices, historical arrivals and market comparisons |
+| Agricultural Marketplace | Listings, buyer matching, reservations and auctions |
+| Supply Chain | Simulated order traceability and fulfillment records |
+| Financial Education | Seasonal budgets, profitability and break-even calculations |
+| Collaboration | Action rooms, meetings, tasks and decision tracking |
+| Notifications | In-app alerts and optional email workflows |
+| Accessibility | Responsive layouts and English/Tamil language support |
 
-### Yield Prediction
+---
 
-The AI service uses a **Random Forest Regressor** for baseline yield prediction using agricultural features including:
+## 🌾 Intelligent Farm Management
 
-* Soil moisture
-* Temperature
-* Nitrogen level
-* Farm size
+AgriVision provides an interactive environment for managing agricultural fields.
 
-The current implementation trains a baseline model during service startup.
+### Key features
+
+- Farm creation and ownership management.
+- Interactive geographic field mapping.
+- Polygon-based boundary drawing.
+- Server-side area calculation.
+- Crop identification and planting profiles.
+- Farm-specific soil and environmental information.
+- Historical observations and field notes.
+- Personalized farm assessments.
+
+Each farm becomes the foundation for its own intelligence workspace.
 
 ```text
-Soil Moisture
-      +
-Temperature
-      +
-Nitrogen
-      +
-Farm Size
-      │
-      ▼
-Random Forest
-      │
-      ▼
-Predicted Yield
-      │
-      ├── Productivity Status
-      ├── Estimated Value
-      └── Health Status
+Farm Boundary
+      ↓
+Geographic Coordinates
+      ↓
+Crop Profile + Environmental Evidence
+      ↓
+Farm Assessment
+      ↓
+Personalized Action Plan
 ```
 
 ---
 
-## 🌿 Crop Health Analysis
+## 🛰️ Satellite & Remote Sensing Intelligence
 
-AgriSphere includes an AI endpoint for crop-health analysis using NDVI-related inputs and soil-moisture information.
+AgriVision processes genuine publicly accessible satellite acquisitions rather than generating artificial vegetation measurements.
 
-The service calculates:
+### Supported satellite missions
 
-* Average NDVI
-* Normalized moisture stress
-* Health status
-* Pest-risk indication
-* Agricultural recommendations
+| Mission | Application |
+|---|---|
+| Sentinel-2 | High-resolution vegetation and environmental monitoring |
+| Landsat | Historical and multi-temporal land observation |
 
-The current baseline logic classifies crop condition using NDVI thresholds and derives moisture stress from soil moisture.
+### Supported spectral indices
 
-```text
-NDVI Values
-     │
-     ▼
-Average NDVI
-     │
-     ├── High NDVI → Peak Biomass
-     │
-     ├── Normal    → Standard Growth
-     │
-     └── Low NDVI  → Chlorophyll Deficiency
+| Index | Full Name | Application |
+|---|---|---|
+| NDVI | Normalized Difference Vegetation Index | Vegetation activity and greenness |
+| NDWI | Normalized Difference Water Index | Surface-water identification |
+| NDMI | Normalized Difference Moisture Index | Vegetation moisture characteristics |
+| EVI | Enhanced Vegetation Index | Vegetation monitoring |
+| SAVI | Soil-Adjusted Vegetation Index | Vegetation analysis accounting for soil background |
+| NDBI | Normalized Difference Built-up Index | Built-up surface characteristics |
+
+### Processing pipeline
+
+```mermaid
+flowchart LR
+    A[Farm Boundary] --> B[Satellite Catalogue]
+    B --> C[Acquisition Selection]
+    C --> D[Multispectral Raster Processing]
+    D --> E[Cloud and Invalid Pixel Masking]
+    E --> F[Spatial Alignment and Clipping]
+    F --> G[Spectral Index Calculation]
+    G --> H[Field Statistics]
+    G --> I[Geospatial Preview]
+    H --> J[Historical Monitoring]
+    I --> J
 ```
 
+### Advanced monitoring
+
+- Satellite acquisition discovery.
+- Cloud and shadow masking.
+- Farm-boundary raster clipping.
+- Valid-pixel coverage assessment.
+- Per-index statistics.
+- Georeferenced map overlays.
+- Date-based satellite filtering.
+- Side-by-side acquisition comparison.
+- Independent map zoom controls.
+- Paginated historical observations.
+- Persistent satellite collection checkpoints.
+- Owner-controlled scheduled collection.
+
+Satellite indicators provide evidence for field investigation. They are not standalone diagnoses of crop diseases, pests or nutrient deficiencies.
+
 ---
 
-## 📈 Growth Forecasting
+## 🌦️ Weather & Climate Intelligence
 
-The AI service provides an NDVI growth-forecast endpoint.
+AgriVision combines current modeled weather, forecasts and historical climate information.
 
-Historical NDVI values are used to estimate a trend, which is then projected over the requested forecast period.
+### Weather insights
 
-```text
-Historical NDVI
-       │
-       ▼
-Trend Calculation
-       │
-       ▼
-Future NDVI Projection
-       │
-       ├── Positive
-       ├── Stagnant
-       └── Declining
+- Temperature.
+- Relative humidity.
+- Rainfall and precipitation.
+- Wind conditions.
+- Hourly and daily weather estimates.
+- Historical weather observations from reanalysis products.
+- Crop-linked weather history.
+
+### Climate analytics
+
+- Matched historical climate periods.
+- Rainfall differences and shortfalls.
+- One-, three- and six-month rainfall comparisons.
+- Historical rainfall percentiles.
+- Seasonal climate context.
+- Historical station-based evaluation.
+
+ERA5 climate estimates have been independently compared against historical NOAA station observations in Chennai and Coimbatore.
+
+These comparisons help communicate regional biases and uncertainty rather than presenting modeled estimates as exact farm-level measurements.
+
+---
+
+## 💧 Crop Water Intelligence
+
+AgriVision connects rainfall and reference evapotranspiration with agricultural planning.
+
+### Capabilities
+
+- Seven-day and thirty-day rainfall summaries.
+- Reference evapotranspiration analysis.
+- Crop-water balance calculations.
+- Planting-linked weather history.
+- Crop-specific reference coefficients.
+- Flooded-rice reference water-use calculations.
+- Rainfall shortfall and heavy-rain field checks.
+
+Water-balance results require sufficiently complete source observations.
+
+The resulting estimates support field inspection and planning rather than prescribing irrigation quantities without local validation.
+
+---
+
+## 🌱 Soil Intelligence
+
+Soil information is retrieved from ISRIC SoilGrids.
+
+### Supported soil properties
+
+- Soil pH.
+- Sand content.
+- Silt content.
+- Clay content.
+- Soil organic carbon.
+- Soil texture classification.
+- Property uncertainty intervals.
+
+The platform distinguishes modeled soil estimates from directly measured soil samples and does not fabricate values when provider coverage is unavailable.
+
+---
+
+## 📅 Crop Planning & Growth Intelligence
+
+AgriVision integrates crop-specific agricultural references into seasonal planning.
+
+Features include:
+
+- Tamil Nadu-oriented crop calendars.
+- Planting and estimated growth-stage dates.
+- Crop-specific water requirements.
+- Historical vegetation trends.
+- Satellite-derived growth monitoring.
+- NDVI forecasting with historical evaluation.
+- Weather-linked crop planning.
+
+Forecasts are withheld when observations are insufficient, stale or fail the implemented evaluation requirements.
+
+Crop calendar references include publicly available agricultural guidance from Tamil Nadu Agricultural University.
+
+---
+
+## 📈 Agricultural Yield Intelligence
+
+The yield-research pipeline uses regional historical agricultural records rather than unrestricted predictions from synthetic training samples.
+
+```mermaid
+flowchart TD
+    A[Official Agricultural Reports] --> B[Source Verification]
+    B --> C[Table and Record Extraction]
+    C --> D[Crop, Season and Unit Normalization]
+    D --> E[District Boundary Reconciliation]
+    E --> F[Authorized Training Dataset]
+    F --> G[Statistical Baseline and Ridge Regression]
+    G --> H[Temporal and Geographic Evaluation]
+    H --> I{Release Criteria Met?}
+    I -->|Yes| J[Validated Model Artifact]
+    I -->|No| K[Research Only]
 ```
 
+### Research methodology
+
+- Historical district-level agricultural records.
+- Explicit dataset provenance and licensing.
+- Unit and district validation.
+- District-median reference baselines.
+- Ridge regression.
+- Chronological evaluation.
+- Geographic holdout evaluation.
+- Model artifact validation.
+- Supported-domain checks.
+
+### Historical model evaluation
+
+The locally evaluated historical model reported:
+
+| Metric | Result |
+|---|---:|
+| Temporal holdout MAE | 919.47 kg/ha |
+| Temporal holdout RMSE | 1,191.62 kg/ha |
+| Temporal holdout R² | 0.5106 |
+| District-median baseline MAE | 981.11 kg/ha |
+| Geographic holdout MAE | 932.31 kg/ha |
+
+The existing validated reference is limited to **2014**.
+
+Modern official agricultural reports are being processed through a reproducible extraction and reconciliation pipeline. A contemporary yield model requires authorized, normalized multi-year records and independent evaluation.
+
+Model artifacts that are not authorized for redistribution are excluded from the public repository. A compatible validated artifact must be installed before yield estimation is available.
+
 ---
 
-# 💳 Agricultural Credit Intelligence
+## 🧠 Farm Digital Twin & Adaptive Decision Support
 
-One of AgriSphere's major components is its agriculture-focused financial layer.
+The farm digital twin maintains a structured representation of farm evidence and decisions.
 
-The AI service calculates a credit score using:
+### Evidence sources
 
-* Annual income
-* Average yearly yield value
-* Previous loan defaults
+- Satellite observations.
+- Crop profiles.
+- Rainfall and weather information.
+- Crop-water estimates.
+- Compatible market reports.
+- Farmer-recorded observations.
 
-The current implementation produces a score between **300 and 850**, assigns a risk category, determines loan eligibility, and calculates a recommended maximum loan amount.
+### Adaptive planning workflow
 
-```text
-Farmer Financial Data
-          │
-          ▼
-    Credit Algorithm
-          │
-          ▼
-     Credit Score
-          │
-    ┌─────┼─────┐
-    ▼     ▼     ▼
-   Low   Medium High
-   Risk   Risk  Risk
-          │
-          ▼
-   Loan Eligibility
+```mermaid
+flowchart TD
+    A[Farm Evidence] --> B[Evidence Snapshot]
+    B --> C[Farm Assessment]
+    C --> D[Prioritized Field Checks]
+    D --> E[Farmer Review]
+    E --> F[Approve / Dismiss / Complete]
+    F --> G[Decision History]
+    G --> H[Updated Evidence]
+    H --> B
 ```
 
-### Current Credit Tiers
+### Key features
 
-|   Score | Risk   |
-| ------: | ------ |
-| 720–850 | Low    |
-| 600–719 | Medium |
-| 300–599 | High   |
+- Private farm evidence snapshots.
+- Farmer notes and observation history.
+- Prioritized field checks.
+- Approval, dismissal and completion workflows.
+- Adaptive reassessment when relevant evidence changes.
+- Stale-evidence detection.
+- Opt-in notifications.
+- Persistent decision history.
+- Optional local language-model assistance.
+- Deterministic fallback when model assistance is unavailable.
 
-The service also categorizes qualifying users into a Gold or Standard tier.
-
-> **Note:** The current credit model is an application-level algorithmic baseline, not a production banking credit bureau model.
-
----
-
-# 🏦 Loan Management
-
-The backend contains a dedicated loan module with:
-
-* Loan model
-* Loan controller
-* Loan routes
-
-This allows the platform architecture to support farmer financing workflows alongside the AI credit layer.
+The system preserves farmer decisions and associates recommendations with attributable evidence.
 
 ---
 
-# 🛒 Digital Agricultural Marketplace
+## 🔬 Crop Image Research
 
-AgriSphere includes a marketplace layer connecting agricultural producers and buyers.
+AgriVision includes an experimental rice-leaf image classification research module.
 
-The backend contains dedicated marketplace and crop-listing components.
+### Research features
 
-### Marketplace Concepts
+- Licensed benchmark images.
+- Held-out evaluation.
+- Candidate model comparison.
+- Explicit abstention when model confidence is insufficient.
+- Independent out-of-scope image assessment.
+- Browser-side photograph validation.
 
-```text
-Farmer
-   │
-   ▼
-Crop Listing
-   │
-   ▼
-Marketplace
-   │
-   ├── Buyer Discovery
-   ├── Crop Transactions
-   └── Auction
-          │
-          ▼
-       Buyer
+Farmer-uploaded photographs remain in the browser during the current photo-check workflow.
+
+The rice classification research module is not released as a field disease-diagnosis service. Independent expert-labeled field validation is required before operational use.
+
+---
+
+## 📊 Agricultural Market Intelligence
+
+AgriVision integrates dated agricultural market reports and historical market archives.
+
+### Live and historical market insights
+
+- Reported minimum, modal and maximum wholesale prices.
+- Commodity discovery.
+- State and district filtering.
+- Historical market observations.
+- Market-specific price comparisons.
+- Variety and grade compatibility.
+- INR per quintal and INR per kilogram conversions.
+- Historical arrival comparisons.
+- Transport-adjusted market price comparisons.
+- Source attribution and observation dates.
+
+### Historical Tamil Nadu market dataset
+
+| Metric | Coverage |
+|---|---:|
+| Underlying daily reports | 20,131 |
+| Commodities | 12 |
+| Markets | 26 |
+| Districts | 15 |
+| Archive coverage through | 28 September 2026 |
+
+The distributed historical market summary is checksum-verified and derived from attributable source reports.
+
+Market arrivals represent quantities arriving at markets. They are not equivalent to completed sales or actual traded volumes.
+
+Price and arrival forecasts are released only when applicable validation requirements are satisfied.
+
+---
+
+## 🛒 Agricultural Marketplace
+
+The marketplace connects farmer inventory with buyer requirements.
+
+### Features
+
+- Agricultural crop listings.
+- Farm-linked inventory.
+- Buyer discovery.
+- Consent-based buyer recommendations.
+- Crop, district and grade matching.
+- Inventory reservations.
+- Order status tracking.
+- Authorized cancellation and stock restoration.
+- Marketplace notifications.
+
+```mermaid
+flowchart LR
+    A[Farmer] --> B[Crop Listing]
+    B --> C[Buyer Discovery]
+    C --> D[Reservation]
+    D --> E[Order Workflow]
+    E --> F[Dispatch]
+    F --> G[Delivery Record]
 ```
 
----
-
-# 🔨 Auction System
-
-The platform contains dedicated auction models, controllers, and routes for agricultural trading.
-
-This allows crop listings to support competitive buyer participation rather than relying only on fixed-price transactions.
+Marketplace transactions currently operate as simulated workflows. They do not execute actual commercial payments.
 
 ---
 
-# 💰 Digital Wallet
+## 🔨 Agricultural Auctions
 
-AgriSphere includes a wallet and transaction layer.
+AgriVision supports interactive auction workflows for agricultural listings.
 
-The backend contains:
+- Auction creation.
+- Buyer participation.
+- Bid submission.
+- Concurrent bid handling.
+- Current highest-bid tracking.
+- Auction status filtering.
+- Real-time updates through Socket.IO.
 
-* Wallet model
-* Transaction model
-* Wallet routes
-* Wallet controller
-
-The frontend also includes Razorpay integration support through `react-razorpay`, while the backend includes the Razorpay SDK.
-
----
-
-# 🔔 Notifications
-
-The platform includes a dedicated notification system for communicating important platform events to users.
-
-The backend contains notification models, controllers, and routes.
+Auction functionality demonstrates digital agricultural trading without transferring actual funds.
 
 ---
 
-# 🤝 Action Room
+## 🚚 Supply Chain Traceability
 
-AgriSphere includes an **Action Room** architecture designed around actionable tasks and decisions.
+The supply-chain module provides structured event histories for simulated agricultural orders.
 
-The backend contains:
+Traceable events include:
 
-```text
-ActionRoom
-ActionTask
-ActionDecision
+- Listing creation.
+- Inventory reservations.
+- Order updates.
+- Dispatch.
+- Delivery.
+- Cancellation.
+- Stock restoration.
+
+Authorized event tracking and idempotent updates help prevent duplicate records and repeated inventory restoration.
+
+---
+
+## 💰 Financial Planning & Economic Intelligence
+
+AgriVision helps users explore agricultural economic scenarios.
+
+### Farm-specific profitability
+
+- Cultivated area.
+- Compatible market price references.
+- User-entered production costs.
+- User-entered yield assumptions.
+- Transportation expenses.
+- Expected revenue.
+- Gross margin.
+- Break-even price.
+- Break-even yield.
+
+### Financial education
+
+- Conservative, reference and favorable scenarios.
+- Fictional repayment schedules.
+- Interest calculations.
+- Document-completeness exercises.
+- Illustrative financial institution dashboards.
+
+These modules are educational planning tools and do not offer actual lending decisions, banking credit scores, financial transfers or regulated payment services.
+
+Wallet actions remain disabled.
+
+---
+
+## 🤝 Collaboration & Action Rooms
+
+AgriVision supports structured collaboration between platform users.
+
+### Action Room capabilities
+
+- Dedicated collaborative workspaces.
+- Action items and assigned tasks.
+- Decision records.
+- Meeting coordination.
+- Task completion.
+- Shared agricultural planning.
+- Account-scoped access control.
+
+Insights can be converted into structured activities, supporting the transition from agricultural data to practical decisions.
+
+---
+
+## 🔔 Notifications & Communication
+
+- Real-time in-app notifications.
+- Farm-plan change notifications.
+- Notification read-status persistence.
+- Account-scoped event delivery.
+- Optional email verification.
+- Optional password recovery.
+- Consent-based farm-plan email.
+- Durable email recovery queue.
+
+Email delivery requires an appropriately configured transport. Local Mailpit support is provided for development and testing.
+
+---
+
+## 🎨 User Experience
+
+AgriVision uses a modern agriculture-focused visual identity designed to make complex information more approachable.
+
+### Interface characteristics
+
+- Responsive multi-page workspace.
+- Interactive field maps.
+- Geospatial satellite overlays.
+- Data visualization and comparative charts.
+- Light and dark themes.
+- Motion-enhanced navigation.
+- English and Tamil interfaces.
+- Keyboard-accessible controls and chart tables.
+- Source, observation-date and uncertainty disclosures.
+- Explicit loading, unavailable-data and error states.
+
+The interface is designed to communicate agricultural evidence without requiring users to interpret raw API responses.
+
+Full native-language and assistive-technology acceptance remain ongoing.
+
+---
+
+## 🌐 Sustainable Development Goals
+
+AgriVision's capabilities align with six United Nations Sustainable Development Goals.
+
+| SDG | Goal | AgriVision's Contribution |
+|---|---|---|
+| 2 | Zero Hunger | Crop planning, field monitoring and agricultural productivity research |
+| 6 | Clean Water and Sanitation | Rainfall, evapotranspiration and crop-water balance analysis |
+| 8 | Decent Work and Economic Growth | Market information, buyer discovery and profitability planning |
+| 12 | Responsible Consumption and Production | Production planning and simulated distribution traceability |
+| 13 | Climate Action | Weather intelligence, historical climate context and adaptation planning |
+| 15 | Life on Land | Vegetation monitoring, soil intelligence and land observation |
+
+These connections describe the platform's intended contribution. Measurable farm-level sustainability outcomes require field studies.
+
+Source: [United Nations Sustainable Development Goals](https://sdgs.un.org/goals)
+
+---
+
+## 🏗️ System Architecture
+
+AgriVision follows a modular three-service architecture.
+
+```mermaid
+flowchart TB
+    U[Farmers and Agricultural Users]
+    U --> F[Next.js Frontend]
+
+    F -->|REST API / Socket.IO| B[Node.js and Express Backend]
+
+    B --> D[(MongoDB)]
+    B -->|Authenticated Internal Requests| I[FastAPI Scientific Service]
+
+    B --> W[Background Workers]
+    W --> D
+    W --> I
+
+    I --> S[Satellite Processing]
+    I --> C[Weather and Climate]
+    I --> SO[Soil Intelligence]
+    I --> Y[Yield and Forecast Models]
+    I --> M[Commodity Providers]
+
+    S --> E[External Data Sources]
+    C --> E
+    SO --> E
+    M --> E
+
+    B --> A[Farm Assessment and Decision Support]
+    A --> D
 ```
 
-models along with dedicated controllers and routes.
+### Architecture principles
 
-This provides a foundation for converting agricultural intelligence into structured actions rather than only displaying analytics.
-
----
-
-# 📅 Meetings & Collaboration
-
-The platform contains meeting-related models and routes, including:
-
-* Meetings
-* Meeting tasks
-* Meeting controllers
-* Meeting routes
-
-This provides a collaboration layer for coordinating agricultural activities and decisions.
+- Separation of presentation, application and scientific-processing layers.
+- Authenticated internal intelligence requests.
+- Persistent database-backed workflows.
+- Independent scientific validation.
+- Source-attributed agricultural data.
+- Modular external-provider integration.
+- Explicit handling of missing evidence.
+- Controlled background processing.
 
 ---
 
-# 🏗️ System Architecture
+## 🧩 Technology Stack
 
-AgriSphere follows a modular three-service architecture:
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| Next.js 16 | Application framework |
+| React 19 | Interactive interfaces |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Responsive styling |
+| Framer Motion | Interface transitions and animation |
+| Leaflet | Interactive maps |
+| Mapbox GL | Geospatial rendering support |
+| Recharts | Data visualization |
+| Axios | HTTP requests |
+| Socket.IO Client | Real-time communication |
+| Lucide React | Interface icons |
+
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Application runtime |
+| Express 5 | REST API framework |
+| MongoDB | Persistent data storage |
+| Mongoose | Data modeling |
+| JWT | Session authentication |
+| bcrypt | Password hashing |
+| Helmet | HTTP security headers |
+| Zod | Request validation |
+| Socket.IO | Real-time event delivery |
+| Nodemailer | Optional email communication |
+
+### Scientific Intelligence
+
+| Technology | Purpose |
+|---|---|
+| Python | Scientific computing |
+| FastAPI | Scientific service API |
+| Scikit-learn | Machine learning |
+| NumPy | Numerical computation |
+| Pandas | Agricultural data processing |
+| SciPy | Scientific analysis |
+| Rasterio | Satellite raster processing |
+| PyProj | Coordinate transformation |
+| Shapely | Spatial geometry |
+| Pydantic | Scientific request validation |
+
+### Infrastructure and Testing
+
+- Docker.
+- Docker Compose.
+- GitHub Actions.
+- Playwright.
+- Python unittest.
+- Node.js test runner.
+- ESLint.
+- TypeScript.
+
+---
+
+## 📡 Data Sources & Scientific Provenance
+
+| Source | Application |
+|---|---|
+| [Copernicus Sentinel](https://dataspace.copernicus.eu/) | Multispectral satellite observations |
+| [USGS Landsat](https://www.usgs.gov/landsat-missions) | Historical satellite imagery |
+| [Open-Meteo](https://open-meteo.com/) | Weather forecasts and historical climate data |
+| [ISRIC SoilGrids](https://soilgrids.org/) | Modeled soil properties |
+| [AGMARKNET](https://agmarknet.gov.in/) | Agricultural market reports |
+| [India Mandi API](https://api.dharun.dev/) | Third-party distribution of reported market prices |
+| [MandiLens](https://mandilens.vercel.app/data) | Historical market archive |
+| [Tamil Nadu Department of Economics and Statistics](https://des.tn.gov.in/) | Official agricultural reports |
+| [India Open Government Data Platform](https://data.gov.in/) | Agricultural production datasets |
+| [Tamil Nadu Agricultural University](https://agritech.tnau.ac.in/) | Crop calendars and agricultural references |
+| [NOAA](https://www.ncei.noaa.gov/) | Historical weather-station evaluation |
+| [FAO](https://www.fao.org/) | Crop-water reference methodologies |
+| [UCI Machine Learning Repository](https://archive.ics.uci.edu/) | Rice-leaf research benchmark |
+
+External sources may have different update frequencies, geographic coverage, usage conditions and scientific limitations.
+
+AgriVision distinguishes directly reported observations, historical archives, modeled estimates, research outputs and simulations.
+
+External provider attribution and dataset-specific reuse conditions must be preserved.
+
+---
+
+## 📂 Project Structure
 
 ```text
-                         ┌───────────────────────┐
-                         │       USER            │
-                         │ Farmer / Buyer /      │
-                         │ Finance / Admin       │
-                         └───────────┬───────────┘
-                                     │
-                                     ▼
-                         ┌───────────────────────┐
-                         │       FRONTEND        │
-                         │ Next.js + React       │
-                         │ TypeScript             │
-                         └───────────┬───────────┘
-                                     │
-                              REST / Socket.IO
-                                     │
-                                     ▼
-                         ┌───────────────────────┐
-                         │        BACKEND        │
-                         │ Node.js + Express     │
-                         │ MongoDB + Mongoose    │
-                         └───────┬────────┬──────┘
-                                 │        │
-                       API / Data │        │ AI Requests
-                                 │        │
-                                 │        ▼
-                                 │ ┌──────────────────┐
-                                 │ │   AI SERVICE     │
-                                 │ │ FastAPI           │
-                                 │ │ Scikit-learn      │
-                                 │ │ NumPy / Pandas    │
-                                 │ └──────────────────┘
-                                 │
-                                 ▼
-                         ┌───────────────────────┐
-                         │     MongoDB           │
-                         │ Users / Farms / Loans │
-                         │ Auctions / Wallets    │
-                         │ Transactions / etc.   │
-                         └───────────────────────┘
-```
-
----
-
-# 🧩 Technology Stack
-
-## Frontend
-
-The frontend is built with:
-
-* **Next.js 16**
-* **React 19**
-* **TypeScript**
-* **Tailwind CSS**
-* **Axios**
-* **Framer Motion**
-* **Leaflet**
-* **Mapbox GL**
-* **Recharts**
-* **Socket.IO Client**
-* **Razorpay**
-* **Lucide React**
-
-These dependencies are defined in the current frontend package configuration.
-
----
-
-## Backend
-
-The backend uses:
-
-* **Node.js**
-* **Express 5**
-* **MongoDB**
-* **Mongoose**
-* **JWT**
-* **bcrypt**
-* **Socket.IO**
-* **Nodemailer**
-* **Razorpay**
-* **Telegram Bot API**
-* **dotenv**
-
-These dependencies are defined in the backend package configuration.
-
----
-
-## AI Service
-
-The AI service uses:
-
-* **Python**
-* **FastAPI**
-* **Uvicorn**
-* **Pydantic**
-* **Scikit-learn**
-* **NumPy**
-* **Pandas**
-
----
-
-# 📂 Project Structure
-
-```text
-agrisphere/
+AgriVision/
 │
-├── ai-service/
-│   ├── models/
-│   ├── predictors/
-│   ├── main.py
-│   ├── schemas.py
-│   └── requirements.txt
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── data/
+│   │   ├── hooks/
+│   │   └── services/
+│   ├── tests/
+│   ├── Dockerfile
+│   └── package.json
 │
 ├── backend/
 │   ├── config/
@@ -420,641 +744,457 @@ agrisphere/
 │   ├── routes/
 │   ├── scripts/
 │   ├── services/
+│   ├── tests/
 │   ├── .env.template
-│   ├── package.json
+│   ├── Dockerfile
 │   ├── server.js
-│   └── diag.js
+│   └── package.json
 │
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── .gitignore
-│   ├── eslint.config.mjs
-│   ├── next.config.ts
-│   ├── package.json
-│   ├── postcss.config.mjs
-│   └── tsconfig.json
+├── ai-service/
+│   ├── models/
+│   ├── main.py
+│   ├── providers.py
+│   ├── satellite.py
+│   ├── science.py
+│   ├── climate.py
+│   ├── forecasting.py
+│   ├── yield_model.py
+│   ├── schemas.py
+│   ├── .env.template
+│   ├── Dockerfile
+│   └── requirements.lock.txt
 │
+├── scripts/
+├── .github/workflows/
+├── compose.test.yaml
 ├── .gitignore
 └── README.md
 ```
 
-The current repository structure contains the three major application layers shown above.
+---
+
+## 🧠 Scientific API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Scientific service health |
+| POST | `/weather` | Weather intelligence |
+| POST | `/climate-comparison` | Historical climate comparison |
+| POST | `/crop-weather-history` | Archived crop-linked weather |
+| POST | `/rainfall-context` | Historical rainfall assessment |
+| POST | `/soil` | Soil properties |
+| POST | `/satellite/search` | Satellite acquisition discovery |
+| POST | `/satellite/process` | Satellite raster processing |
+| GET | `/yield-domain` | Supported yield-model domain |
+| POST | `/predict-yield` | Validated historical yield estimation |
+| POST | `/growth-forecast` | Evaluated vegetation forecasting |
+| GET | `/commodity` | Reported agricultural prices |
+| GET | `/commodity/catalogue` | Commodity discovery |
+| GET | `/rice-research` | Optional local research demonstration |
+
+Scientific endpoints are accessed through authenticated internal service requests.
 
 ---
 
-# 🔄 End-to-End Workflow
+## 🔐 Security & Data Protection
 
-```text
-                 👨‍🌾 Farmer
-                     │
-                     ▼
-              ┌──────────────┐
-              │   Frontend   │
-              └──────┬───────┘
-                     │
-                     ▼
-              ┌──────────────┐
-              │   Backend    │
-              └──────┬───────┘
-                     │
-       ┌─────────────┼──────────────┐
-       │             │              │
-       ▼             ▼              ▼
-     Farms         Finance       Marketplace
-       │             │              │
-       │             ▼              ▼
-       │          Credit          Auction
-       │          / Loans          / Sales
-       │
-       ▼
-   AI Service
-       │
-   ┌───┼───────────────┐
-   │   │               │
-   ▼   ▼               ▼
-Yield Crop Health   Growth
-     Analysis       Forecast
-       │
-       └───────────────┐
-                       ▼
-                Farmer Insights
-                       │
-                       ▼
-                 Action Room
-```
+AgriVision includes security controls for protecting application workflows and farm information.
+
+- Password hashing.
+- Authenticated user sessions.
+- Session revocation.
+- Origin validation and CORS restrictions.
+- Rate-limited API access.
+- Schema-based request validation.
+- Account and farm ownership checks.
+- Private satellite and farm evidence.
+- Authenticated scientific-service requests.
+- Encrypted recovery outbox.
+- Consent-based notifications.
+- Controlled publication checks.
+
+Production credentials, private farm records, restricted model artifacts and database backups must never be committed to the public repository.
 
 ---
 
-# 🧠 AI Intelligence Layer
+## 🚀 Getting Started
 
-The current AI service exposes the following core endpoints:
+### Prerequisites
 
-| Endpoint                     | Purpose                       |
-| ---------------------------- | ----------------------------- |
-| `GET /`                      | AI service health/status      |
-| `POST /predict-yield`        | Predict agricultural yield    |
-| `POST /crop-health-analysis` | Analyze crop health           |
-| `POST /growth-forecast`      | Forecast NDVI growth          |
-| `POST /credit-score`         | Calculate farmer credit score |
+- Git.
+- Node.js 24 and npm (the verified cloud/CI version).
+- Python 3.12.
+- MongoDB.
+- Optional Docker for container-based testing.
+- Optional Mailpit for local email testing.
 
-These endpoints are implemented in the current FastAPI service.
-
----
-
-# 📊 Yield Prediction
-
-The baseline yield model uses a Random Forest Regressor with four features:
-
-```text
-┌─────────────────┐
-│ Soil Moisture   │
-├─────────────────┤
-│ Temperature     │
-├─────────────────┤
-│ Nitrogen Level  │
-├─────────────────┤
-│ Farm Size       │
-└────────┬────────┘
-         │
-         ▼
-   Random Forest
-         │
-         ▼
-  Predicted Yield
-```
-
-The current implementation trains the baseline model from a small in-code historical dataset during startup.
-
-This makes the current AI service a **functional prototype/baseline**, rather than a production-trained agricultural model.
-
----
-
-# 🛰️ Crop Intelligence
-
-The crop-health service accepts NDVI values and soil-moisture information.
-
-It produces:
-
-```text
-NDVI
- │
- ├── Average NDVI
- │
- ├── Health Status
- │
- ├── Moisture Stress
- │
- ├── Pest Risk
- │
- └── Recommendations
-```
-
----
-
-# 💳 Farmer Credit Intelligence
-
-AgriSphere connects agricultural performance and financial information into a credit-scoring workflow.
-
-```text
-Annual Income
-     +
-Average Yield Value
-     +
-Loan Default History
-     │
-     ▼
-Credit Score
-     │
-     ├── Risk Category
-     ├── Eligibility
-     ├── Recommended Loan
-     └── Farmer Tier
-```
-
-The current algorithm uses income, yield value, and previous defaults with fixed weights/penalties.
-
----
-
-# 🛍️ Agricultural Digital Market
-
-The marketplace layer is designed to connect:
-
-```text
-                 AGRISPHERE MARKET
-                       │
-       ┌───────────────┼───────────────┐
-       ▼               ▼               ▼
-    Farmer           Buyer           Trader
-       │               │               │
-       └───────────────┼───────────────┘
-                       ▼
-                 Crop Listings
-                       │
-                       ▼
-                    Auctions
-```
-
-The backend contains dedicated crop-listing, marketplace, and auction models/controllers/routes.
-
----
-
-# 🔐 Authentication & Security
-
-The backend stack includes:
-
-* JWT authentication
-* Password hashing with bcrypt
-* Environment-variable configuration
-* CORS
-* Role-oriented application architecture
-
-The backend dependencies include `jsonwebtoken`, `bcryptjs`, `cors`, and `dotenv`.
-
-> Never commit production credentials, database passwords, payment keys, Telegram tokens, or other secrets to GitHub.
-
----
-
-# 💬 Communication & Integrations
-
-The backend currently includes dependencies for:
-
-### 📧 Email
-
-Nodemailer is included for email-based communication.
-
-### 🤖 Telegram
-
-The Node Telegram Bot API package is included for Telegram-based communication.
-
-### 💳 Payments
-
-Razorpay support is included in both the backend and frontend.
-
-### ⚡ Real-Time Communication
-
-Socket.IO is included on both the backend and frontend for real-time application communication.
-
----
-
-# 🚀 Getting Started
-
-## Prerequisites
-
-Install:
-
-* Node.js
-* npm
-* Python 3.x
-* MongoDB
-* Git
-
----
-
-## 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/DivyaShreeS09/agrisphere.git
-cd agrisphere
+git clone https://github.com/DivyaShreeS09/AgriVision.git
+cd AgriVision
 ```
 
----
+### 2. Install backend dependencies
 
-# 2. Backend Setup
+Start each installation section from the cloned repository root in a separate terminal. Do not overwrite existing environment files.
 
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
-Create your environment file from the provided template:
+Create a local environment file from the provided template.
 
-```bash
-cp .env.template .env
-```
-
-On Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.template .env
 ```
 
-Configure the required database, authentication, payment, email, and external-service variables.
-
-### Start Backend
-
-Development:
+Linux/macOS:
 
 ```bash
-npm run dev
+cp .env.template .env
 ```
 
-Production-style start:
+Configure the database connection, `APP_URL=http://localhost:3000`, a JWT secret of at least 32 characters and a separate internal scientific-service key of at least 32 characters. Keep the same internal key in the backend and scientific-service processes. Leave email disabled until a delivery transport is configured.
 
-```bash
-npm start
-```
+### 3. Install scientific-service dependencies
 
-The current backend package defines both `dev` and `start` scripts, plus a database seeding script.
-
----
-
-# 3. AI Service Setup
-
-Open another terminal:
+From the repository root:
 
 ```bash
 cd ai-service
+python -m venv .venv
 ```
 
-Create a Python environment:
-
-```bash
-python -m venv venv
-```
-
-### Windows
+Windows PowerShell:
 
 ```powershell
-venv\Scripts\activate
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 ```
 
-### Linux / macOS
+Linux/macOS:
 
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
+python -m pip install -r requirements.lock.txt
 ```
 
-Install dependencies:
+Provider configuration and credentials must be supplied through the process environment as required.
 
-```bash
-pip install -r requirements.txt
-```
+### 4. Install frontend dependencies
 
-Start the FastAPI service:
-
-```bash
-uvicorn main:app --reload
-```
-
-The AI service is implemented with FastAPI and exposes the agricultural intelligence endpoints described above.
-
----
-
-# 4. Frontend Setup
-
-Open another terminal:
+From the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
 ```
 
-Start development mode:
+### 5. Start the platform
+
+Ensure MongoDB is running.
+
+Open three terminals from the repository root.
+
+**Terminal 1 — Scientific service (Windows):**
+
+```powershell
+node backend/scripts/start-intelligence.js
+```
+
+For Linux/macOS, activate the Python virtual environment, configure the matching `INTELLIGENCE_API_KEY` in the process environment and run:
 
 ```bash
-npm run dev
+cd ai-service
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-The current frontend is a Next.js application and its package configuration defines `dev`, `build`, `start`, and `lint` scripts.
+**Terminal 2 — Backend:**
 
-Open:
-
-```text
-http://localhost:3000
+```bash
+npm --prefix backend start
 ```
 
----
+**Terminal 3 — Frontend:**
 
-# 🏃 Running the Full Platform
-
-For local development, run the three services separately:
-
-```text
-Terminal 1
-──────────
-Backend
-npm run dev
-
-        │
-        ▼
-
-Terminal 2
-──────────
-AI Service
-uvicorn main:app --reload
-
-        │
-        ▼
-
-Terminal 3
-──────────
-Frontend
-npm run dev
+```bash
+npm --prefix frontend run dev
 ```
 
-Architecture:
+On Windows PowerShell, use `npm.cmd` in place of `npm` in these commands. The Windows scientific launcher reads the internal key from `backend/.env`; other provider settings must be exported in the process environment. The scientific service does not automatically load `ai-service/.env.template`. Set `OPEN_METEO_NONCOMMERCIAL=true` only when your usage satisfies the provider terms.
 
-```text
-Browser
-   │
-   ▼
-Next.js :3000
-   │
-   ▼
-Node.js / Express
-   │
-   ├──────────► MongoDB
-   │
-   └──────────► FastAPI AI Service
-                       │
-                       ├── Yield
-                       ├── Crop Health
-                       ├── Growth Forecast
-                       └── Credit Score
+### Local service addresses
+
+| Service | Address |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend | http://127.0.0.1:5000 |
+| Scientific service | http://127.0.0.1:8000 |
+
+---
+
+## ⚙️ Environment Configuration
+
+Important configuration variables include:
+
+| Variable | Purpose |
+|---|---|
+| `MONGO_URI` | MongoDB connection |
+| `JWT_SECRET` | User-session signing secret |
+| `INTELLIGENCE_API_KEY` | Shared internal-science authentication key |
+| `INTELLIGENCE_URL` | Scientific service address |
+| `INTELLIGENCE_ALLOWED_ORIGIN` | Approved hosted scientific service |
+| `BACKEND_INTERNAL_URL` | Frontend API proxy destination |
+| `APP_URL` | Application origin |
+| `APP_ORIGINS` | Additional permitted origins |
+| `COMMODITY_PROVIDER` | Commodity data provider |
+| `OPEN_METEO_NONCOMMERCIAL` | Non-commercial weather-provider configuration |
+| `DATA_GOV_IN_API_KEY` | Optional authorized government data API |
+| `YIELD_MODEL_PATH` | Validated yield-model artifact |
+| `EMAIL_ENABLED` | Optional email service |
+| `RICE_RESEARCH_ENABLED` | Local research demonstration setting |
+
+Refer to the corresponding environment templates for additional settings.
+
+Never place server credentials in public frontend environment variables.
+
+---
+
+## 🧪 Testing & Quality Assurance
+
+The project includes automated regression, scientific, integration and browser-level tests. Run the commands below from the repository root. Backend integration tests require a disposable MongoDB server at `127.0.0.1:27017` and Mailpit at SMTP port `1025` / HTTP port `8025`; tests create uniquely named `agrisphere_test_*` databases. Do not run them against an application database.
+
+### Backend tests
+
+```bash
+npm --prefix backend test
 ```
 
----
+### Scientific-service tests
 
-# 🧪 Current Prototype Status
+Install the test-only PDF dependencies as well as the locked runtime dependencies.
 
-AgriSphere is currently structured as a **full-stack prototype** with several functional modules and an AI intelligence layer.
+Windows PowerShell:
 
-Some AI functionality is intentionally implemented as baseline/simulation logic. For example, the current yield model trains on a small hard-coded dataset, the growth forecast introduces simulated noise, and crop-health outputs use rule-based thresholds.
-
-This architecture provides a foundation for replacing the prototype logic with:
-
-* Real agricultural datasets
-* Satellite-derived features
-* Historical farm records
-* Calibrated yield models
-* Production credit models
-* Real crop-health models
-
-without redesigning the entire platform.
-
----
-
-# 🔮 Future Roadmap
-
-## 🛰️ Advanced Satellite Intelligence
-
-Integrate satellite data pipelines such as:
-
-* Sentinel-2
-* Landsat
-* NDVI
-* NDWI
-* NDBI
-* EVI
-* SAVI
-
-for deeper spatial and temporal farm analytics.
-
----
-
-## 🤖 Production AI Models
-
-Replace baseline models with trained agricultural models using:
-
-* Historical yield datasets
-* Weather data
-* Soil data
-* Satellite features
-* Crop-specific models
-* Regional agricultural datasets
-
----
-
-## 📈 Advanced Forecasting
-
-Future versions can incorporate:
-
-* Time-series forecasting
-* Weather prediction
-* Seasonal trends
-* Crop growth curves
-* Drought indicators
-* Water-stress prediction
-
----
-
-## 🏦 Financial Intelligence
-
-Potential enhancements:
-
-* Explainable credit scoring
-* Alternative credit signals
-* Repayment prediction
-* Loan-risk forecasting
-* Financial institution dashboards
-* Automated document verification
-
----
-
-## 🌾 Agricultural Marketplace
-
-Future versions can introduce:
-
-* Real-time commodity pricing
-* Demand prediction
-* Buyer recommendations
-* Crop price forecasting
-* Smart auctions
-* Supply-chain tracking
-
----
-
-## 🌍 Scalable Agriculture Ecosystem
-
-The long-term architecture can evolve toward:
-
-```text
-Satellite Data
-      +
-Weather Data
-      +
-Soil Data
-      +
-Farm Data
-      +
-Market Data
-      +
-Financial Data
-      │
-      ▼
-┌──────────────────────┐
-│   AGRISPHERE AI      │
-│ Intelligence Layer   │
-└──────────┬───────────┘
-           │
-     ┌─────┼─────┐
-     ▼     ▼     ▼
-  Farmer Buyer Finance
-     │     │     │
-     └─────┼─────┘
-           ▼
-   Intelligent Agriculture
-       Ecosystem
+```powershell
+ai-service\.venv\Scripts\python.exe -m pip install -r ai-service/requirements-test.txt
+ai-service\.venv\Scripts\python.exe -m unittest discover -s ai-service -p "test_*.py"
 ```
 
----
+Linux/macOS:
 
-# 🎯 Key Project Objectives
-
-### 🌱 1. Digitize Farm Management
-
-Bring farm-related information into a structured digital platform.
-
-### 🤖 2. Apply AI to Agriculture
-
-Convert agricultural data into predictions, health indicators, and recommendations.
-
-### 💳 3. Improve Financial Access
-
-Use agricultural and financial information to support data-driven credit decisions.
-
-### 🛒 4. Connect Farmers to Markets
-
-Enable digital crop listings, buyer interaction, and auctions.
-
-### 🤝 5. Convert Insights into Actions
-
-Use the Action Room architecture to move from analytics toward structured decision-making.
-
----
-
-# 📌 Project Highlights
-
-```text
-                    🌱 AGRISPHERE
-                         │
-       ┌─────────────────┼─────────────────┐
-       │                 │                 │
-       ▼                 ▼                 ▼
-  Farm Intelligence   Finance          Marketplace
-       │                 │                 │
-       ▼                 ▼                 ▼
- Crop Health         Credit Score       Listings
- Yield Prediction    Loans              Auctions
- Growth Forecast     Wallet             Buyers
-       │                 │                 │
-       └─────────────────┼─────────────────┘
-                         │
-                         ▼
-                  🤖 AI Intelligence
-                         │
-                         ▼
-                  👨‍🌾 Farmer
-                  Decision Support
+```bash
+ai-service/.venv/bin/python -m pip install -r ai-service/requirements-test.txt
+ai-service/.venv/bin/python -m unittest discover -s ai-service -p "test_*.py"
 ```
 
----
+### Frontend lint and build
 
-# 📚 Learning & Technical Scope
+```bash
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
 
-This project demonstrates practical integration of:
+### TypeScript validation
 
-* Full-stack web development
-* Next.js
-* React
-* TypeScript
-* Node.js
-* Express
-* MongoDB
-* Mongoose
-* REST APIs
-* Socket.IO
-* FastAPI
-* Machine Learning
-* Random Forest
-* NDVI-based analysis
-* Agricultural analytics
-* Credit scoring
-* Digital payments
-* Email automation
-* Telegram integration
-* Marketplace architecture
-* Modular backend design
+```bash
+node frontend/node_modules/typescript/bin/tsc --noEmit --project frontend/tsconfig.json
+```
 
----
+### Translation audit
 
-# 👨‍💻 Author
+```bash
+node frontend/tests/translation-audit.mjs
+```
 
-## DivyaShree
+### Browser acceptance
 
-Computer Science Engineering — Artificial Intelligence & Machine Learning
+```bash
+npm --prefix frontend run test:browser
+```
 
-GitHub:
+Browser and integration suites require their configured test dependencies, including database and email-testing infrastructure where applicable.
 
-https://github.com/DivyaShreeS09
+Verified test areas include:
 
----
-
-# ⭐ Support
-
-If you find AgriSphere interesting:
-
-⭐ Star the repository
-🍴 Fork the project
-🐛 Report issues
-💡 Suggest improvements
-🤝 Contribute to the project
+- Authentication and session security.
+- Farm ownership and geometry.
+- Atomic inventory workflows.
+- Auction concurrency.
+- Satellite raster validation.
+- Scientific calculations.
+- Provider availability handling.
+- Market-data provenance.
+- Background worker recovery.
+- Database persistence.
+- English and Tamil workflows.
+- Responsive browser behavior.
 
 ---
 
-# 📜 License
+## ☁️ Deployment Architecture
 
-This project currently does not specify a dedicated open-source license in the repository.
+```mermaid
+flowchart TD
+    U[Users] --> V[Vercel - Next.js Frontend]
+    V --> R[Render - Express Backend]
+    R --> P[Render - FastAPI Scientific Service]
+    R --> M[(MongoDB Atlas)]
+    P --> E[External Agricultural Data Services]
+```
 
-If you intend to make AgriSphere openly reusable, consider adding an appropriate license.
+The deployment architecture targets accessible, low-cost hosting using:
+
+- Vercel for the frontend.
+- Render for backend and scientific services.
+- MongoDB Atlas for persistent storage.
+
+Hosted environment variables, approved origins, secure service authentication and provider-specific conditions must be configured before deployment.
+
+### Verified deployment status - 13 December 2026
+
+- **Frontend:** [agrivision-tn.vercel.app](https://agrivision-tn.vercel.app) is deployed on Vercel Hobby and returned HTTP 200.
+- **Backend and scientific service:** Render deployment remains pending workspace confirmation and configuration. No live Render service URLs have been verified.
+- **Cloud database:** An isolated MongoDB Atlas M0 database has not yet been provisioned or connected. Local databases remain separate.
+- **Hosted acceptance:** Frontend route and account-rendering checks passed, but `/api/users/me` returned HTTP 404. Registration, login and authenticated farm workflows are not accepted as operational in the hosted application.
+- **CI:** The latest verified application run passed 167 backend tests, 74 Python tests, ESLint, TypeScript, translation checks and all 17 production build entries. These checks do not establish full hosted acceptance.
+- **Free-tier limits:** Render Free services sleep when idle, use ephemeral local storage and share a monthly runtime allowance. Standard SMTP ports are blocked. Continuous cloud collection and recovery-email delivery are not guaranteed by this deployment.
+
+When configuring Vercel, use the verified backend HTTPS address in `BACKEND_INTERNAL_URL`. Keep API requests and Socket.IO polling same-origin; do not expose the internal scientific-service key in frontend variables.
+
+Free-tier hosting may introduce cold starts, storage constraints and background-processing limitations.
 
 ---
 
-# 🌱 AgriSphere
+## 📌 Current Development Status
 
-> **From farm data to intelligent decisions.**
+AgriVision is a verified local demonstration and agricultural research platform.
 
-**Monitor. Predict. Finance. Trade. Act.**
+| Area | Status |
+|---|---|
+| Farm management | Implemented |
+| Satellite processing and historical comparison | Implemented |
+| Weather, climate and soil intelligence | Implemented, subject to provider coverage |
+| Crop planning and water balance | Implemented |
+| Farm digital twin and action planning | Implemented |
+| Historical market intelligence | Implemented |
+| Marketplace and auction workflows | Implemented in simulation |
+| Supply-chain traceability | Implemented in simulation |
+| Financial education | Implemented |
+| Contemporary yield prediction | Research and data preparation |
+| Agricultural disease diagnosis | Research only |
+| Sustained autonomous satellite operation | Ongoing acceptance |
+| Full Tamil and assistive-technology review | Ongoing acceptance |
 
-AgriSphere brings agricultural intelligence, financial access, and digital markets together into one connected ecosystem.
+Scientific and transactional capabilities retain their safety, validation and authorization boundaries.
+
+---
+
+## 🔮 Future Roadmap
+
+### Advanced Satellite Intelligence
+
+- Sustained satellite collection across multiple agricultural regions.
+- Improved temporal coverage.
+- Field-validated vegetation and moisture interpretations.
+- Additional geospatial analysis capabilities.
+
+### Production AI Models
+
+- Authorized modern district-level agricultural datasets.
+- Multi-year yield normalization and model evaluation.
+- Independently validated crop-specific models.
+- Expert-labeled Tamil Nadu crop disease datasets.
+
+### Advanced Forecasting
+
+- Independent operational forecast validation.
+- Regional climate uncertainty assessment.
+- Field-validated crop-growth models.
+- Improved drought and water-stress assessment.
+
+### Financial Intelligence
+
+- Expanded educational profitability and risk scenarios.
+- Explainable agricultural financial research.
+- Financial-institution integrations subject to authorization and regulatory review.
+- Verified document workflows.
+
+### Agricultural Marketplace
+
+- Authorized market arrivals and actual traded-volume integrations.
+- Validated demand and commodity-price forecasts.
+- Extended buyer discovery.
+- Production supply-chain integrations.
+
+### Scalable Agriculture Ecosystem
+
+- Continuous collection infrastructure.
+- Broader regional data coverage.
+- Native-language usability evaluation.
+- Assistive-technology acceptance.
+- Supervised farmer pilots.
+- Production deployment and performance validation.
+
+---
+
+## 📚 Engineering & Research Scope
+
+AgriVision demonstrates the practical integration of:
+
+- Full-stack application development.
+- Artificial intelligence and machine learning.
+- Geospatial computing and remote sensing.
+- Agricultural data engineering.
+- Time-series forecasting.
+- Scientific model evaluation.
+- Adaptive decision-support systems.
+- Real-time communication.
+- Secure multi-user workflows.
+- Sustainable agriculture technology.
+- Containerized software deployment.
+
+---
+
+## 👩‍💻 Developer & Maintainer
+
+### Divya Shree S.
+
+B.E. Computer Science and Engineering — Artificial Intelligence & Machine Learning
+
+Sathyabama Institute of Science and Technology, Chennai.
+
+[GitHub — DivyaShreeS09](https://github.com/DivyaShreeS09)
+
+---
+
+## 🤝 Contributions
+
+Suggestions, reproducible issue reports and improvements related to agricultural intelligence, accessibility, scientific computing and sustainable agriculture are welcome.
+
+Please respect the privacy, attribution and dataset-specific usage requirements of the project.
+
+---
+
+## 📜 License
+
+The repository does not currently specify a dedicated repository-wide open-source license.
+
+Third-party dependencies, images, datasets and scientific resources retain their respective licenses and usage conditions.
+
+---
+
+<div align="center">
+
+# 🌾 AgriVision
+
+### Beyond the field. Ahead of the future.
+
+**Monitor. Understand. Predict. Plan. Trade. Act.**
+
+*Building a more intelligent, connected and sustainable agricultural ecosystem.*
+
+</div>
