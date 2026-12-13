@@ -13,7 +13,9 @@ const errorMiddleware = (err, req, res, next) => {
       : 500;
 
   if (status >= 500) {
-    console.error("Request failed:", req.method, req.path);
+    // Log only a numeric database code; never messages, documents, or credentials.
+    console.error("Request failed:", req.method, req.path,
+      Number.isInteger(err.code) ? `code=${err.code}` : "code=unclassified");
   }
 
   return res.status(status).json({
