@@ -10,7 +10,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     dockerCommand: >-
-      sh -c 'exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT" --workers 1 --timeout-graceful-shutdown 65'
+      python -m uvicorn main:app --host 0.0.0.0 --port 10000 --workers 1 --timeout-graceful-shutdown 65
     healthCheckPath: /health
     autoDeployTrigger: off
     envVars:
