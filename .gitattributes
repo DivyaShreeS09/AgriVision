@@ -1,0 +1,3 @@
+# Preserve the original README bytes, including their Windows line endings.
+/README.md -text
+/frontend/README.md -text
