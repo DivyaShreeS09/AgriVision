@@ -1,0 +1,42 @@
+name: Application checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:8
+        ports: ['27017:27017']
+      mailpit:
+        image: axllent/mailpit:v1.29.4
+        ports: ['1025:1025', '8025:8025']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - run: npm ci --prefix frontend --no-audit --no-fund
+      - run: python -m pip install --only-binary=:all: -r ai-service/requirements.lock.txt
+      - run: python scripts/check_publication.py
+      - run: npm test --prefix backend
+      - run: python -m unittest discover -s ai-service -p 'test_*.py'
+      - run: npm run lint --prefix frontend
+      - run: npx tsc --noEmit
+        working-directory: frontend
+      - run: node tests/translation-audit.mjs
+        working-directory: frontend
+      - run: npm run build --prefix frontend

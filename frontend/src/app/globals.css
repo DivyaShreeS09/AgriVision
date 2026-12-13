@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+@theme {
+  --font-poppins: "Poppins", sans-serif;
+  
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+  --radius-3xl: calc(var(--radius) + 1rem);
+}
+
+@layer base {
+  :root {
+    --background: 90 14% 96%;
+    --foreground: 155 24% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 155 24% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 155 24% 13%;
+    --primary: 151 46% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 110 18% 91%;
+    --secondary-foreground: 151 32% 24%;
+    --muted: 100 12% 92%;
+    --muted-foreground: 150 10% 36%;
+    --accent: 42 65% 88%;
+    --accent-foreground: 40 55% 23%;
+    --destructive: 0 72% 43%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 110 12% 84%;
+    --input: 110 12% 80%;
+    --ring: 151 46% 35%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 155 20% 8%;
+    --foreground: 110 15% 94%;
+    --card: 153 18% 12%;
+    --card-foreground: 110 15% 94%;
+    --popover: 153 18% 12%;
+    --popover-foreground: 110 15% 94%;
+    --primary: 145 40% 64%;
+    --primary-foreground: 155 30% 10%;
+    --secondary: 150 17% 19%;
+    --secondary-foreground: 140 20% 90%;
+    --muted: 150 14% 17%;
+    --muted-foreground: 140 12% 72%;
+    --accent: 42 40% 25%;
+    --accent-foreground: 42 75% 86%;
+    --destructive: 0 65% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 150 12% 24%;
+    --input: 150 12% 30%;
+    --ring: 145 40% 64%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-poppins overflow-x-hidden transition-colors duration-700;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-background/50 backdrop-blur-[50px] border border-white/20 shadow-2xl;
+  }
+  
+  .glass-card {
+    @apply relative overflow-hidden bg-white/5 dark:bg-black/10 backdrop-blur-3xl border border-white/10 dark:border-white/5 shadow-2xl transition-all duration-700;
+  }
+
+  .apple-glass {
+      @apply bg-card text-card-foreground border border-border shadow-sm;
+    }
+
+  .custom-dropdown-content {
+    @apply absolute top-[calc(100%+8px)] left-0 w-full p-2 bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl border border-black/5 dark:border-white/10 rounded-2xl shadow-2xl z-50 origin-top;
+  }
+
+  .dropdown-item {
+    @apply w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer text-sm font-medium;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 30px hsla(158, 35%, 58%, 0.4);
+  }
+
+  .full-page {
+    @apply w-full max-w-[2000px] mx-auto px-4 lg:px-12;
+  }
+
+  .apple-gradient {
+    @apply bg-[#fbfbfd] dark:bg-[#000000] transition-colors duration-1000;
+    background: radial-gradient(circle at 0% 0%, hsla(158, 35%, 58%, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, hsla(198, 45%, 65%, 0.08) 0%, transparent 50%);
+  }
+  
+  .dark .apple-gradient {
+    background: radial-gradient(circle at 0% 0%, hsla(158, 35%, 58%, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 100% 100%, hsla(198, 45%, 65%, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 50% 50%, hsla(224, 30%, 4%, 1) 0%, transparent 100%);
+  }
+
+  .animate-blob {
+    animation: blob 10s infinite;
+  }
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+  .animation-delay-4000 {
+    animation-delay: 4s;
+  }
+
+  @keyframes blob {
+    0% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+}
+
+@layer base {
+  body {
+    font-family: Arial, "Noto Sans Tamil", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* AgriSphere precision workspace */
+
+@layer base {
+  body {
+    font-family: "Segoe UI", Arial, "Noto Sans Tamil", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  html[lang="ta"] body {
+    font-family: "Noto Sans Tamil", "Latha", sans-serif;
+    line-height: 1.8;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+@layer components {
+  .agri-panel {
+    min-width: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+    background: hsl(var(--card));
+    box-shadow: 0 2px 8px rgb(20 45 30 / 0.035);
+  }
+
+  .agri-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(120deg,#123c2b,#245d40);
+    color: #fff;
+    border-radius: 20px;
+  }
+
+  .agri-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-radial-gradient(
+      ellipse at 100% 100%,
+      transparent 0px,
+      transparent 28px,
+      rgba(255,255,255,.055) 29px,
+      transparent 30px
+    );
+    pointer-events: none;
+  }
+
+  .agri-stat {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    border-radius: 16px;
+  }
+
+  .agri-eyebrow {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+
+  .agri-interactive {
+    transition: border-color .15s, background-color .15s;
+  }
+
+  .agri-interactive:hover {
+    border-color: hsl(var(--primary));
+  }
+
+  .agri-number {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -.035em;
+  }
+}
+
+/* Batch 25 - Field intelligence presentation */
+@layer components {
+  .agri-insight {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid hsl(var(--border));
+    border-inline-start: 4px solid hsl(var(--primary));
+    border-radius: 14px;
+    background: hsl(var(--background));
+  }
+
+  .agri-insight h4 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .agri-metric {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 14px;
+    background: hsl(var(--background));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .agri-metric > p:last-child {
+    font-size: 1.65rem;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .agri-panel summary {
+    padding-block: 0.65rem;
+    font-weight: 600;
+  }
+
+  .agri-panel table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .agri-panel thead {
+    background: hsl(var(--muted));
+  }
+
+  .agri-panel th,
+  .agri-panel td {
+    padding: 0.8rem;
+    vertical-align: top;
+  }
+
+  .agri-panel tbody tr:hover {
+    background: hsl(var(--muted) / 0.45);
+  }
+
+  .agri-panel caption {
+    padding-block: 0.8rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .agri-panel select {
+    text-overflow: ellipsis;
+  }
+}
+/* AgriSphere command system */
+.as-deck{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid hsl(var(--border));padding:12px 0 16px;margin-bottom:22px}.as-deck>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.as-coordinate{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:hsl(var(--primary))}.as-deck-label{font-size:12px;color:hsl(var(--muted-foreground))}.as-command{display:flex;align-items:center;gap:9px;border:1px solid hsl(var(--border));padding:9px 12px;border-radius:6px;background:hsl(var(--card));font-size:12px}.as-command kbd{font:11px monospace;opacity:.7}.as-dialog{position:fixed;inset:0;margin:auto;width:min(580px,94vw);max-height:80vh;overflow:auto;border:1px solid hsl(var(--border));border-radius:14px;background:hsl(var(--card));color:hsl(var(--foreground));padding:20px;box-shadow:0 30px 100px #0005}.as-dialog::backdrop{background:#06120dc9;backdrop-filter:blur(8px)}.as-search{display:flex;align-items:center;gap:12px;border-bottom:1px solid hsl(var(--border));padding:12px 0}.as-search input{flex:1;min-width:0;background:transparent;outline:none}.as-results{display:grid;gap:4px;padding-top:12px}.as-results button{display:flex;align-items:center;gap:16px;text-align:left;padding:13px;border-radius:6px}.as-results button:hover,.as-results button:focus-visible{background:hsl(var(--muted))}.as-results button span{font:12px monospace;color:hsl(var(--primary))}.as-results button svg{margin-left:auto}.as-workspace-heading{position:relative;padding:28px 0 22px!important;border-bottom:1px solid hsl(var(--border))}.as-workspace-heading h1{font-size:clamp(2rem,4vw,3.8rem);font-weight:650;letter-spacing:-.045em}.as-workspace-heading:after{content:"";position:absolute;bottom:-1px;left:0;width:76px;height:3px;background:hsl(var(--primary))}.as-shell .agri-panel{border-radius:10px;box-shadow:none}.as-shell .agri-hero{border-radius:12px}.as-shell .agri-stat{border-radius:8px}.as-shell{background-image:radial-gradient(hsl(var(--border)/.45) .65px,transparent .65px);background-size:24px 24px}.as-shell main{background:hsl(var(--background)/.94)}@media(max-width:600px){.as-deck-label,.as-command kbd{display:none}}@media(prefers-reduced-motion:reduce){.as-shell *{scroll-behavior:auto!important}}
+
+.as-mission{background:#101b16;color:#f3f3e9;padding:clamp(24px,6vw,90px)}.as-mission-intro{max-width:850px;margin-bottom:36px}.as-mission-intro span,.as-stage-copy>span{font:12px monospace;letter-spacing:.14em;color:#c5d6a0}.as-mission-intro h2{font-size:clamp(2.4rem,5vw,5rem);line-height:1.06;letter-spacing:-.04em;margin:20px 0}.as-mission-intro p,.as-mission-note{color:#c6d1c6}.as-stage{position:relative;isolation:isolate;overflow:hidden;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #ffffff30}.as-stage-image,.as-stage-shade{position:absolute;inset:0;z-index:-1}.as-stage-shade{background:linear-gradient(90deg,#07130de8,#07130d35),linear-gradient(0deg,#07130dce,transparent 45%)}.as-stage-copy{padding:40px;max-width:680px}.as-stage-copy h3{font-size:clamp(2rem,4vw,4rem);line-height:1.1;margin:20px 0}.as-stage-copy p{max-width:480px}.as-stage-copy a{display:inline-flex;align-items:center;gap:10px;margin-top:24px;border-bottom:1px solid currentColor;padding-bottom:6px}.as-stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff50}.as-stage-nav button{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:20px;border-right:1px solid #ffffff30}.as-stage-nav button span{font:12px monospace;color:#c5d6a0}.as-stage-nav button[aria-pressed=true]{background:#ffffff15}.as-stage-nav i{position:absolute;bottom:0;left:0;right:0;height:3px;background:#d9ecaa}.as-mission-note{font-size:12px;margin-top:16px}@media(max-width:600px){.as-stage-copy{padding:22px}.as-stage-nav button{padding:12px 6px;flex-direction:column;align-items:flex-start}.as-stage{min-height:490px}}

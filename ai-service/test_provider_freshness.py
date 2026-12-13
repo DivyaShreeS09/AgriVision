@@ -1,0 +1,90 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlparse
+from urllib.error import HTTPError
+
+from providers import ProviderUnavailable, era5_daily, fetch_json, weather
+from schemas import WeatherRequest
+
+
+class ProviderFreshnessTests(unittest.TestCase):
+    def test_historical_crop_archive_explicitly_checks_indian_time_and_units(self):
+        from datetime import date
+        day=date(2025,1,1)
+        payload={"daily":{"time":[day.isoformat()],"precipitation_sum":[2]},
+                 "daily_units":{"precipitation_sum":"mm"},"utc_offset_seconds":19800}
+        with patch.dict("os.environ",{"OPEN_METEO_NONCOMMERCIAL":"true"}), \
+             patch("providers.fetch_json",return_value=(payload,{})) as fetch:
+            data,_=era5_daily(10,78,day,day,{"precipitation_sum":"mm"},indian_calendar=True)
+            self.assertEqual(data,payload["daily"])
+            self.assertEqual(parse_qs(urlparse(fetch.call_args.args[0]).query)["timezone"],["Asia/Kolkata"])
+            payload["utc_offset_seconds"]=0
+            with self.assertRaises(ProviderUnavailable):
+                era5_daily(10,78,day,day,{"precipitation_sum":"mm"},indian_calendar=True)
+
+    def test_stale_fallback_preserves_time_and_expires(self):
+        url = "https://rest.isric.org/example"
+        response = MagicMock()
+        response.url = url
+        response.read.return_value = b'{"checked":true}'
+        config = {"ttl":10,"provenance":True,"stale_seconds":20,"attempts":1}
+        with tempfile.TemporaryDirectory() as directory, patch("providers.CACHE", Path(directory)/"test.sqlite"):
+            with patch("providers.time.time",return_value=1000), patch("providers.OPENER.open") as opener:
+                opener.return_value.__enter__.return_value=response
+                _, fresh=fetch_json(url,**config)
+            with patch("providers.time.time",return_value=1020), patch("providers.OPENER.open",side_effect=TimeoutError):
+                data, stale=fetch_json(url,**config)
+                self.assertTrue(data["checked"])
+                self.assertTrue(stale["cache_stale"])
+                self.assertEqual(stale["retrieved_at"],fresh["retrieved_at"])
+                self.assertEqual(stale["provider_issue"],"provider_timeout")
+            with patch("providers.time.time",return_value=1031), patch("providers.OPENER.open",side_effect=TimeoutError):
+                with self.assertRaises(ProviderUnavailable) as failure:
+                    fetch_json(url,**config)
+                self.assertEqual(failure.exception.code,"provider_timeout")
+
+    def test_access_and_rate_limit_errors_do_not_retry_or_expose_request_details(self):
+        url="https://api.data.gov.in/test?api-key=fixture"
+        for status,code in ((403,"provider_access_denied"),(429,"provider_rate_limited")):
+            with patch("providers.OPENER.open",side_effect=HTTPError(url,status,url,{},None)) as opener:
+                with self.assertRaises(ProviderUnavailable) as failure:
+                    fetch_json(url,ttl=0)
+                self.assertEqual(failure.exception.code,code)
+                self.assertNotIn("api-key",str(failure.exception))
+                opener.assert_called_once()
+
+    def test_cache_preserves_original_retrieval_in_new_connection(self):
+        url = "https://api.open-meteo.com/v1/forecast"
+        response = MagicMock()
+        response.url = url
+        response.read.return_value = json.dumps({"data": "provider fixture"}).encode()
+        with tempfile.TemporaryDirectory() as directory, patch("providers.CACHE", Path(directory)/"test.sqlite"):
+            with patch("providers.time.time", return_value=1000), patch("providers.OPENER.open") as opener:
+                opener.return_value.__enter__.return_value = response
+                first, fresh = fetch_json(url, provenance=True, cache_period="2026-12-04")
+                self.assertFalse(fresh["cache_hit"])
+            with patch("providers.time.time", return_value=1060), patch("providers.OPENER.open") as opener:
+                second, cached = fetch_json(url, provenance=True, cache_period="2026-12-04")
+                opener.assert_not_called()
+            self.assertEqual(first, second)
+            self.assertEqual(fresh["retrieved_at"], cached["retrieved_at"])
+            self.assertEqual(cached["cache_age_seconds"], 60)
+            self.assertTrue(cached["cache_hit"])
+
+    def test_seven_days_begin_on_indian_date_even_on_previous_utc_day(self):
+        payload = {"daily":{"time":[f"2026-12-{day:02}" for day in range(4,11)]},
+                   "hourly":{"time":[]},"utc_offset_seconds":19800}
+        with patch.dict("os.environ", {"OPEN_METEO_NONCOMMERCIAL":"true"}), patch("providers.datetime") as clock:
+            clock.now.side_effect = lambda tz: datetime(2026,12,3,18,40,tzinfo=timezone.utc).astimezone(tz)
+            with patch("providers.fetch_json", return_value=(payload, {"retrieved_at":"fixture"})) as fetch:
+                result = weather(WeatherRequest(latitude=9.91,longitude=78.11))
+                self.assertEqual(result["calendar_timezone"], "Asia/Kolkata")
+                self.assertEqual(fetch.call_args.kwargs["cache_period"], "2026-12-04")
+                self.assertEqual(parse_qs(urlparse(fetch.call_args.args[0]).query)["timezone"], ["Asia/Kolkata"])
+                payload["daily"]["time"][0] = "2026-12-03"
+                with self.assertRaises(ProviderUnavailable):
+                    weather(WeatherRequest(latitude=9.91,longitude=78.11))

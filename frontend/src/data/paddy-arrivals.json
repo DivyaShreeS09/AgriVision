@@ -1,0 +1,394 @@
+{
+  "sourceUrl": "https://mandilens.vercel.app/data/tamil-nadu/paddy-common.json",
+  "sourceSha256": "2a78ea9ce80a8d21434e6d025681855bb86420cc03dd8a1691e5e1fdaf69612b",
+  "normalizedSha256": "22c1661809531d6de083731a93beaaf52f9596316437ef0d1d752ac257f57c56",
+  "licenseUrl": "https://www.data.gov.in/Godl",
+  "retrievedAt": "2026-12-07T22:16:53+05:30",
+  "sourceThrough": "2026-09-28",
+  "reportedDays": 1070,
+  "markets": [
+    {
+      "id": "31-1063",
+      "market": "Ammoor APMC",
+      "district": "Vellore",
+      "firstDate": "2024-08-30",
+      "lastDate": "2026-09-28",
+      "reportedDays": 444,
+      "unreportedDays": 316,
+      "months": [
+        {
+          "month": "2024-08",
+          "days": 1,
+          "medianTonnes": 273.12
+        },
+        {
+          "month": "2024-09",
+          "days": 19,
+          "medianTonnes": 259.23
+        },
+        {
+          "month": "2024-10",
+          "days": 18,
+          "medianTonnes": 262.13
+        },
+        {
+          "month": "2024-11",
+          "days": 19,
+          "medianTonnes": 321.24
+        },
+        {
+          "month": "2024-12",
+          "days": 20,
+          "medianTonnes": 193.415
+        },
+        {
+          "month": "2025-01",
+          "days": 16,
+          "medianTonnes": 110.45
+        },
+        {
+          "month": "2025-02",
+          "days": 19,
+          "medianTonnes": 113.94
+        },
+        {
+          "month": "2025-03",
+          "days": 20,
+          "medianTonnes": 446.28
+        },
+        {
+          "month": "2025-04",
+          "days": 18,
+          "medianTonnes": 423.54
+        },
+        {
+          "month": "2025-05",
+          "days": 21,
+          "medianTonnes": 122.77
+        },
+        {
+          "month": "2025-06",
+          "days": 18,
+          "medianTonnes": 70.615
+        },
+        {
+          "month": "2025-07",
+          "days": 18,
+          "medianTonnes": 435.885
+        },
+        {
+          "month": "2025-08",
+          "days": 14,
+          "medianTonnes": 418.84
+        },
+        {
+          "month": "2025-09",
+          "days": 21,
+          "medianTonnes": 278.55
+        },
+        {
+          "month": "2025-10",
+          "days": 18,
+          "medianTonnes": 218.575
+        },
+        {
+          "month": "2025-11",
+          "days": 20,
+          "medianTonnes": 211.995
+        },
+        {
+          "month": "2025-12",
+          "days": 20,
+          "medianTonnes": 126.555
+        },
+        {
+          "month": "2026-01",
+          "days": 11,
+          "medianTonnes": 34.08
+        },
+        {
+          "month": "2026-02",
+          "days": 16,
+          "medianTonnes": 77.425
+        },
+        {
+          "month": "2026-03",
+          "days": 18,
+          "medianTonnes": 332.365
+        },
+        {
+          "month": "2026-04",
+          "days": 12,
+          "medianTonnes": 346.16
+        },
+        {
+          "month": "2026-05",
+          "days": 15,
+          "medianTonnes": 197.78
+        },
+        {
+          "month": "2026-06",
+          "days": 20,
+          "medianTonnes": 258.205
+        },
+        {
+          "month": "2026-07",
+          "days": 22,
+          "medianTonnes": 374.78
+        },
+        {
+          "month": "2026-08",
+          "days": 16,
+          "medianTonnes": 471.26
+        },
+        {
+          "month": "2026-09",
+          "days": 14,
+          "medianTonnes": 300.035
+        }
+      ]
+    },
+    {
+      "id": "31-283",
+      "market": "Madurai APMC",
+      "district": "Madurai",
+      "firstDate": "2024-12-03",
+      "lastDate": "2026-09-25",
+      "reportedDays": 348,
+      "unreportedDays": 314,
+      "months": [
+        {
+          "month": "2024-12",
+          "days": 9,
+          "medianTonnes": 58.56
+        },
+        {
+          "month": "2025-01",
+          "days": 14,
+          "medianTonnes": 677.235
+        },
+        {
+          "month": "2025-02",
+          "days": 14,
+          "medianTonnes": 592.05
+        },
+        {
+          "month": "2025-03",
+          "days": 16,
+          "medianTonnes": 150.64
+        },
+        {
+          "month": "2025-04",
+          "days": 9,
+          "medianTonnes": 402.35
+        },
+        {
+          "month": "2025-05",
+          "days": 9,
+          "medianTonnes": 77.18
+        },
+        {
+          "month": "2025-06",
+          "days": 11,
+          "medianTonnes": 222.23
+        },
+        {
+          "month": "2025-07",
+          "days": 9,
+          "medianTonnes": 369.52
+        },
+        {
+          "month": "2025-08",
+          "days": 11,
+          "medianTonnes": 138.44
+        },
+        {
+          "month": "2025-09",
+          "days": 12,
+          "medianTonnes": 118.075
+        },
+        {
+          "month": "2025-10",
+          "days": 8,
+          "medianTonnes": 260.165
+        },
+        {
+          "month": "2025-11",
+          "days": 21,
+          "medianTonnes": 116.8
+        },
+        {
+          "month": "2025-12",
+          "days": 28,
+          "medianTonnes": 60.3
+        },
+        {
+          "month": "2026-01",
+          "days": 25,
+          "medianTonnes": 271.96
+        },
+        {
+          "month": "2026-02",
+          "days": 23,
+          "medianTonnes": 583.18
+        },
+        {
+          "month": "2026-03",
+          "days": 24,
+          "medianTonnes": 334.555
+        },
+        {
+          "month": "2026-04",
+          "days": 23,
+          "medianTonnes": 120.77
+        },
+        {
+          "month": "2026-05",
+          "days": 19,
+          "medianTonnes": 36.4
+        },
+        {
+          "month": "2026-06",
+          "days": 15,
+          "medianTonnes": 41.73
+        },
+        {
+          "month": "2026-07",
+          "days": 13,
+          "medianTonnes": 28.09
+        },
+        {
+          "month": "2026-08",
+          "days": 19,
+          "medianTonnes": 12.02
+        },
+        {
+          "month": "2026-09",
+          "days": 16,
+          "medianTonnes": 30.115
+        }
+      ]
+    },
+    {
+      "id": "31-292",
+      "market": "Ulundurpettai APMC",
+      "district": "Villupuram",
+      "firstDate": "2024-12-06",
+      "lastDate": "2026-09-24",
+      "reportedDays": 278,
+      "unreportedDays": 380,
+      "months": [
+        {
+          "month": "2024-12",
+          "days": 5,
+          "medianTonnes": 6.82
+        },
+        {
+          "month": "2025-01",
+          "days": 11,
+          "medianTonnes": 153.2
+        },
+        {
+          "month": "2025-02",
+          "days": 10,
+          "medianTonnes": 131.965
+        },
+        {
+          "month": "2025-03",
+          "days": 10,
+          "medianTonnes": 25.0
+        },
+        {
+          "month": "2025-04",
+          "days": 10,
+          "medianTonnes": 77.625
+        },
+        {
+          "month": "2025-05",
+          "days": 8,
+          "medianTonnes": 22.68
+        },
+        {
+          "month": "2025-06",
+          "days": 9,
+          "medianTonnes": 26.33
+        },
+        {
+          "month": "2025-07",
+          "days": 7,
+          "medianTonnes": 77.19
+        },
+        {
+          "month": "2025-08",
+          "days": 7,
+          "medianTonnes": 21.81
+        },
+        {
+          "month": "2025-09",
+          "days": 11,
+          "medianTonnes": 23.42
+        },
+        {
+          "month": "2025-10",
+          "days": 6,
+          "medianTonnes": 5.705
+        },
+        {
+          "month": "2025-11",
+          "days": 17,
+          "medianTonnes": 2.16
+        },
+        {
+          "month": "2025-12",
+          "days": 16,
+          "medianTonnes": 6.14
+        },
+        {
+          "month": "2026-01",
+          "days": 16,
+          "medianTonnes": 127.03
+        },
+        {
+          "month": "2026-02",
+          "days": 17,
+          "medianTonnes": 145.36
+        },
+        {
+          "month": "2026-03",
+          "days": 16,
+          "medianTonnes": 54.645
+        },
+        {
+          "month": "2026-04",
+          "days": 13,
+          "medianTonnes": 34.03
+        },
+        {
+          "month": "2026-05",
+          "days": 18,
+          "medianTonnes": 11.465
+        },
+        {
+          "month": "2026-06",
+          "days": 19,
+          "medianTonnes": 14.18
+        },
+        {
+          "month": "2026-07",
+          "days": 23,
+          "medianTonnes": 101.73
+        },
+        {
+          "month": "2026-08",
+          "days": 17,
+          "medianTonnes": 36.97
+        },
+        {
+          "month": "2026-09",
+          "days": 12,
+          "medianTonnes": 13.65
+        }
+      ]
+    }
+  ]
+}

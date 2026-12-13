@@ -1,0 +1,182 @@
+﻿"use client";
+import {useLanguage} from "@/components/providers/Language";
+
+import {useApi} from "@/hooks/useApi";
+import {Panel,Message,actionClass} from "@/components/ui/Workspace";
+
+type CropActivity={
+  crop:string;
+  available_kg:number;
+  reserved_kg:number;
+  dispatched_kg:number;
+  received_kg:number;
+  cancelled_kg:number;
+  non_cancelled_kg:number;
+  cancellation_share:number|null;
+  orders:number;
+};
+
+type Activity={
+  status:string;
+  simulation:boolean;
+  generated_at:string;
+  period_days:number;
+  crops:CropActivity[];
+  truncated:boolean;
+  regional_demand:{
+    status:string;
+    reason?:string;
+  };
+  limitations:string[];
+};
+
+const format=(value:number)=>
+  new Intl.NumberFormat("en-IN",{
+    maximumFractionDigits:2
+  }).format(value);
+
+export default function MarketplaceIntelligence(){
+  const {text}=useLanguage();
+  const activity=useApi<Activity>("/marketplace/activity");
+  const data=activity.data;
+  const rows=data?.crops||[];
+
+  const totals=rows.reduce((sum,row)=>({
+    available:sum.available+row.available_kg,
+    reserved:sum.reserved+row.reserved_kg,
+    dispatched:sum.dispatched+row.dispatched_kg,
+    received:sum.received+row.received_kg,
+    cancelled:sum.cancelled+row.cancelled_kg
+  }),{
+    available:0,
+    reserved:0,
+    dispatched:0,
+    received:0,
+    cancelled:0
+  });
+
+  return <Panel>
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 className="text-2xl font-semibold">
+          {text("Marketplace intelligence","சந்தை நுண்ணறிவு")}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {text("Your inventory and simulated order activity","உங்கள் கையிருப்பும் மாதிரி ஆர்டர் செயல்பாடும்")}
+        </p>
+      </div>
+      <button className={actionClass}
+        disabled={activity.loading}
+        onClick={()=>activity.reload()}>
+        {text("Refresh activity","செயல்பாட்டைப் புதுப்பிக்கவும்")}
+      </button>
+    </div>
+
+    <Message loading={activity.loading}
+      error={activity.error}/>
+
+    {data&&<>
+      <p className="text-sm text-muted-foreground">
+        {text("Simulated reservations created within the last","கடந்த காலத்தில் உருவான மாதிரி முன்பதிவுகள்")}
+        {" "}{data.period_days} days.
+      </p>
+
+      {data.truncated&&
+        <p role="alert">
+          {text("Results are incomplete because the listing limit was reached.","பட்டியல் வரம்பை எட்டியதால் முடிவுகள் முழுமையாக இல்லை.")}
+        </p>}
+
+      {rows.length===0
+        ? <p>
+            {text("No marketplace activity recorded yet. Create a listing to begin tracking inventory.","சந்தைச் செயல்பாடு பதிவாகவில்லை. கையிருப்பைக் கண்காணிக்க ஒரு விற்பனைப் பட்டியலை உருவாக்கவும்.")}
+          </p>
+        : <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {[
+              ["Available stock",totals.available],
+              ["Reserved",totals.reserved],
+              ["Dispatched",totals.dispatched],
+              ["Received",totals.received],
+              ["Cancelled",totals.cancelled]
+            ].map(([label,value])=>
+              <article key={String(label)}
+                className="rounded-xl border border-border p-4">
+                <p className="text-sm">{label}</p>
+                <p className="text-2xl font-bold">
+                  {format(Number(value))} kg
+                </p>
+              </article>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  {[
+                    "Crop","Available","Reserved",
+                    "Dispatched","Received","Cancelled",
+                    "Cancellation share"
+                  ].map(label=>
+                    <th key={label} scope="col"
+                      className="p-3">{label}</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(row=>
+                  <tr key={row.crop}
+                    className="border-b border-border">
+                    <th scope="row"
+                      className="p-3 capitalize">
+                      {row.crop}
+                    </th>
+                    {[
+                      row.available_kg,
+                      row.reserved_kg,
+                      row.dispatched_kg,
+                      row.received_kg,
+                      row.cancelled_kg
+                    ].map((value,index)=>
+                      <td key={index} className="p-3">
+                        {format(value)} kg
+                      </td>
+                    )}
+                    <td className="p-3">
+                      {row.cancellation_share===null
+                        ?"Not available"
+                        :format(row.cancellation_share*100)+"%"}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>}
+
+      <section className="rounded-xl border border-border p-4">
+        <h3 className="font-semibold">
+          {text("Regional market demand","வட்டாரச் சந்தைத் தேவை")}
+        </h3>
+        <p className="mt-2 text-sm">
+          {data.regional_demand.reason||
+            data.regional_demand.status}
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {text("Wholesale prices and simulated reservations do not measure regional trading demand.","மொத்த விலையும் மாதிரி முன்பதிவுகளும் வட்டாரச் சந்தைத் தேவையின் அளவீடுகள் அல்ல.")}
+        </p>
+      </section>
+
+      <details className="text-sm">
+        <summary className="cursor-pointer font-semibold">
+          {text("Data reliability and limitations","தரவின் நம்பகத்தன்மையும் வரம்புகளும்")}
+        </summary>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          {data.limitations.map(item=>
+            <li key={item}>{item}</li>
+          )}
+        </ul>
+      </details>
+    </>}
+  </Panel>;
+}

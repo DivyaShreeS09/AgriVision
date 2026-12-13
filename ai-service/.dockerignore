@@ -1,0 +1,15 @@
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.env
+.env.*
+!.env.template
+.cache
+artifacts
+.pytest_cache
+.coverage
+test_*.py
+*.log
+.git
