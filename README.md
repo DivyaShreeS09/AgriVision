@@ -1091,7 +1091,7 @@ The deployment architecture targets accessible, low-cost hosting using:
 
 Hosted environment variables, approved origins, secure service authentication and provider-specific conditions must be configured before deployment.
 
-### Verified deployment status - 13 December 2026
+### Verified deployment status 
 
 - **Frontend:** [agrivision-tn.vercel.app](https://agrivision-tn.vercel.app) is deployed on Vercel Hobby and returned HTTP 200.
 - **Backend and scientific service:** Render deployment remains pending workspace confirmation and configuration. No live Render service URLs have been verified.
@@ -1103,32 +1103,6 @@ Hosted environment variables, approved origins, secure service authentication an
 When configuring Vercel, use the verified backend HTTPS address in `BACKEND_INTERNAL_URL`. Keep API requests and Socket.IO polling same-origin; do not expose the internal scientific-service key in frontend variables.
 
 Free-tier hosting may introduce cold starts, storage constraints and background-processing limitations.
-
----
-
-## 📌 Current Development Status
-
-AgriVision is a verified local demonstration and agricultural research platform.
-
-| Area | Status |
-|---|---|
-| Farm management | Implemented |
-| Satellite processing and historical comparison | Implemented |
-| Weather, climate and soil intelligence | Implemented, subject to provider coverage |
-| Crop planning and water balance | Implemented |
-| Farm digital twin and action planning | Implemented |
-| Historical market intelligence | Implemented |
-| Marketplace and auction workflows | Implemented in simulation |
-| Supply-chain traceability | Implemented in simulation |
-| Financial education | Implemented |
-| Contemporary yield prediction | Research and data preparation |
-| Agricultural disease diagnosis | Research only |
-| Sustained autonomous satellite operation | Ongoing acceptance |
-| Full Tamil and assistive-technology review | Ongoing acceptance |
-
-Scientific and transactional capabilities retain their safety, validation and authorization boundaries.
-
----
 
 ## 🔮 Future Roadmap
 
