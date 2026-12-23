@@ -1,72 +1,42 @@
-# Node modules
+# Dependencies and Python environments
 node_modules/
-
-# Next.js
-.next/
-out/
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Logs
-*.log
-build.log
-dev.log
-dev_error.log
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Python virtual environment
 .venv/
 venv/
+__pycache__/
+*.py[cod]
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# VS Code
-.vscode/
-
-# MongoDB
-data/db/
-
-# Build outputs
+# Build output and caches
+.next/
+.next-*/
+out/
 dist/
 build/
-
-# AI models (optional if large)
-*.pkl
-*.h5
-*.model
-# Local runtime artifacts
-backend/log.txt
-*.log
 *.tsbuildinfo
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
+
+# Secrets: only the templates are published
+.env
 .env.*
 !.env.example
 !.env.template
 
-.next-e2e/
+# Local data, downloaded evidence and trained models
+data/db/
 ai-service/.cache/
 ai-service/artifacts/
+*.pkl
+*.h5
+*.model
 
-# Local legacy artwork and unused prototype awaiting provenance review
-/frontend/public/background.png
-/frontend/public/cinema/field.jpg
-/frontend/public/cinema/growth.jpg
-/frontend/public/cinema/harvest.jpg
-/frontend/src/components/MissionExperience.tsx
+# Logs and editor files
+*.log
+logs/
+.vscode/
+.DS_Store
+Thumbs.db
 
 # Local acceptance evidence contains host paths and operational details
 /PROGRESS.md

@@ -1,6 +1,7 @@
-﻿from pathlib import Path
-import pdfplumber
 import re
+from pathlib import Path
+
+import pdfplumber
 
 root = Path("artifacts/government")
 
@@ -13,17 +14,12 @@ for path in sorted(root.glob("*.pdf")):
 
             for i, page in enumerate(pdf.pages):
                 text = page.extract_text() or ""
-                normalized = re.sub(
-                    r"\s+", " ", text.lower()
-                )
+                normalized = re.sub(r"\s+", " ", text.lower())
 
                 if (
                     "production" in normalized
                     and "district" in normalized
-                    and (
-                        "yield" in normalized
-                        or "productivity" in normalized
-                    )
+                    and ("yield" in normalized or "productivity" in normalized)
                 ):
                     print("Candidate page:", i + 1)
                     print(text[:350])

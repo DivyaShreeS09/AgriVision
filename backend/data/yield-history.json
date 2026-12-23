@@ -1,0 +1,473 @@
+{
+  "source": "ICRISAT District-Level Data (S. Mohapatra, Mendeley Data V1)",
+  "source_url": "https://doi.org/10.17632/ywp3y5j9vv.1",
+  "license": "CC BY 4.0",
+  "unit": "kg/ha",
+  "period": [
+    2006,
+    2015
+  ],
+  "crops": {
+    "rice": {
+      "Kancheepuram": {
+        "years": 10,
+        "median": 4102,
+        "low": 3623,
+        "high": 4685,
+        "last_year": 2015
+      },
+      "Thoothukudi": {
+        "years": 10,
+        "median": 4434,
+        "low": 3427,
+        "high": 5166,
+        "last_year": 2015
+      },
+      "Coimbatore": {
+        "years": 10,
+        "median": 3884,
+        "low": 1866,
+        "high": 4694,
+        "last_year": 2015
+      },
+      "Dharmapuri": {
+        "years": 10,
+        "median": 4274,
+        "low": 3612,
+        "high": 5200,
+        "last_year": 2015
+      },
+      "Dindigul": {
+        "years": 10,
+        "median": 4768,
+        "low": 3251,
+        "high": 6090,
+        "last_year": 2015
+      },
+      "Kanniyakumari": {
+        "years": 10,
+        "median": 4632,
+        "low": 4305,
+        "high": 5423,
+        "last_year": 2015
+      },
+      "Karur": {
+        "years": 10,
+        "median": 3916,
+        "low": 3240,
+        "high": 5561,
+        "last_year": 2015
+      },
+      "Krishnagiri": {
+        "years": 8,
+        "median": 4388,
+        "low": 3577,
+        "high": 4885,
+        "last_year": 2015
+      },
+      "Madurai": {
+        "years": 10,
+        "median": 4000,
+        "low": 3473,
+        "high": 4649,
+        "last_year": 2015
+      },
+      "Nagapattinam": {
+        "years": 10,
+        "median": 2401,
+        "low": 1318,
+        "high": 3912,
+        "last_year": 2015
+      },
+      "Namakkal": {
+        "years": 10,
+        "median": 4348,
+        "low": 3653,
+        "high": 5553,
+        "last_year": 2015
+      },
+      "Vellore": {
+        "years": 10,
+        "median": 3766,
+        "low": 3099,
+        "high": 5323,
+        "last_year": 2015
+      },
+      "Perambalur": {
+        "years": 10,
+        "median": 3673,
+        "low": 2503,
+        "high": 5036,
+        "last_year": 2015
+      },
+      "Erode": {
+        "years": 10,
+        "median": 4316,
+        "low": 4104,
+        "high": 5277,
+        "last_year": 2015
+      },
+      "Pudukkottai": {
+        "years": 10,
+        "median": 2562,
+        "low": 1650,
+        "high": 4151,
+        "last_year": 2015
+      },
+      "Ramanathapuram": {
+        "years": 10,
+        "median": 1732,
+        "low": 241,
+        "high": 3621,
+        "last_year": 2015
+      },
+      "Salem": {
+        "years": 10,
+        "median": 4402,
+        "low": 3320,
+        "high": 5313,
+        "last_year": 2015
+      },
+      "Sivaganga": {
+        "years": 10,
+        "median": 1816,
+        "low": 704,
+        "high": 3702,
+        "last_year": 2015
+      },
+      "Cuddalore": {
+        "years": 10,
+        "median": 3145,
+        "low": 2052,
+        "high": 4767,
+        "last_year": 2015
+      },
+      "Thanjavur": {
+        "years": 10,
+        "median": 3392,
+        "low": 2017,
+        "high": 4970,
+        "last_year": 2015
+      },
+      "Theni": {
+        "years": 10,
+        "median": 4938,
+        "low": 4065,
+        "high": 5425,
+        "last_year": 2015
+      },
+      "Tirunelveli": {
+        "years": 10,
+        "median": 4302,
+        "low": 3870,
+        "high": 5828,
+        "last_year": 2015
+      },
+      "Tiruvallur": {
+        "years": 10,
+        "median": 3734,
+        "low": 3007,
+        "high": 4712,
+        "last_year": 2015
+      },
+      "Tiruvannamalai": {
+        "years": 10,
+        "median": 3494,
+        "low": 2850,
+        "high": 4731,
+        "last_year": 2015
+      },
+      "Tiruchirappalli": {
+        "years": 10,
+        "median": 4066,
+        "low": 3052,
+        "high": 4731,
+        "last_year": 2015
+      },
+      "Tiruvarur": {
+        "years": 10,
+        "median": 3110,
+        "low": 1160,
+        "high": 5297,
+        "last_year": 2015
+      },
+      "Viluppuram": {
+        "years": 10,
+        "median": 3428,
+        "low": 3076,
+        "high": 4855,
+        "last_year": 2015
+      },
+      "Virudhunagar": {
+        "years": 10,
+        "median": 3408,
+        "low": 1762,
+        "high": 4833,
+        "last_year": 2015
+      }
+    },
+    "bajra": {
+      "Thoothukudi": {
+        "years": 10,
+        "median": 1940,
+        "low": 738,
+        "high": 3262,
+        "last_year": 2015
+      },
+      "Dindigul": {
+        "years": 7,
+        "median": 1617,
+        "low": 798,
+        "high": 2749,
+        "last_year": 2012
+      },
+      "Karur": {
+        "years": 6,
+        "median": 462,
+        "low": 280,
+        "high": 1710,
+        "last_year": 2011
+      },
+      "Madurai": {
+        "years": 10,
+        "median": 1908,
+        "low": 1293,
+        "high": 2693,
+        "last_year": 2015
+      },
+      "Vellore": {
+        "years": 10,
+        "median": 1850,
+        "low": 752,
+        "high": 4767,
+        "last_year": 2015
+      },
+      "Cuddalore": {
+        "years": 10,
+        "median": 2363,
+        "low": 1261,
+        "high": 3304,
+        "last_year": 2015
+      },
+      "Theni": {
+        "years": 10,
+        "median": 2360,
+        "low": 1647,
+        "high": 3378,
+        "last_year": 2015
+      },
+      "Tiruvannamalai": {
+        "years": 10,
+        "median": 1476,
+        "low": 647,
+        "high": 3275,
+        "last_year": 2015
+      },
+      "Tiruchirappalli": {
+        "years": 9,
+        "median": 779,
+        "low": 478,
+        "high": 1875,
+        "last_year": 2014
+      },
+      "Viluppuram": {
+        "years": 10,
+        "median": 1226,
+        "low": 819,
+        "high": 2764,
+        "last_year": 2015
+      },
+      "Virudhunagar": {
+        "years": 10,
+        "median": 2522,
+        "low": 1115,
+        "high": 4329,
+        "last_year": 2015
+      }
+    },
+    "groundnut": {
+      "Kancheepuram": {
+        "years": 10,
+        "median": 3708,
+        "low": 2997,
+        "high": 4469,
+        "last_year": 2015
+      },
+      "Coimbatore": {
+        "years": 10,
+        "median": 1956,
+        "low": 1522,
+        "high": 2528,
+        "last_year": 2015
+      },
+      "Dharmapuri": {
+        "years": 10,
+        "median": 2334,
+        "low": 1810,
+        "high": 3193,
+        "last_year": 2015
+      },
+      "Dindigul": {
+        "years": 10,
+        "median": 2828,
+        "low": 2203,
+        "high": 3868,
+        "last_year": 2015
+      },
+      "Karur": {
+        "years": 10,
+        "median": 2450,
+        "low": 1858,
+        "high": 3210,
+        "last_year": 2015
+      },
+      "Krishnagiri": {
+        "years": 8,
+        "median": 2192,
+        "low": 1563,
+        "high": 3088,
+        "last_year": 2015
+      },
+      "Madurai": {
+        "years": 10,
+        "median": 1940,
+        "low": 1536,
+        "high": 2148,
+        "last_year": 2015
+      },
+      "Nagapattinam": {
+        "years": 10,
+        "median": 3190,
+        "low": 1985,
+        "high": 3840,
+        "last_year": 2015
+      },
+      "Namakkal": {
+        "years": 10,
+        "median": 1834,
+        "low": 1365,
+        "high": 2438,
+        "last_year": 2015
+      },
+      "Vellore": {
+        "years": 10,
+        "median": 2190,
+        "low": 1665,
+        "high": 3065,
+        "last_year": 2015
+      },
+      "Perambalur": {
+        "years": 10,
+        "median": 2126,
+        "low": 1287,
+        "high": 2841,
+        "last_year": 2015
+      },
+      "Erode": {
+        "years": 10,
+        "median": 1716,
+        "low": 1371,
+        "high": 2141,
+        "last_year": 2015
+      },
+      "Pudukkottai": {
+        "years": 10,
+        "median": 1863,
+        "low": 1188,
+        "high": 3344,
+        "last_year": 2015
+      },
+      "Ramanathapuram": {
+        "years": 10,
+        "median": 1332,
+        "low": 771,
+        "high": 2251,
+        "last_year": 2015
+      },
+      "Salem": {
+        "years": 10,
+        "median": 1960,
+        "low": 1456,
+        "high": 2484,
+        "last_year": 2015
+      },
+      "Sivaganga": {
+        "years": 10,
+        "median": 1430,
+        "low": 838,
+        "high": 2680,
+        "last_year": 2015
+      },
+      "Cuddalore": {
+        "years": 10,
+        "median": 3380,
+        "low": 1855,
+        "high": 6466,
+        "last_year": 2015
+      },
+      "Thanjavur": {
+        "years": 10,
+        "median": 3390,
+        "low": 1414,
+        "high": 4585,
+        "last_year": 2015
+      },
+      "Theni": {
+        "years": 10,
+        "median": 2316,
+        "low": 1793,
+        "high": 5213,
+        "last_year": 2015
+      },
+      "Tirunelveli": {
+        "years": 8,
+        "median": 1990,
+        "low": 1501,
+        "high": 3025,
+        "last_year": 2015
+      },
+      "Tiruvallur": {
+        "years": 10,
+        "median": 4188,
+        "low": 3480,
+        "high": 5088,
+        "last_year": 2015
+      },
+      "Tiruvannamalai": {
+        "years": 10,
+        "median": 1984,
+        "low": 1503,
+        "high": 2739,
+        "last_year": 2015
+      },
+      "Tiruchirappalli": {
+        "years": 10,
+        "median": 2218,
+        "low": 1608,
+        "high": 2539,
+        "last_year": 2015
+      },
+      "Tiruvarur": {
+        "years": 10,
+        "median": 4290,
+        "low": 2009,
+        "high": 5693,
+        "last_year": 2015
+      },
+      "Viluppuram": {
+        "years": 10,
+        "median": 2724,
+        "low": 2075,
+        "high": 3265,
+        "last_year": 2015
+      },
+      "Virudhunagar": {
+        "years": 10,
+        "median": 1410,
+        "low": 687,
+        "high": 2150,
+        "last_year": 2015
+      }
+    }
+  }
+}

@@ -1,15 +1,17 @@
 const mongoose = require("mongoose");
 
-
-const InspectionSchema = new mongoose.Schema({
-  condition: {
-    type: String,
-    enum: ["satisfactory", "damaged", "mixed", "not_assessed"],
-    required: true
+const InspectionSchema = new mongoose.Schema(
+  {
+    condition: {
+      type: String,
+      enum: ["satisfactory", "damaged", "mixed", "not_assessed"],
+      required: true,
+    },
+    notes: { type: String, maxlength: 500, default: "" },
+    at: { type: Date, required: true },
   },
-  notes: { type: String, maxlength: 500, default: "" },
-  at: { type: Date, required: true }
-}, { _id: false });
+  { _id: false },
+);
 
 const OrderSchema = new mongoose.Schema({
   sellerInspection: { type: InspectionSchema, default: undefined },
@@ -20,7 +22,15 @@ const OrderSchema = new mongoose.Schema({
   quantityKg: { type: Number, required: true },
   totalPaise: { type: Number, required: true },
   status: { type: String, enum: ["reserved", "dispatched", "received", "cancelled"], default: "reserved" },
-  events: [{ _id: false, status: String, at: Date, actorId: mongoose.Schema.Types.ObjectId, inventoryDeltaKg: Number }],
+  events: [
+    {
+      _id: false,
+      status: String,
+      at: Date,
+      actorId: mongoose.Schema.Types.ObjectId,
+      inventoryDeltaKg: Number,
+    },
+  ],
 });
 
 const CropListingSchema = new mongoose.Schema({
@@ -28,46 +38,48 @@ const CropListingSchema = new mongoose.Schema({
   farmerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    required: true
+    required: true,
   },
   farmId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Farm",
-    required: true
+    required: true,
   },
-  unit: {type:String, enum:['kg']},
-  currency: {type:String, enum:['INR']},
-  simulation: {type:Boolean, default:true},
+  unit: { type: String, enum: ["kg"] },
+  currency: { type: String, enum: ["INR"] },
+  simulation: { type: Boolean, default: true },
   cropName: {
     type: String,
-    required: true
+    required: true,
   },
   quantity: {
     type: Number,
-    required: true // e.g. in Tons or KG
+    required: true, // e.g. in Tons or KG
   },
   qualityGrade: {
     type: String,
     enum: ["A", "B", "C"],
-    default: "A"
+    default: "A",
   },
   pricePerUnit: {
     type: Number,
-    required: true // in INR
+    required: true, // in INR
   },
   status: {
     type: String,
     enum: ["available", "sold", "delisted"],
-    default: "available"
+    default: "available",
   },
   delistedAt: Date,
   harvestDate: {
-    type: Date
+    type: Date,
   },
   createdAt: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+  },
 });
+
+CropListingSchema.index({ status: 1, _id: -1 });
 
 module.exports = mongoose.model("CropListing", CropListingSchema);

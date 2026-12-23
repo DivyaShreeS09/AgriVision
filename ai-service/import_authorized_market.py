@@ -1,19 +1,26 @@
 """Normalize one authorized Tamil Nadu daily market quantity export."""
+
 import argparse
+import json
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from import_authorized_apy import MB, PROVENANCE_FIELDS, checked_export
 
 KEY = ["state", "district", "market_id", "commodity_id", "observed_date"]
 KINDS = {"arrivals", "traded"}
-TO_KG = {"kg": 1, "kilogram": 1, "kilograms": 1, "quintal": 100, "quintals": 100,
-         "tonne": 1000, "tonnes": 1000}
+TO_KG = {
+    "kg": 1,
+    "kilogram": 1,
+    "kilograms": 1,
+    "quintal": 100,
+    "quintals": 100,
+    "tonne": 1000,
+    "tonnes": 1000,
+}
 
 
 def normalize_market(path, manifest):
@@ -36,10 +43,18 @@ def normalize_market(path, manifest):
     observed = rows["observed_date"]
     india_time = timezone(timedelta(hours=5, minutes=30))
     latest = datetime.fromisoformat(manifest["retrieved_at"]).astimezone(india_time).date()
-    valid_date = observed.str.fullmatch(r"\d{4}-\d{2}-\d{2}") & pd.to_datetime(
-        observed, format="%Y-%m-%d", errors="coerce").notna() & (observed <= latest.isoformat())
-    valid_id = rows[["district", "market_id", "commodity_id"]].apply(
-        lambda col: col.str.fullmatch(r"[^\x00-\x1f]{1,120}") & ~col.str.startswith(("=", "+", "-", "@"))).all(axis=1)
+    valid_date = (
+        observed.str.fullmatch(r"\d{4}-\d{2}-\d{2}")
+        & pd.to_datetime(observed, format="%Y-%m-%d", errors="coerce").notna()
+        & (observed <= latest.isoformat())
+    )
+    valid_id = (
+        rows[["district", "market_id", "commodity_id"]]
+        .apply(
+            lambda col: col.str.fullmatch(r"[^\x00-\x1f]{1,120}") & ~col.str.startswith(("=", "+", "-", "@"))
+        )
+        .all(axis=1)
+    )
     if not (valid_date & valid_id).all():
         raise ValueError("Invalid or future market date, district or identifier")
     amounts = pd.to_numeric(rows["quantity"], errors="coerce")
@@ -56,13 +71,23 @@ def normalize_market(path, manifest):
     payload = known.sort_values(KEY).to_csv(index=False, lineterminator="\n").encode("utf-8")
     report = {field: manifest[field] for field in PROVENANCE_FIELDS if field != "sha256"}
     report.update(
-        raw_sha256=manifest["sha256"], normalized_sha256=sha256(payload).hexdigest(),
-        identifier_version=manifest["identifier_version"], row_grain=manifest["row_grain"],
-        columns=columns, quantity_kind=kind, quantity_unit="kg", calendar_timezone="Asia/Kolkata",
-        input_rows=len(raw), outside_tamil_nadu_rows=len(raw)-len(rows), missing_quantity_rows=int(missing.sum()),
-        duplicates_removed=int((~missing).sum())-len(known), usable_rows=len(known),
-        first_observed_date=known["observed_date"].min(), last_observed_date=known["observed_date"].max(),
-        districts=sorted(known["district"].unique()), markets=known["market_id"].nunique(),
+        raw_sha256=manifest["sha256"],
+        normalized_sha256=sha256(payload).hexdigest(),
+        identifier_version=manifest["identifier_version"],
+        row_grain=manifest["row_grain"],
+        columns=columns,
+        quantity_kind=kind,
+        quantity_unit="kg",
+        calendar_timezone="Asia/Kolkata",
+        input_rows=len(raw),
+        outside_tamil_nadu_rows=len(raw) - len(rows),
+        missing_quantity_rows=int(missing.sum()),
+        duplicates_removed=int((~missing).sum()) - len(known),
+        usable_rows=len(known),
+        first_observed_date=known["observed_date"].min(),
+        last_observed_date=known["observed_date"].max(),
+        districts=sorted(known["district"].unique()),
+        markets=known["market_id"].nunique(),
         commodities=known["commodity_id"].nunique(),
     )
     return payload, report

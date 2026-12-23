@@ -1,19 +1,19 @@
-﻿import unittest
+import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
+
 from climate import compare_weather, rainfall_context, summarize_weather
 from providers import ProviderUnavailable, era5_precipitation
 from schemas import ClimateComparison, Coordinates
 
 
 class ClimateQualityTests(unittest.TestCase):
-
     def setUp(self):
         self.days = [date(2025, 2, 10), date(2025, 2, 11)]
         self.daily = {
             "time": ["2025-02-10", "2025-02-11"],
             "precipitation_sum": [5.0, 2.0],
-            "et0_fao_evapotranspiration": [4.0, 4.5]
+            "et0_fao_evapotranspiration": [4.0, 4.5],
         }
 
     def test_valid_water_balance(self):
@@ -60,13 +60,23 @@ class ClimateQualityTests(unittest.TestCase):
 
     def test_comparison_pins_one_model_and_retains_retrieval_evidence(self):
         current = {**self.daily, "temperature_2m_min": [20, 21], "temperature_2m_max": [29, 30]}
-        older = {**current, "time": ["2015-02-10","2015-02-11"], "temperature_2m_max": [22, None]}
-        with patch("climate.weather", side_effect=[
-            {"data":{"daily":current}, "retrieved_at":"fixture-1", "cache_hit":False},
-            {"data":{"daily":older}, "retrieved_at":"fixture-2", "cache_hit":True},
-        ]) as weather:
-            result = compare_weather(ClimateComparison(latitude=10,longitude=78,start_date=self.days[0],
-                                                        end_date=self.days[1],baseline_year=2015))
+        older = {**current, "time": ["2015-02-10", "2015-02-11"], "temperature_2m_max": [22, None]}
+        with patch(
+            "climate.weather",
+            side_effect=[
+                {"data": {"daily": current}, "retrieved_at": "fixture-1", "cache_hit": False},
+                {"data": {"daily": older}, "retrieved_at": "fixture-2", "cache_hit": True},
+            ],
+        ) as weather:
+            result = compare_weather(
+                ClimateComparison(
+                    latitude=10,
+                    longitude=78,
+                    start_date=self.days[0],
+                    end_date=self.days[1],
+                    baseline_year=2015,
+                )
+            )
         self.assertEqual(result["model"], "ERA5")
         self.assertTrue(all(call.kwargs["climate_archive"] for call in weather.call_args_list))
         self.assertEqual(result["rainfall_difference_mm"], 0)
@@ -77,11 +87,15 @@ class ClimateQualityTests(unittest.TestCase):
 
     def test_historical_rainfall_seasonality_ranking_and_archive_lag(self):
         def archive(lat, lon, start, end, *, reference=False):
-            days = [start + timedelta(days=i) for i in range((end-start).days+1)]
-            return {"time": [day.isoformat() for day in days],
-                    "precipitation_sum": [float(day.month) if reference else 0.0 for day in days]}, {
-                        "cache_hit": reference, "retrieved_at": "fixture",
-                    }
+            days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+            return {
+                "time": [day.isoformat() for day in days],
+                "precipitation_sum": [float(day.month) if reference else 0.0 for day in days],
+            }, {
+                "cache_hit": reference,
+                "retrieved_at": "fixture",
+            }
+
         coords = Coordinates(latitude=10, longitude=78)
         with patch("climate.era5_precipitation", side_effect=archive) as fetch:
             result = rainfall_context(coords, date(2026, 12, 6))
@@ -96,20 +110,30 @@ class ClimateQualityTests(unittest.TestCase):
 
     def test_missing_recent_days_withhold_only_affected_windows_and_ties_use_midrank(self):
         def archive(lat, lon, start, end, *, reference=False):
-            days = [start + timedelta(days=i) for i in range((end-start).days+1)]
-            return {"time": [day.isoformat() for day in days],
-                    "precipitation_sum": [None if day == date(2026, 6, 1) else 0.0 for day in days]}, {}
+            days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+            return {
+                "time": [day.isoformat() for day in days],
+                "precipitation_sum": [None if day == date(2026, 6, 1) else 0.0 for day in days],
+            }, {}
+
         with patch("climate.era5_precipitation", side_effect=archive):
             result = rainfall_context(Coordinates(latitude=10, longitude=78), date(2026, 12, 7))
         self.assertEqual(result["end_date"], date(2026, 11, 30))
-        self.assertEqual([row["status"] for row in result["windows"]], ["available", "available", "unavailable"])
+        self.assertEqual(
+            [row["status"] for row in result["windows"]], ["available", "available", "unavailable"]
+        )
         self.assertEqual(result["windows"][0]["percentile"], 50)
 
     def test_archive_checks_units_and_uses_only_requested_daily_variable(self):
-        result = {"daily":{"time":["2020-01-01"],"precipitation_sum":[1]},
-                  "daily_units":{"precipitation_sum":"inch"}, "utc_offset_seconds":0}
-        with patch.dict("os.environ", {"OPEN_METEO_NONCOMMERCIAL":"true"}), \
-             patch("providers.fetch_json", return_value=(result, {})) as fetch:
+        result = {
+            "daily": {"time": ["2020-01-01"], "precipitation_sum": [1]},
+            "daily_units": {"precipitation_sum": "inch"},
+            "utc_offset_seconds": 0,
+        }
+        with (
+            patch.dict("os.environ", {"OPEN_METEO_NONCOMMERCIAL": "true"}),
+            patch("providers.fetch_json", return_value=(result, {})) as fetch,
+        ):
             with self.assertRaisesRegex(ProviderUnavailable, "units"):
                 era5_precipitation(10, 78, date(2020, 1, 1), date(2020, 1, 1))
             url = fetch.call_args.args[0]

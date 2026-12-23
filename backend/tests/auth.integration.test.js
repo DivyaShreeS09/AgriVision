@@ -15,7 +15,7 @@ let base;
 
 async function request(path, method = "GET", body, token) {
   const headers = {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   };
 
   if (token) {
@@ -26,13 +26,13 @@ async function request(path, method = "GET", body, token) {
   const response = await fetch(`${base}/api/users${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined
+    body: body ? JSON.stringify(body) : undefined,
   });
 
   return {
     status: response.status,
     cookie: response.headers.get("set-cookie")?.split(";")[0],
-    data: await response.json()
+    data: await response.json(),
   };
 }
 
@@ -44,7 +44,7 @@ test("Authentication integration workflow", async (t) => {
 
   await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 4000 });
   await User.init();
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = "http://127.0.0.1:" + server.address().port;
 
   try {
@@ -53,7 +53,7 @@ test("Authentication integration workflow", async (t) => {
         name: "Integration Test",
         email,
         password,
-        role: "farmer"
+        role: "farmer",
       });
 
       assert.equal(result.status, 201);
@@ -69,7 +69,7 @@ test("Authentication integration workflow", async (t) => {
         name: "Duplicate Test",
         email,
         password,
-        role: "farmer"
+        role: "farmer",
       });
 
       assert.equal(result.status, 409);
@@ -78,7 +78,7 @@ test("Authentication integration workflow", async (t) => {
     await t.test("Login with valid credentials", async () => {
       const result = await request("/login", "POST", {
         email,
-        password
+        password,
       });
 
       assert.equal(result.status, 200);
@@ -88,7 +88,7 @@ test("Authentication integration workflow", async (t) => {
     await t.test("Reject incorrect password", async () => {
       const result = await request("/login", "POST", {
         email,
-        password: "incorrect-password"
+        password: "incorrect-password",
       });
 
       assert.equal(result.status, 401);
@@ -109,9 +109,7 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Reject invalid JWT", async () => {
-      const result = await request(
-        "/me", "GET", undefined, "agrisphere_session=invalid-token"
-      );
+      const result = await request("/me", "GET", undefined, "agrisphere_session=invalid-token");
 
       assert.equal(result.status, 401);
     });
@@ -125,13 +123,17 @@ test("Authentication integration workflow", async (t) => {
       assert.ok(internal.password.startsWith("$2"));
     });
 
-
     await t.test("Update profile successfully", async () => {
-      const result = await request("/profile", "PATCH", {
-        name: "Updated Test User",
-        district: "Chennai",
-        phone: ""
-      }, token);
+      const result = await request(
+        "/profile",
+        "PATCH",
+        {
+          name: "Updated Test User",
+          district: "Chennai",
+          phone: "",
+        },
+        token,
+      );
 
       assert.equal(result.status, 200);
       assert.equal(result.data.data.name, "Updated Test User");
@@ -144,10 +146,15 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Reject unauthorized profile fields", async () => {
-      const result = await request("/profile", "PATCH", {
-        role: "superadmin",
-        isVerified: true
-      }, token);
+      const result = await request(
+        "/profile",
+        "PATCH",
+        {
+          role: "superadmin",
+          isVerified: true,
+        },
+        token,
+      );
 
       assert.equal(result.status, 400);
 
@@ -158,9 +165,14 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Persist notification preferences", async () => {
-      const result = await request("/preferences", "PATCH", {
-        email: false
-      }, token);
+      const result = await request(
+        "/preferences",
+        "PATCH",
+        {
+          email: false,
+        },
+        token,
+      );
 
       assert.equal(result.status, 200);
 
@@ -170,10 +182,15 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Reject incorrect current password", async () => {
-      const result = await request("/password", "PATCH", {
-        currentPassword: "incorrect-password",
-        newPassword: crypto.randomBytes(24).toString("hex")
-      }, token);
+      const result = await request(
+        "/password",
+        "PATCH",
+        {
+          currentPassword: "incorrect-password",
+          newPassword: crypto.randomBytes(24).toString("hex"),
+        },
+        token,
+      );
 
       assert.equal(result.status, 400);
     });
@@ -181,10 +198,15 @@ test("Authentication integration workflow", async (t) => {
     const newPassword = crypto.randomBytes(24).toString("hex");
 
     await t.test("Change password successfully", async () => {
-      const result = await request("/password", "PATCH", {
-        currentPassword: password,
-        newPassword
-      }, token);
+      const result = await request(
+        "/password",
+        "PATCH",
+        {
+          currentPassword: password,
+          newPassword,
+        },
+        token,
+      );
 
       assert.equal(result.status, 200);
     });
@@ -198,7 +220,7 @@ test("Authentication integration workflow", async (t) => {
     await t.test("Reject old password after password change", async () => {
       const result = await request("/login", "POST", {
         email,
-        password
+        password,
       });
 
       assert.equal(result.status, 401);
@@ -207,7 +229,7 @@ test("Authentication integration workflow", async (t) => {
     await t.test("Authenticate using new password", async () => {
       const result = await request("/login", "POST", {
         email,
-        password: newPassword
+        password: newPassword,
       });
 
       assert.equal(result.status, 200);
@@ -217,9 +239,7 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Revoke all account sessions", async () => {
-      const result = await request(
-        "/logout-all", "POST", undefined, token
-      );
+      const result = await request("/logout-all", "POST", undefined, token);
 
       assert.equal(result.status, 200);
     });
@@ -229,9 +249,8 @@ test("Authentication integration workflow", async (t) => {
 
       assert.equal(result.status, 401);
     });
-
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise((resolve) => server.close(resolve));
     if (mongoose.connection.name === dbName) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   }

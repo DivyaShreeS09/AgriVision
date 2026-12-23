@@ -1,36 +1,59 @@
 """Normalize authorized district APY CSV exports into the yield trainer contract."""
+
 import argparse
+import json
 from datetime import date, datetime
 from hashlib import sha256
 from io import BytesIO
-import json
 from pathlib import Path
-import re
 from urllib.parse import urlsplit
 
 import numpy as np
 import pandas as pd
-
 from yield_model import COLUMNS, FEATURES, validate_csv
 
 AREA = {"ha": 1, "hectare": 1, "hectares": 1, "thousand hectares": 1_000, "lakh hectares": 100_000}
-OUTPUT = {"tonne": 1, "tonnes": 1, "kg": .001, "quintal": .1, "quintals": .1,
-          "thousand tonnes": 1_000, "lakh tonnes": 100_000}
+OUTPUT = {
+    "tonne": 1,
+    "tonnes": 1,
+    "kg": 0.001,
+    "quintal": 0.1,
+    "quintals": 0.1,
+    "thousand tonnes": 1_000,
+    "lakh tonnes": 100_000,
+}
 IDENTITY = FEATURES + ["year"]
 MB = 1_000_000
 
 
-PROVENANCE_FIELDS = ("publisher", "source_url", "license", "license_url", "version",
-                     "published_on", "retrieved_at", "sha256")
+PROVENANCE_FIELDS = (
+    "publisher",
+    "source_url",
+    "license",
+    "license_url",
+    "version",
+    "published_on",
+    "retrieved_at",
+    "sha256",
+)
 
 
 def checked_export(path, manifest, extra_fields=()):
     required = PROVENANCE_FIELDS + extra_fields
     if any(not isinstance(manifest.get(k), str) or not manifest[k].strip() for k in required):
-        raise ValueError("Publisher, release, rights and checksum provenance plus dataset-specific fields required")
+        raise ValueError(
+            "Publisher, release, rights and checksum provenance plus dataset-specific fields required"
+        )
     for key in ("source_url", "license_url"):
         url = urlsplit(manifest[key])
-        if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+        if (
+            url.scheme != "https"
+            or not url.hostname
+            or url.username
+            or url.password
+            or url.query
+            or url.fragment
+        ):
             raise ValueError("Use public HTTPS provenance links without credentials or query parameters")
     published = date.fromisoformat(manifest["published_on"])
     retrieved = datetime.fromisoformat(manifest["retrieved_at"])
@@ -74,7 +97,9 @@ def normalize(path, manifest):
     parts = years.str.extract("^" + pattern + "$")
     rows["year"] = pd.to_numeric(parts[0], errors="coerce")
     if interval:
-        rows["year"] = rows["year"].where((rows["year"] + 1) % 100 == pd.to_numeric(parts[1], errors="coerce"))
+        rows["year"] = rows["year"].where(
+            (rows["year"] + 1) % 100 == pd.to_numeric(parts[1], errors="coerce")
+        )
     tamil_nadu = rows["state"] == "tamil nadu"
     eligible = pd.Series(False, index=rows.index)
     for district, bounds in districts.items():
@@ -88,26 +113,51 @@ def normalize(path, manifest):
     selected["production_tonnes"] = pd.to_numeric(selected["production"], errors="coerce") * output_multiplier
     units_ok = area_multiplier.notna() & output_multiplier.notna()
     # Exclude explicit missing data, unsupported units and nonphysical values without treating them as zero.
-    amount_ok = (np.isfinite(selected["area_hectares"]) & np.isfinite(selected["production_tonnes"]) &
-                 selected["area_hectares"].gt(0) & selected["production_tonnes"].ge(0))
+    amount_ok = (
+        np.isfinite(selected["area_hectares"])
+        & np.isfinite(selected["production_tonnes"])
+        & selected["area_hectares"].gt(0)
+        & selected["production_tonnes"].ge(0)
+    )
     normalized = selected.loc[(units_ok & amount_ok).fillna(False), COLUMNS].drop_duplicates()
     payload = normalized.sort_values(IDENTITY).to_csv(index=False).encode("utf-8")
     validated, dropped = validate_csv(payload)
     if validated.empty or dropped:
         raise ValueError("Panel is empty or has invalid identities; reconcile source and aliases")
-    payload = validated[COLUMNS].sort_values(IDENTITY).to_csv(index=False, lineterminator="\n").encode("utf-8")
+    payload = (
+        validated[COLUMNS].sort_values(IDENTITY).to_csv(index=False, lineterminator="\n").encode("utf-8")
+    )
     years = sorted(map(int, validated["year"].unique()))
     return payload, {
-        **{key: manifest[key] for key in ("publisher", "source_url", "license", "license_url", "version",
-                                           "published_on", "retrieved_at", "boundary_version", "year_format",
-                                           "stable_districts", "columns")},
-        "aliases": aliases, "raw_sha256": manifest["sha256"], "normalized_sha256": sha256(payload).hexdigest(),
-        "input_rows": len(raw), "selected_rows": len(selected), "usable_rows": len(validated),
+        **{
+            key: manifest[key]
+            for key in (
+                "publisher",
+                "source_url",
+                "license",
+                "license_url",
+                "version",
+                "published_on",
+                "retrieved_at",
+                "boundary_version",
+                "year_format",
+                "stable_districts",
+                "columns",
+            )
+        },
+        "aliases": aliases,
+        "raw_sha256": manifest["sha256"],
+        "normalized_sha256": sha256(payload).hexdigest(),
+        "input_rows": len(raw),
+        "selected_rows": len(selected),
+        "usable_rows": len(validated),
         "unsupported_unit_rows": int((~units_ok).sum()),
         "missing_or_invalid_amount_rows": int((units_ok & ~amount_ok.fillna(False)).sum()),
         "duplicate_rows_removed": int((units_ok & amount_ok).sum()) - len(normalized),
-        "districts": sorted(validated["district"].unique()), "crops": sorted(validated["crop"].unique()),
-        "seasons": sorted(validated["season"].unique()), "crop_year_start_years": years,
+        "districts": sorted(validated["district"].unique()),
+        "crops": sorted(validated["crop"].unique()),
+        "seasons": sorted(validated["season"].unique()),
+        "crop_year_start_years": years,
         "units": {"area": "hectares", "production": "tonnes", "derived_yield": "kg/ha"},
     }
 
@@ -126,4 +176,8 @@ if __name__ == "__main__":
     csv, report = normalize(args.export, json.loads(args.manifest.read_text(encoding="utf-8-sig")))
     args.output.write_bytes(csv)
     provenance.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({key: report[key] for key in ("usable_rows", "crop_year_start_years", "normalized_sha256")}))
+    print(
+        json.dumps(
+            {key: report[key] for key in ("usable_rows", "crop_year_start_years", "normalized_sha256")}
+        )
+    )

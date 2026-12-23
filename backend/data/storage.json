@@ -1,0 +1,238 @@
+{
+  "verified_on": "2026-12-24",
+  "dry": {
+    "source": "TNAU Agritech Portal",
+    "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_sto_sto%20str.html",
+    "months": [
+      6,
+      12
+    ],
+    "steps": {
+      "en": [
+        "Clean and grade the produce before storing it.",
+        "Repair, clean and disinfect the store; choose the coolest, driest place.",
+        "Stack bags on wooden dunnage, half a metre from the wall and no more than 15 bags high.",
+        "Check regularly for insects, mould, heat and rats."
+      ],
+      "ta": [
+        "சேமிக்கும் முன் விளைபொருளைச் சுத்தம் செய்து தரம் பிரிக்கவும்.",
+        "சேமிப்பிடத்தைப் பழுதுபார்த்துச் சுத்தம் செய்யவும்; குளிர்ச்சியான, உலர்ந்த இடத்தைத் தேர்ந்தெடுக்கவும்.",
+        "மூட்டைகளை மரச்சட்டத்தின் மேல், சுவரிலிருந்து அரை மீட்டர் தள்ளி, 15 மூட்டை உயரத்துக்கு மிகாமல் அடுக்கவும்.",
+        "பூச்சி, பூஞ்சை, வெப்பம், எலிகளை அடிக்கடி சரிபார்க்கவும்."
+      ]
+    },
+    "moisture_percent": {
+      "rice": [
+        10,
+        12
+      ],
+      "maize": [
+        10,
+        12
+      ],
+      "sorghum": [
+        10,
+        12
+      ],
+      "bajra": [
+        10,
+        12
+      ],
+      "ragi": [
+        10,
+        12
+      ],
+      "blackgram": [
+        10,
+        12
+      ],
+      "greengram": [
+        10,
+        12
+      ],
+      "redgram": [
+        10,
+        12
+      ],
+      "groundnut": [
+        7,
+        9
+      ],
+      "sesame": [
+        7,
+        9
+      ],
+      "sunflower": [
+        7,
+        9
+      ]
+    },
+    "stacking_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect%20_storage_gra%20pro.html"
+  },
+  "fresh": {
+    "source": "FAO, Manual for the preparation and sale of fruits and vegetables, Table 5",
+    "url": "https://www.fao.org/4/y4893e/y4893e06.htm",
+    "crops": {
+      "tomato": [
+        {
+          "form": {
+            "en": "Mature green",
+            "ta": "முதிர்ந்த பச்சைக் காய்"
+          },
+          "celsius": [
+            12.5,
+            15
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            14,
+            21
+          ]
+        },
+        {
+          "form": {
+            "en": "Red ripe",
+            "ta": "சிவந்த பழம்"
+          },
+          "celsius": [
+            8,
+            10
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            8,
+            10
+          ]
+        }
+      ],
+      "banana": [
+        {
+          "form": null,
+          "celsius": [
+            13,
+            15
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            7,
+            28
+          ]
+        }
+      ],
+      "brinjal": [
+        {
+          "form": null,
+          "celsius": [
+            8,
+            12
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            7,
+            7
+          ]
+        }
+      ],
+      "okra": [
+        {
+          "form": null,
+          "celsius": [
+            7,
+            10
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            7,
+            10
+          ]
+        }
+      ],
+      "onion": [
+        {
+          "form": {
+            "en": "Dry bulbs",
+            "ta": "உலர்ந்த வெங்காயம்"
+          },
+          "celsius": [
+            0,
+            0
+          ],
+          "humidity": [
+            65,
+            70
+          ],
+          "days": [
+            30,
+            240
+          ]
+        }
+      ],
+      "tapioca": [
+        {
+          "form": null,
+          "celsius": [
+            0,
+            5
+          ],
+          "humidity": [
+            85,
+            96
+          ],
+          "days": [
+            30,
+            60
+          ]
+        }
+      ],
+      "coconut": [
+        {
+          "form": null,
+          "celsius": [
+            0,
+            1.5
+          ],
+          "humidity": [
+            80,
+            85
+          ],
+          "days": [
+            30,
+            60
+          ]
+        }
+      ],
+      "mango": [
+        {
+          "form": null,
+          "celsius": [
+            13,
+            13
+          ],
+          "humidity": [
+            90,
+            95
+          ],
+          "days": [
+            14,
+            21
+          ]
+        }
+      ]
+    }
+  }
+}

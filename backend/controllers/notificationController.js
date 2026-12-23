@@ -13,10 +13,7 @@ exports.getNotifications = async (req, res) => {
 
 exports.markAsRead = async (req, res) => {
   try {
-    await Notification.updateMany(
-      { recipient: req.user.id, isRead: false },
-      { $set: { isRead: true } }
-    );
+    await Notification.updateMany({ recipient: req.user.id, isRead: false }, { $set: { isRead: true } });
     res.json({ success: true, message: "Notifications marked as read" });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server Error" });
@@ -30,7 +27,7 @@ exports.createInternalNotification = async (recipientId, type, title, message, l
       type,
       title,
       message,
-      link
+      link,
     });
     await notification.save();
     return notification;

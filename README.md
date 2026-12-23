@@ -92,6 +92,10 @@ flowchart TD
 | Notifications | In-app alerts and optional email workflows |
 | Accessibility | Responsive layouts and English/Tamil language support |
 
+![Dashboard with weather, field findings and checks](docs/screenshots/dashboard-light.webp)
+
+*Screenshots come from a demonstration account. Weather, satellite, price and scheme data are from the named providers; field records, listings and bids are sample entries.*
+
 ---
 
 ## 🌾 Intelligent Farm Management
@@ -122,6 +126,8 @@ Farm Assessment
       ↓
 Personalized Action Plan
 ```
+
+![Field map with registered demonstration fields](docs/screenshots/farm-fields.webp)
 
 ---
 
@@ -180,6 +186,8 @@ flowchart LR
 
 Satellite indicators provide evidence for field investigation. They are not standalone diagnoses of crop diseases, pests or nutrient deficiencies.
 
+![Sentinel-2 NDVI map with spectral indices and acquisition timeline](docs/screenshots/satellite-studio.webp)
+
 ---
 
 ## 🌦️ Weather & Climate Intelligence
@@ -209,6 +217,8 @@ ERA5 climate estimates have been independently compared against historical NOAA 
 
 These comparisons help communicate regional biases and uncertainty rather than presenting modeled estimates as exact farm-level measurements.
 
+![Current modelled weather and seven-day outlook](docs/screenshots/weather.webp)
+
 ---
 
 ## 💧 Crop Water Intelligence
@@ -228,6 +238,8 @@ AgriVision connects rainfall and reference evapotranspiration with agricultural 
 Water-balance results require sufficiently complete source observations.
 
 The resulting estimates support field inspection and planning rather than prescribing irrigation quantities without local validation.
+
+![Estimated crop water use against forecast rainfall](docs/screenshots/crop-water.webp)
 
 ---
 
@@ -266,6 +278,8 @@ Features include:
 Forecasts are withheld when observations are insufficient, stale or fail the implemented evaluation requirements.
 
 Crop calendar references include publicly available agricultural guidance from Tamil Nadu Agricultural University.
+
+![Crop suitability comparison for a field](docs/screenshots/crop-planning.webp)
 
 ---
 
@@ -361,6 +375,8 @@ flowchart TD
 
 The system preserves farmer decisions and associates recommendations with attributable evidence.
 
+![Ask AgriVision answering from field evidence](docs/screenshots/assistant.webp)
+
 ---
 
 ## 🔬 Crop Image Research
@@ -379,6 +395,8 @@ AgriVision includes an experimental rice-leaf image classification research modu
 Farmer-uploaded photographs remain in the browser during the current photo-check workflow.
 
 The rice classification research module is not released as a field disease-diagnosis service. Independent expert-labeled field validation is required before operational use.
+
+![A recorded crop symptom case, held for review without a diagnosis](docs/screenshots/crop-health.webp)
 
 ---
 
@@ -415,6 +433,10 @@ Market arrivals represent quantities arriving at markets. They are not equivalen
 
 Price and arrival forecasts are released only when applicable validation requirements are satisfied.
 
+| Latest reported prices | Historical prices and arrivals |
+|---|---|
+| ![Latest reported prices](docs/screenshots/market-prices.webp) | ![Historical prices and arrivals](docs/screenshots/market-history.webp) |
+
 ---
 
 ## 🛒 Agricultural Marketplace
@@ -445,6 +467,8 @@ flowchart LR
 
 Marketplace transactions currently operate as simulated workflows. They do not execute actual commercial payments.
 
+![Listings, simulated order and traceability](docs/screenshots/marketplace-listings.webp)
+
 ---
 
 ## 🔨 Agricultural Auctions
@@ -460,6 +484,8 @@ AgriVision supports interactive auction workflows for agricultural listings.
 - Real-time updates through Socket.IO.
 
 Auction functionality demonstrates digital agricultural trading without transferring actual funds.
+
+![Simulated auction lots](docs/screenshots/auctions.webp)
 
 ---
 
@@ -507,7 +533,7 @@ AgriVision helps users explore agricultural economic scenarios.
 
 These modules are educational planning tools and do not offer actual lending decisions, banking credit scores, financial transfers or regulated payment services.
 
-Wallet actions remain disabled.
+![Season accounts from sample diary entries](docs/screenshots/farm-accounts.webp)
 
 ---
 
@@ -527,6 +553,8 @@ AgriVision supports structured collaboration between platform users.
 
 Insights can be converted into structured activities, supporting the transition from agricultural data to practical decisions.
 
+![Action room with tasks and a recorded decision](docs/screenshots/action-rooms.webp)
+
 ---
 
 ## 🔔 Notifications & Communication
@@ -541,6 +569,8 @@ Insights can be converted into structured activities, supporting the transition 
 - Durable email recovery queue.
 
 Email delivery requires an appropriately configured transport. Local Mailpit support is provided for development and testing.
+
+![Official alerts and government schemes](docs/screenshots/alerts-schemes.webp)
 
 ---
 
@@ -565,6 +595,14 @@ The interface is designed to communicate agricultural evidence without requiring
 
 Full native-language and assistive-technology acceptance remain ongoing.
 
+| Farmer view | Professional view |
+|---|---|
+| ![Farmer view](docs/screenshots/farmer-view.webp) | ![Professional view](docs/screenshots/professional-view.webp) |
+
+| Dark mode | Tamil |
+|---|---|
+| ![Dark mode](docs/screenshots/dashboard-dark.webp) | ![Tamil](docs/screenshots/dashboard-tamil.webp) |
+
 ---
 
 ## 🌐 Sustainable Development Goals
@@ -583,6 +621,8 @@ AgriVision's capabilities align with six United Nations Sustainable Development 
 These connections describe the platform's intended contribution. Measurable farm-level sustainability outcomes require field studies.
 
 Source: [United Nations Sustainable Development Goals](https://sdgs.un.org/goals)
+
+![Sustainable Development Goals on the landing page](docs/screenshots/sustainability.webp)
 
 ---
 
@@ -644,7 +684,6 @@ flowchart TB
 | Tailwind CSS | Responsive styling |
 | Framer Motion | Interface transitions and animation |
 | Leaflet | Interactive maps |
-| Mapbox GL | Geospatial rendering support |
 | Recharts | Data visualization |
 | Axios | HTTP requests |
 | Socket.IO Client | Real-time communication |
@@ -737,7 +776,6 @@ AgriVision/
 │   └── package.json
 │
 ├── backend/
-│   ├── config/
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
@@ -751,7 +789,6 @@ AgriVision/
 │   └── package.json
 │
 ├── ai-service/
-│   ├── models/
 │   ├── main.py
 │   ├── providers.py
 │   ├── satellite.py

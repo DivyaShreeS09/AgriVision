@@ -13,7 +13,6 @@ from rasterio.errors import NotGeoreferencedWarning, RasterioIOError
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-
 CLASSES = ["Bacterial leaf blight", "Brown spot", "Leaf smut"]
 SOURCE = "https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases"
 ARCHIVE_URL = "https://archive.ics.uci.edu/static/public/486/rice+leaf+diseases.zip"
@@ -36,8 +35,9 @@ def decode_jpeg(raw):
         with MemoryFile(raw, filename="benchmark.jpg") as memory, memory.open() as image:
             if image.driver != "JPEG" or image.count != 3 or min(image.width, image.height) < 64:
                 raise ValueError("Unsupported benchmark image")
-            return image.read((1, 2, 3), out_shape=(3, SIDE, SIDE),
-                              resampling=Resampling.average).transpose(1, 2, 0)
+            return image.read((1, 2, 3), out_shape=(3, SIDE, SIDE), resampling=Resampling.average).transpose(
+                1, 2, 0
+            )
 
 
 def describe(pixels):
@@ -45,16 +45,19 @@ def describe(pixels):
     maximum, minimum = rgb.max(axis=2), rgb.min(axis=2)
     chroma = maximum - minimum
     # The archive uses white backgrounds. Record that domain cue independently of the features.
-    foreground = (chroma > .08) & (maximum > .12)
-    white = (minimum > .7) & (chroma < .14)
-    if foreground.sum() < .025 * SIDE**2 or white.mean() < .15:
+    foreground = (chroma > 0.08) & (maximum > 0.12)
+    white = (minimum > 0.7) & (chroma < 0.14)
+    if foreground.sum() < 0.025 * SIDE**2 or white.mean() < 0.15:
         return None
-    luminance = rgb @ np.array([.299, .587, .114])
-    roughness = np.abs(luminance[:-1, :-1]-luminance[1:, :-1]) + np.abs(
-        luminance[:-1, :-1]-luminance[:-1, 1:])
+    luminance = rgb @ np.array([0.299, 0.587, 0.114])
+    roughness = np.abs(luminance[:-1, :-1] - luminance[1:, :-1]) + np.abs(
+        luminance[:-1, :-1] - luminance[:-1, 1:]
+    )
+
     def histogram(values, size):
         counts, _ = np.histogram(values, bins=size, range=(0, 1))
         return counts / max(1, counts.sum())
+
     features = [histogram(rgb[..., channel][foreground], 12) for channel in range(3)]
     features += [histogram(chroma[foreground], 12), histogram(roughness[foreground[:-1, :-1]].clip(0, 1), 8)]
     return np.concatenate([*features, [foreground.mean()]])
@@ -62,15 +65,16 @@ def describe(pixels):
 
 def fingerprints(pixels):
     rgb = pixels / 255
-    mask = (rgb.max(axis=2)-rgb.min(axis=2)) > .10
+    mask = (rgb.max(axis=2) - rgb.min(axis=2)) > 0.10
     y, x = np.where(mask)
     if len(x):
-        pixels = pixels[min(y):max(y)+1, min(x):max(x)+1]
+        pixels = pixels[min(y) : max(y) + 1, min(x) : max(x) + 1]
     hashes = []
     for turns in range(4):
         gray = np.rot90(pixels, turns).mean(axis=2)
-        grid = gray[np.round(np.linspace(0, gray.shape[0]-1, 8)).astype(int)][:,
-                    np.round(np.linspace(0, gray.shape[1]-1, 9)).astype(int)]
+        grid = gray[np.round(np.linspace(0, gray.shape[0] - 1, 8)).astype(int)][
+            :, np.round(np.linspace(0, gray.shape[1] - 1, 9)).astype(int)
+        ]
         for view in (grid, grid[:, ::-1]):
             hashes.append(int.from_bytes(np.packbits((view[:, 1:] > view[:, :-1]).ravel()).tobytes(), "big"))
     return hashes
@@ -78,10 +82,12 @@ def fingerprints(pixels):
 
 def duplicate_groups(hashes, identities):
     parents = list(range(len(hashes)))
+
     def root(node):
         while parents[node] != node:
             node = parents[node]
         return node
+
     exact, near = 0, 0
     for right in range(len(hashes)):
         for left in range(right):
@@ -100,8 +106,8 @@ def score(features, model):
         np.asarray(model[key], dtype=float) for key in ("mean", "scale", "weights", "intercept", "centroids")
     )
     if (
-        (mean.shape, scale.shape, weights.shape, intercept.shape, centroids.shape) !=
-        ((FEATURE_COUNT,), (FEATURE_COUNT,), (3, FEATURE_COUNT), (3,), (3, FEATURE_COUNT))
+        (mean.shape, scale.shape, weights.shape, intercept.shape, centroids.shape)
+        != ((FEATURE_COUNT,), (FEATURE_COUNT,), (3, FEATURE_COUNT), (3,), (3, FEATURE_COUNT))
         or not all(np.isfinite(values).all() for values in (mean, scale, weights, intercept, centroids))
         or np.any(scale <= 0)
     ):
@@ -131,8 +137,9 @@ def classify(pixels, model, crop="rice"):
 
 def thumbnail(pixels):
     with MemoryFile(filename="preview.jpg") as memory:
-        with memory.open(driver="JPEG", count=3, dtype="uint8", width=SIDE, height=SIDE,
-                         transform=from_origin(1, 1, 1, 1)) as image:
+        with memory.open(
+            driver="JPEG", count=3, dtype="uint8", width=SIDE, height=SIDE, transform=from_origin(1, 1, 1, 1)
+        ) as image:
             image.write(pixels.transpose(2, 0, 1))
         return base64.b64encode(memory.read()).decode("ascii")
 
@@ -141,25 +148,36 @@ def demonstration(index, *, enabled):
     unavailable = {"status": "unavailable", "reason": "research_artifact_unavailable"}
     if not enabled or not 0 <= index <= 11:
         return unavailable
-    folder = Path(os.environ.get("RICE_RESEARCH_ARTIFACT", Path(__file__).parent/"artifacts"/"rice-research"))
+    folder = Path(
+        os.environ.get("RICE_RESEARCH_ARTIFACT", Path(__file__).parent / "artifacts" / "rice-research")
+    )
     try:
-        model_path = folder/"benchmark.json"
+        model_path = folder / "benchmark.json"
         if model_path.stat().st_size > 250_000:
             return unavailable
         model = json.loads(model_path.read_text(encoding="utf-8"))
         if model["version"] != VERSION or model["classes"] != CLASSES or len(model["mean"]) != FEATURE_COUNT:
             return unavailable
         sample = model["samples"][index]
-        image_path = folder/f"sample-{index}.jpg"
+        image_path = folder / f"sample-{index}.jpg"
         if image_path.stat().st_size > MAX_BYTES:
             return unavailable
         raw = image_path.read_bytes()
         if digest(raw) != sample["sha256"]:
             return unavailable
         pixels = decode_jpeg(raw)
-        return {"status": "available", "scope": "research_only", "model": VERSION,
-                "index": index, "total": len(model["samples"]), "expected": sample["label"],
-                "preview_jpeg": thumbnail(pixels), "result": classify(pixels, model),
-                "source": SOURCE, "licence": LICENCE, "evaluation": model["evaluation"]}
+        return {
+            "status": "available",
+            "scope": "research_only",
+            "model": VERSION,
+            "index": index,
+            "total": len(model["samples"]),
+            "expected": sample["label"],
+            "preview_jpeg": thumbnail(pixels),
+            "result": classify(pixels, model),
+            "source": SOURCE,
+            "licence": LICENCE,
+            "evaluation": model["evaluation"],
+        }
     except (OSError, KeyError, ValueError, IndexError, TypeError, RasterioIOError):
         return unavailable

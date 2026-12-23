@@ -5,12 +5,11 @@ const { sendEmail } = require("./emailService");
 async function sendNotification(userId, message, options = {}) {
   const result = {
     inApp: false,
-    email: false
+    email: false,
   };
 
   try {
-    const user = await User.findById(userId)
-      .select("email isVerified notificationPreferences");
+    const user = await User.findById(userId).select("email isVerified notificationPreferences");
 
     if (!user) return result;
 
@@ -22,21 +21,22 @@ async function sendNotification(userId, message, options = {}) {
       type: options.type || "GENERAL",
       title,
       message: text,
-      link: options.link
+      link: options.link,
     });
 
     result.inApp = true;
 
     if (
       process.env.EMAIL_ENABLED === "true" &&
-      user.isVerified && user.notificationPreferences?.email !== false &&
+      user.isVerified &&
+      user.notificationPreferences?.email !== false &&
       user.email
     ) {
       try {
         const delivery = await sendEmail(
           user.email,
           title,
-          "<p>You have a new notification in your AgriVision dashboard.</p>"
+          "<p>You have a new notification in your AgriVision dashboard.</p>",
         );
 
         result.email = delivery?.sent === true;

@@ -1,7 +1,7 @@
+import unittest
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 
 from import_authorized_market import normalize_market
 
@@ -13,11 +13,17 @@ class AuthorizedMarketTests(unittest.TestCase):
         self.path = Path(folder.name) / "source.csv"
         fields = ("state", "district", "market_id", "commodity_id", "observed_date", "quantity", "unit")
         self.manifest = {
-            "publisher": "Test fixture", "source_url": "https://example.test/export",
-            "license": "Test fixture", "license_url": "https://example.test/license",
-            "version": "1", "published_on": "2026-01-01", "retrieved_at": "2026-12-05T19:00:00Z",
-            "quantity_kind": "arrivals", "identifier_version": "fixture-v1",
-            "row_grain": "daily_market_commodity_total", "columns": {field: field for field in fields},
+            "publisher": "Test fixture",
+            "source_url": "https://example.test/export",
+            "license": "Test fixture",
+            "license_url": "https://example.test/license",
+            "version": "1",
+            "published_on": "2026-01-01",
+            "retrieved_at": "2026-12-05T19:00:00Z",
+            "quantity_kind": "arrivals",
+            "identifier_version": "fixture-v1",
+            "row_grain": "daily_market_commodity_total",
+            "columns": {field: field for field in fields},
         }
 
     def normalize(self, *lines):
@@ -38,8 +44,18 @@ class AuthorizedMarketTests(unittest.TestCase):
         self.assertIn(b",001,Rice,2026-12-04,0.0,arrivals", payload)
         self.assertNotIn(b"2026-12-05", payload)
         self.assertEqual(report["normalized_sha256"], sha256(payload).hexdigest())
-        self.assertEqual([report[key] for key in ("usable_rows", "missing_quantity_rows", "duplicates_removed",
-                                                      "outside_tamil_nadu_rows")], [2, 1, 1, 1])
+        self.assertEqual(
+            [
+                report[key]
+                for key in (
+                    "usable_rows",
+                    "missing_quantity_rows",
+                    "duplicates_removed",
+                    "outside_tamil_nadu_rows",
+                )
+            ],
+            [2, 1, 1, 1],
+        )
 
     def test_rejects_conflicts_unknown_units_and_future_reports(self):
         row = "Tamil Nadu,Madurai,M1,Rice,2026-12-06,1,kg"

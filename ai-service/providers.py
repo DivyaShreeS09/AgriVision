@@ -1,143 +1,221 @@
 import hashlib
-from soil_texture import classify_texture
 import json
 import os
 import sqlite3
-from contextlib import closing
 import threading
 import time
 import unicodedata
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from urllib.parse import urlencode, urlparse
-from urllib.request import Request, HTTPRedirectHandler, build_opener
-from urllib.error import HTTPError, URLError
+from contextlib import closing
+from datetime import UTC, datetime, timedelta, timezone
 from http.client import HTTPException
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from soil_texture import classify_texture
+
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
+
 OPENER = build_opener(NoRedirect())
 
-CACHE=Path(os.environ.get("AGRISPHERE_CACHE",Path(__file__).parent/".cache"/"providers.sqlite"))
-ALLOWED={"earth-search.aws.element84.com","api.open-meteo.com","archive-api.open-meteo.com","previous-runs-api.open-meteo.com","rest.isric.org","api.data.gov.in","api.dharun.dev","planetarycomputer.microsoft.com"}
-SOIL_LOCK=threading.Lock()
-soil_last=0.0
+CACHE = Path(os.environ.get("AGRISPHERE_CACHE", Path(__file__).parent / ".cache" / "providers.sqlite"))
+ALLOWED = {
+    "earth-search.aws.element84.com",
+    "api.open-meteo.com",
+    "archive-api.open-meteo.com",
+    "previous-runs-api.open-meteo.com",
+    "rest.isric.org",
+    "api.data.gov.in",
+    "api.dharun.dev",
+    "planetarycomputer.microsoft.com",
+    "power.larc.nasa.gov",
+}
+SOIL_LOCK = threading.Lock()
+SOIL_SPACING = 13
+soil_last = float("-inf")
+
 
 class ProviderUnavailable(Exception):
     def __init__(self, message, code="provider_unavailable"):
         super().__init__(message)
         self.code = code
 
-def fetch_json(url, ttl=3600, body=None, before_fetch=None, attempts=2, timeout=12,
-               *, provenance=False, cache_period="", stale_seconds=0, validate=None):
-    if urlparse(url).scheme!="https" or urlparse(url).hostname not in ALLOWED:
+
+def fetch_json(
+    url,
+    ttl=3600,
+    body=None,
+    before_fetch=None,
+    attempts=2,
+    timeout=12,
+    *,
+    provenance=False,
+    cache_period="",
+    stale_seconds=0,
+    validate=None,
+):
+    if urlparse(url).scheme != "https" or urlparse(url).hostname not in ALLOWED:
         raise ValueError("Untrusted provider URL")
     # Hash keys; never persist API key URLs.
     namespace = "retrieval-v1:" + cache_period + ":" if provenance else ""
-    key=hashlib.sha256((namespace+url+json.dumps(body,sort_keys=True)).encode()).hexdigest()
+    key = hashlib.sha256((namespace + url + json.dumps(body, sort_keys=True)).encode()).hexdigest()
     previous = None
-    if ttl>0:
-        CACHE.parent.mkdir(parents=True,exist_ok=True)
+    if ttl > 0:
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(CACHE)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, expires REAL, payload TEXT)")
-            db.execute("CREATE TABLE IF NOT EXISTS stale_cache (key TEXT PRIMARY KEY, expires REAL, payload TEXT)")
-            hit=db.execute("SELECT payload FROM cache WHERE key=? AND expires>?",(key,time.time())).fetchone()
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS stale_cache (key TEXT PRIMARY KEY, expires REAL, payload TEXT)"
+            )
+            hit = db.execute(
+                "SELECT payload FROM cache WHERE key=? AND expires>?", (key, time.time())
+            ).fetchone()
             if hit:
                 cached = json.loads(hit[0])
                 if not provenance:
                     return cached
                 return cached["data"], retrieval_metadata(cached["retrieved"], True)
             if provenance and stale_seconds:
-                row=db.execute("SELECT payload FROM stale_cache WHERE key=? AND expires>?",(key,time.time())).fetchone()
+                row = db.execute(
+                    "SELECT payload FROM stale_cache WHERE key=? AND expires>?", (key, time.time())
+                ).fetchone()
                 if row:
-                    previous=json.loads(row[0])
+                    previous = json.loads(row[0])
     if before_fetch:
         try:
             before_fetch()
         except ProviderUnavailable as error:
             if previous:
-                return previous["data"], {**retrieval_metadata(previous["retrieved"],True),
-                                          "cache_stale":True,"provider_issue":error.code}
+                return previous["data"], {
+                    **retrieval_metadata(previous["retrieved"], True),
+                    "cache_stale": True,
+                    "provider_issue": error.code,
+                }
             raise
     for attempt in range(attempts):
         try:
-            req=Request(url,data=json.dumps(body).encode() if body is not None else None,headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":"AgriSphere-local/1.0"})
-            with OPENER.open(req,timeout=timeout) as response:
-                if urlparse(response.url).hostname not in ALLOWED: raise ProviderUnavailable("Unexpected provider redirect")
-                raw=response.read(8_000_001)
-                if len(raw)>8_000_000: raise ProviderUnavailable("Provider response exceeds budget")
-                data=json.loads(raw)
+            req = Request(
+                url,
+                data=json.dumps(body).encode() if body is not None else None,
+                headers={
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "User-Agent": "AgriVision-local/1.0",
+                },
+            )
+            with OPENER.open(req, timeout=timeout) as response:
+                if urlparse(response.url).hostname not in ALLOWED:
+                    raise ProviderUnavailable("Unexpected provider redirect")
+                raw = response.read(8_000_001)
+                if len(raw) > 8_000_000:
+                    raise ProviderUnavailable("Provider response exceeds budget")
+                data = json.loads(raw)
             if validate is not None:
                 validate(data)
             retrieved = time.time()
             stored = {"data": data, "retrieved": retrieved} if provenance else data
-            if ttl>0:
-                serialized=json.dumps(stored,allow_nan=False)
+            if ttl > 0:
+                serialized = json.dumps(stored, allow_nan=False)
                 with closing(sqlite3.connect(CACHE)) as db, db:
-                    db.execute("DELETE FROM cache WHERE expires<?",(time.time(),))
-                    db.execute("DELETE FROM stale_cache WHERE expires<?",(time.time(),))
-                    db.execute("INSERT OR REPLACE INTO cache VALUES (?,?,?)",(key,retrieved+ttl,serialized))
+                    db.execute("DELETE FROM cache WHERE expires<?", (time.time(),))
+                    db.execute("DELETE FROM stale_cache WHERE expires<?", (time.time(),))
+                    db.execute(
+                        "INSERT OR REPLACE INTO cache VALUES (?,?,?)", (key, retrieved + ttl, serialized)
+                    )
                     if stale_seconds:
-                        db.execute("INSERT OR REPLACE INTO stale_cache VALUES (?,?,?)",(key,retrieved+ttl+stale_seconds,serialized))
+                        db.execute(
+                            "INSERT OR REPLACE INTO stale_cache VALUES (?,?,?)",
+                            (key, retrieved + ttl + stale_seconds, serialized),
+                        )
             return (data, retrieval_metadata(retrieved, False)) if provenance else data
         except HTTPError as exc:
-            if exc.code in (401,403):
-                error=ProviderUnavailable("The data provider denied access.", "provider_access_denied")
+            if exc.code in (401, 403):
+                error = ProviderUnavailable("The data provider denied access.", "provider_access_denied")
                 break
-            if exc.code==429:
-                error=ProviderUnavailable("The data provider is rate limiting requests.", "provider_rate_limited")
+            if exc.code == 429:
+                error = ProviderUnavailable(
+                    "The data provider is rate limiting requests.", "provider_rate_limited"
+                )
                 break
-            error=ProviderUnavailable("The data provider returned an HTTP error.", "provider_http_error")
-            if exc.code<500:
+            error = ProviderUnavailable("The data provider returned an HTTP error.", "provider_http_error")
+            if exc.code < 500:
                 break
         except (OSError, URLError, HTTPException) as exc:
-            timed_out=isinstance(exc,TimeoutError) or isinstance(getattr(exc,"reason",None),TimeoutError)
-            error=ProviderUnavailable("The data provider timed out." if timed_out else "The data provider could not be reached.",
-                                      "provider_timeout" if timed_out else "provider_connection")
+            timed_out = isinstance(exc, TimeoutError) or isinstance(
+                getattr(exc, "reason", None), TimeoutError
+            )
+            error = ProviderUnavailable(
+                "The data provider timed out." if timed_out else "The data provider could not be reached.",
+                "provider_timeout" if timed_out else "provider_connection",
+            )
         except ProviderUnavailable as exc:
-            error=exc
+            error = exc
             break
         except (ValueError, TypeError, KeyError, AttributeError):
-            error=ProviderUnavailable("The data provider returned invalid data.", "provider_schema")
+            error = ProviderUnavailable("The data provider returned invalid data.", "provider_schema")
             break
-        if attempt+1<attempts:
-            time.sleep(0.2*2**attempt)
-    if previous and error.code not in ("provider_access_denied","provider_schema","provider_no_coverage"):
-        return previous["data"], {**retrieval_metadata(previous["retrieved"],True),
-                                  "cache_stale":True,"provider_issue":error.code}
+        if attempt + 1 < attempts:
+            time.sleep(0.2 * 2**attempt)
+    if previous and error.code not in ("provider_access_denied", "provider_schema", "provider_no_coverage"):
+        return previous["data"], {
+            **retrieval_metadata(previous["retrieved"], True),
+            "cache_stale": True,
+            "provider_issue": error.code,
+        }
     raise error
 
 
 def retrieval_metadata(retrieved, cached):
     return {
-        "retrieved_at": datetime.fromtimestamp(retrieved, timezone.utc).isoformat(),
+        "retrieved_at": datetime.fromtimestamp(retrieved, UTC).isoformat(),
         "cache_hit": cached,
         "cache_age_seconds": max(0, int(time.time() - retrieved)),
     }
 
 
 def require_open_meteo_access():
-    if os.getenv("OPEN_METEO_NONCOMMERCIAL","false").lower()!="true":
-        raise ProviderUnavailable("Enable OPEN_METEO_NONCOMMERCIAL=true only for permitted noncommercial use; commercial use requires a self-hosted permitted endpoint")
+    if os.getenv("OPEN_METEO_NONCOMMERCIAL", "false").lower() != "true":
+        raise ProviderUnavailable(
+            "Weather is switched off on this server. The operator must set OPEN_METEO_NONCOMMERCIAL=true for noncommercial use.",
+            "provider_not_configured",
+        )
 
 
 def era5_daily(latitude, longitude, start, end, variables, *, reference=False, indian_calendar=False):
     require_open_meteo_access()
     calendar = "Asia/Kolkata" if indian_calendar else "UTC"
-    params = {"latitude": latitude, "longitude": longitude, "timezone": calendar, "models": "era5",
-              "daily": ",".join(variables), "start_date": start.isoformat(), "end_date": end.isoformat()}
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "timezone": calendar,
+        "models": "era5",
+        "daily": ",".join(variables),
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+    }
     result, freshness = fetch_json(
         "https://archive-api.open-meteo.com/v1/archive?" + urlencode(params),
-        ttl=(30 if reference else 1) * 86400, attempts=1, provenance=True,
+        ttl=(30 if reference else 1) * 86400,
+        attempts=1,
+        provenance=True,
     )
     validate_weather(result, daily_only=True)
     if result.get("utc_offset_seconds") != (19800 if indian_calendar else 0):
-        message = "ERA5 dates must use Indian local days" if indian_calendar else "ERA5 observations must use UTC days"
+        message = (
+            "ERA5 dates must use Indian local days"
+            if indian_calendar
+            else "ERA5 observations must use UTC days"
+        )
         raise ProviderUnavailable(message, "provider_schema")
-    if any(result.get("daily_units", {}).get(name) != unit or name not in result["daily"]
-           for name, unit in variables.items()):
+    if any(
+        result.get("daily_units", {}).get(name) != unit or name not in result["daily"]
+        for name, unit in variables.items()
+    ):
         raise ProviderUnavailable("ERA5 variable units or fields do not match the request")
     return result["daily"], freshness
 
@@ -148,22 +226,47 @@ def era5_precipitation(latitude, longitude, start, end, *, reference=False):
 
 def weather(data, *, climate_archive=False):
     require_open_meteo_access()
-    historical=data.start_date is not None
+    historical = data.start_date is not None
     from datetime import timedelta
+
     local_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
     calendar = "UTC" if historical else "Asia/Kolkata"
-    params={"latitude":data.latitude,"longitude":data.longitude,"timezone":calendar,
-            "daily":"temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration",
-            "hourly":"temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,soil_moisture_0_to_7cm" if historical else "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,soil_moisture_0_to_1cm"}
+    params = {
+        "latitude": data.latitude,
+        "longitude": data.longitude,
+        "timezone": calendar,
+        "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration",
+        "hourly": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,soil_moisture_0_to_7cm"
+        if historical
+        else "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,soil_moisture_0_to_1cm",
+    }
     if historical:
-        params.update(start_date=data.start_date.isoformat(),end_date=data.end_date.isoformat())
+        params.update(start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat())
         if climate_archive:
             params.pop("hourly")
-            params["models"]="era5"
-    else: params.update(current="temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",forecast_days=7)
-    url=("https://archive-api.open-meteo.com/v1/archive" if historical else "https://api.open-meteo.com/v1/forecast")+"?"+urlencode(params)
-    result, freshness = fetch_json(url,86400 if historical else 1800, provenance=True,
-                                   cache_period="" if historical else local_now.date().isoformat())
+            params["models"] = "era5"
+    else:
+        params.update(
+            current="temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
+            # Named dates: just after midnight in India the provider's own "today" is still yesterday.
+            start_date=local_now.date().isoformat(),
+            end_date=(local_now.date() + timedelta(days=6)).isoformat(),
+        )
+    url = (
+        (
+            "https://archive-api.open-meteo.com/v1/archive"
+            if historical
+            else "https://api.open-meteo.com/v1/forecast"
+        )
+        + "?"
+        + urlencode(params)
+    )
+    result, freshness = fetch_json(
+        url,
+        86400 if historical else 1800,
+        provenance=True,
+        cache_period="" if historical else local_now.date().isoformat(),
+    )
     validate_weather(result, daily_only=historical and climate_archive)
     periods = result["daily"]
     dates = periods["time"]
@@ -174,94 +277,227 @@ def weather(data, *, climate_archive=False):
     rain = periods.get("precipitation_sum", [])
     et0 = periods.get("et0_fao_evapotranspiration", [])
     balance = [
-        {"date": day, "precipitation_minus_reference_et_mm": round(r-e, 2)}
-        for day, r, e in zip(dates, rain, et0) if r is not None and e is not None
+        {"date": day, "precipitation_minus_reference_et_mm": round(r - e, 2)}
+        for day, r, e in zip(dates, rain, et0)
+        if r is not None and e is not None
     ]
     result["reference_water_balance"] = balance
     result["reference_water_balance_note"] = (
         "Negative values indicate precipitation below reference evapotranspiration for that day. "
         "Crop water demand, irrigation, runoff, and soil storage are not included."
     )
-    return {"status":"available","kind":"modeled_estimate","source":"Open-Meteo / underlying forecast or reanalysis models","source_url":"https://open-meteo.com/","license":"CC BY 4.0; hosted API noncommercial terms",**freshness,"calendar_timezone":calendar,"period_kind":"archive" if historical else "forecast","limitations":"Grid model estimates; not a farm weather station. Check provider model resolution.","data":result}
+    return {
+        "status": "available",
+        "kind": "modeled_estimate",
+        "source": "Open-Meteo / underlying forecast or reanalysis models",
+        "source_url": "https://open-meteo.com/",
+        "license": "CC BY 4.0; hosted API noncommercial terms",
+        **freshness,
+        "calendar_timezone": calendar,
+        "period_kind": "archive" if historical else "forecast",
+        "limitations": "Grid model estimates; not a farm weather station. Check provider model resolution.",
+        "data": result,
+    }
+
 
 def validate_weather(data, *, daily_only=False):
-    if not isinstance(data,dict) or not isinstance(data.get("daily"),dict): raise ProviderUnavailable("Invalid weather response")
-    for section in (["daily"] if daily_only else ["hourly","daily"]):
-        block=data.get(section)
-        if not isinstance(block,dict) or not isinstance(block.get("time"),list): raise ProviderUnavailable("Missing weather times")
-        if any(not isinstance(v,list) or len(v)!=len(block["time"]) for k,v in block.items() if k!="time"): raise ProviderUnavailable("Misaligned weather series")
-        for k,v in block.items():
-            if k!="time" and any(x is not None and (not isinstance(x,(int,float)) or not -1e6<x<1e6) for x in v): raise ProviderUnavailable("Invalid weather value")
+    if not isinstance(data, dict) or not isinstance(data.get("daily"), dict):
+        raise ProviderUnavailable("Invalid weather response")
+    for section in ["daily"] if daily_only else ["hourly", "daily"]:
+        block = data.get(section)
+        if not isinstance(block, dict) or not isinstance(block.get("time"), list):
+            raise ProviderUnavailable("Missing weather times")
+        if any(
+            not isinstance(v, list) or len(v) != len(block["time"]) for k, v in block.items() if k != "time"
+        ):
+            raise ProviderUnavailable("Misaligned weather series")
+        for k, v in block.items():
+            if k != "time" and any(
+                x is not None and (not isinstance(x, (int, float)) or not -1e6 < x < 1e6) for x in v
+            ):
+                raise ProviderUnavailable("Invalid weather value")
+
 
 def parse_soil(result):
-    layers=result.get("properties",{}).get("layers")
-    if not isinstance(layers,list) or not layers: raise ProviderUnavailable("Soil properties missing")
-    output=[]
+    layers = result.get("properties", {}).get("layers")
+    if not isinstance(layers, list) or not layers:
+        raise ProviderUnavailable("Soil properties missing")
+    output = []
     for layer in layers:
-        factor=layer.get("unit_measure",{}).get("d_factor")
-        if not isinstance(factor,(int,float)) or factor<=0: raise ProviderUnavailable("Soil conversion factor missing")
-        for depth in layer.get("depths",[]):
-            raw=depth.get("values",{})
-            values={}
-            for key in ["mean","Q0.05","Q0.95"]:
-                value=raw.get(key)
-                if value is not None and (not isinstance(value,(int,float)) or value<0): raise ProviderUnavailable("Invalid soil value")
-                values[key]=value/factor if value is not None else None
-            output.append({"property":layer["name"],"depth":depth.get("label"),"unit":layer["unit_measure"].get("target_units"),**values})
+        factor = layer.get("unit_measure", {}).get("d_factor")
+        if not isinstance(factor, (int, float)) or factor <= 0:
+            raise ProviderUnavailable("Soil conversion factor missing")
+        for depth in layer.get("depths", []):
+            raw = depth.get("values", {})
+            values = {}
+            for key in ["mean", "Q0.05", "Q0.95"]:
+                value = raw.get(key)
+                if value is not None and (not isinstance(value, (int, float)) or value < 0):
+                    raise ProviderUnavailable("Invalid soil value")
+                values[key] = value / factor if value is not None else None
+            output.append(
+                {
+                    "property": layer["name"],
+                    "depth": depth.get("label"),
+                    "unit": layer["unit_measure"].get("target_units"),
+                    **values,
+                }
+            )
     return output
 
+
 def soil(data):
-    params=[("lon",data.longitude),("lat",data.latitude),("depth","0-5cm")]
-    params += [("property",p) for p in ["phh2o","soc","sand","silt","clay"]]
-    params += [("value",v) for v in ["mean","Q0.05","Q0.95"]]
+    params = [("lon", data.longitude), ("lat", data.latitude), ("depth", "0-5cm")]
+    params += [("property", p) for p in ["phh2o", "soc", "sand", "silt", "clay"]]
+    params += [("value", v) for v in ["mean", "Q0.05", "Q0.95"]]
+
     def limit_soil_fetch():
+        # ISRIC allows five requests a minute. A second field waits its turn instead of being refused.
         global soil_last
         with SOIL_LOCK:
-            if time.monotonic()-soil_last<13:
-                raise ProviderUnavailable("Soil provider rate limit; retry after 13 seconds", "provider_rate_limited")
-            soil_last=time.monotonic()
+            now = time.monotonic()
+            turn = max(now, soil_last + SOIL_SPACING)
+            if turn - now > SOIL_SPACING:
+                raise ProviderUnavailable(
+                    "Several soil requests are waiting; retry shortly.", "provider_rate_limited"
+                )
+            soil_last = turn
+        time.sleep(turn - now)
+
     def validate_soil(payload):
         if not any(row["mean"] is not None for row in parse_soil(payload)):
-            raise ProviderUnavailable("SoilGrids has no usable estimates at this point.", "provider_no_coverage")
+            raise ProviderUnavailable(
+                "SoilGrids has no usable estimates at this point.", "provider_no_coverage"
+            )
 
-    result, freshness=fetch_json("https://rest.isric.org/soilgrids/v2.0/properties/query?"+urlencode(params),
-                                 30*86400,before_fetch=limit_soil_fetch,attempts=1,provenance=True,
-                                 timeout=7,stale_seconds=60*86400,validate=validate_soil,cache_period="soil-validated-v1")
+    result, freshness = fetch_json(
+        "https://rest.isric.org/soilgrids/v2.0/properties/query?" + urlencode(params),
+        30 * 86400,
+        before_fetch=limit_soil_fetch,
+        attempts=1,  # A second try would break the spacing; the caller asks again instead.
+        provenance=True,
+        timeout=13,
+        stale_seconds=60 * 86400,
+        validate=validate_soil,
+        cache_period="soil-validated-v1",
+    )
     properties = parse_soil(result)
     reported = [p for p in properties if p.get("mean") is not None]
     expected = {"phh2o", "soc", "sand", "silt", "clay"}
     present = {p["property"] for p in reported}
-    status = (
-        "available" if expected.issubset(present)
-        else "partial" if reported
-        else "unavailable"
-    )
-    reason=None if status=="available" else "Some or all requested soil estimates are missing"
+    status = "available" if expected.issubset(present) else "partial" if reported else "unavailable"
+    reason = None if status == "available" else "Some or all requested soil estimates are missing"
     if freshness.get("cache_stale"):
         status, reason = "stale", "Showing older saved soil estimates because refresh failed."
-    return {"status":status,"reason":reason,"kind":"modeled_estimate","source":"ISRIC SoilGrids 2.0","source_url":"https://isric.org/explore/soilgrids","license":"CC BY 4.0","resolution_m":250,**freshness,"limitations":"Coarse model estimates, not direct farm measurements. Q0.05/Q0.95 are model prediction quantiles.","properties":properties,"texture":classify_texture(properties)}
+    return {
+        "status": status,
+        "reason": reason,
+        "kind": "modeled_estimate",
+        "source": "ISRIC SoilGrids 2.0",
+        "source_url": "https://isric.org/explore/soilgrids",
+        "license": "CC BY 4.0",
+        "resolution_m": 250,
+        **freshness,
+        "limitations": "Coarse model estimates, not direct farm measurements. Q0.05/Q0.95 are model prediction quantiles.",
+        "properties": properties,
+        "texture": classify_texture(properties),
+    }
 
-def commodity_official(state="Tamil Nadu",commodity=None,offset=0):
-    key=os.getenv("DATA_GOV_IN_API_KEY")
-    if not key: raise ProviderUnavailable("DATA_GOV_IN_API_KEY is required")
-    params={"api-key":key,"format":"json","limit":100,"offset":offset,"filters[state]":state}
-    if commodity: params["filters[commodity]"]=commodity
-    data=fetch_json("https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?"+urlencode(params),3600)
-    records=data.get("records")
-    if not isinstance(records,list): raise ProviderUnavailable("Invalid commodity response")
-    cleaned=[]
+
+def climatology(data):
+    """Long-term monthly means for one point; a grid climatology, not a station."""
+    months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+    def parse(payload):
+        values = payload["properties"]["parameter"]
+        units = {k: payload["parameters"][k]["units"] for k in ("T2M", "PRECTOTCORR")}
+        if units != {"T2M": "C", "PRECTOTCORR": "mm/day"}:
+            raise ProviderUnavailable("Unexpected climatology units", "provider_schema")
+        temperature, rain = [[float(values[k][m]) for m in months] for k in ("T2M", "PRECTOTCORR")]
+        if any(not -60 <= v <= 60 for v in temperature) or any(not 0 <= v <= 100 for v in rain):
+            raise ProviderUnavailable(
+                "Climatology has no usable values at this point.", "provider_no_coverage"
+            )
+        return temperature, rain
+
+    query = urlencode(
+        {
+            "parameters": "T2M,PRECTOTCORR",
+            "community": "AG",
+            "longitude": round(data.longitude, 2),
+            "latitude": round(data.latitude, 2),
+            "format": "JSON",
+        }
+    )
+    payload, freshness = fetch_json(
+        "https://power.larc.nasa.gov/api/temporal/climatology/point?" + query,
+        30 * 86400,
+        attempts=1,
+        timeout=20,
+        provenance=True,
+        validate=parse,
+    )
+    temperature, rain = parse(payload)
+    return {
+        "status": "available",
+        "kind": "modeled_climatology",
+        "source": "NASA POWER (MERRA-2) monthly climatology",
+        "source_url": "https://power.larc.nasa.gov/",
+        "license": "NASA open data; acknowledgement requested",
+        "period": payload["header"].get("range"),
+        **freshness,
+        "mean_temperature_c": temperature,
+        "rain_mm_per_day": rain,
+        "limitations": "About 50 km grid average over many years. Local fields and any single season will differ.",
+    }
+
+
+def commodity_official(state="Tamil Nadu", commodity=None, offset=0):
+    key = os.getenv("DATA_GOV_IN_API_KEY")
+    if not key:
+        raise ProviderUnavailable("DATA_GOV_IN_API_KEY is required")
+    params = {"api-key": key, "format": "json", "limit": 100, "offset": offset, "filters[state]": state}
+    if commodity:
+        params["filters[commodity]"] = commodity
+    data = fetch_json(
+        "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?" + urlencode(params), 3600
+    )
+    records = data.get("records")
+    if not isinstance(records, list):
+        raise ProviderUnavailable("Invalid commodity response")
+    cleaned = []
     for row in records:
         try:
-            low,modal,high=[float(row[k]) for k in ["min_price","modal_price","max_price"]]
-            if not 0<=low<=modal<=high<1e8: raise ValueError()
-            acquired=datetime.strptime(row["arrival_date"],"%d/%m/%Y").date().isoformat()
-            cleaned.append({k:row.get(k) for k in ["state","district","market","commodity","variety"]}|{"grade":row.get("grade") or "Unspecified","observed_date":acquired,"min_price":low,"modal_price":modal,"max_price":high})
-        except (KeyError,ValueError,TypeError): raise ProviderUnavailable("Malformed commodity record")
-    return {"status":"available" if cleaned else "unavailable","source":"AGMARKNET via data.gov.in","kind":"reported_wholesale_market_price","unit":"INR/quintal","records":cleaned,"next_offset":offset+100 if len(records)==100 else None,"limitations":"Up to 100 records; not a demand measure, platform listing price or completed transaction price."}
+            low, modal, high = [float(row[k]) for k in ["min_price", "modal_price", "max_price"]]
+            if not 0 <= low <= modal <= high < 1e8:
+                raise ValueError()
+            acquired = datetime.strptime(row["arrival_date"], "%d/%m/%Y").date().isoformat()
+            cleaned.append(
+                {k: row.get(k) for k in ["state", "district", "market", "commodity", "variety"]}
+                | {
+                    "grade": row.get("grade") or "Unspecified",
+                    "observed_date": acquired,
+                    "min_price": low,
+                    "modal_price": modal,
+                    "max_price": high,
+                }
+            )
+        except (KeyError, ValueError, TypeError):
+            raise ProviderUnavailable("Malformed commodity record")
+    return {
+        "status": "available" if cleaned else "unavailable",
+        "source": "AGMARKNET via data.gov.in",
+        "kind": "reported_wholesale_market_price",
+        "unit": "INR/quintal",
+        "records": cleaned,
+        "next_offset": offset + 100 if len(records) == 100 else None,
+        "limitations": "Up to 100 records; not a demand measure, platform listing price or completed transaction price.",
+    }
 
 
-def commodity_mandi(state="Tamil Nadu", commodity=None, offset=0,
-                    district=None, observed_date=None, *, coverage_only=False):
+def commodity_mandi(
+    state="Tamil Nadu", commodity=None, offset=0, district=None, observed_date=None, *, coverage_only=False
+):
     if offset < 0 or offset >= 1000:
         raise ProviderUnavailable("Unsupported Mandi result offset")
 
@@ -276,7 +512,10 @@ def commodity_mandi(state="Tamil Nadu", commodity=None, offset=0,
 
     payload, freshness = fetch_json(
         "https://api.dharun.dev/v1/mandi?" + urlencode(params),
-        ttl=1800, timeout=7, attempts=1 if coverage_only else 2, provenance=True
+        ttl=1800,
+        timeout=7,
+        attempts=1 if coverage_only else 2,
+        provenance=True,
     )
 
     if not isinstance(payload, dict):
@@ -295,30 +534,18 @@ def commodity_mandi(state="Tamil Nadu", commodity=None, offset=0,
     cleaned = []
 
     page_size = 1000 if coverage_only else 100
-    for row in records[offset:offset + page_size]:
+    for row in records[offset : offset + page_size]:
         try:
-            low, modal, high = [
-                float(row[k]) for k in
-                ["min_price", "modal_price", "max_price"]
-            ]
+            low, modal, high = [float(row[k]) for k in ["min_price", "modal_price", "max_price"]]
 
             if not 0 <= low <= modal <= high < 1e8:
                 raise ValueError("Invalid prices")
 
-            acquired = datetime.strptime(
-                row["date"], "%Y-%m-%d"
-            ).date().isoformat()
+            acquired = datetime.strptime(row["date"], "%Y-%m-%d").date().isoformat()
 
-            fields = [
-                "state", "district", "market",
-                "commodity", "variety"
-            ]
+            fields = ["state", "district", "market", "commodity", "variety"]
 
-            if any(
-                not isinstance(row.get(k), str)
-                or not row[k].strip()
-                for k in fields
-            ):
+            if any(not isinstance(row.get(k), str) or not row[k].strip() for k in fields):
                 raise ValueError("Missing market identity")
 
             if row["state"].casefold() != state.casefold():
@@ -333,28 +560,26 @@ def commodity_mandi(state="Tamil Nadu", commodity=None, offset=0,
             if observed_date and acquired != observed_date:
                 raise ValueError("Unexpected observation date")
 
-            cleaned.append({
-                **{k: row[k] for k in fields},
-                "grade": row.get("grade") or "Unspecified",
-                "observed_date": acquired,
-                "min_price": low,
-                "modal_price": modal,
-                "max_price": high
-            })
+            cleaned.append(
+                {
+                    **{k: row[k] for k in fields},
+                    "grade": row.get("grade") or "Unspecified",
+                    "observed_date": acquired,
+                    "min_price": low,
+                    "modal_price": modal,
+                    "max_price": high,
+                }
+            )
 
         except (KeyError, ValueError, TypeError):
             raise ProviderUnavailable("Malformed Mandi record")
 
-    next_offset = (
-        offset + page_size
-        if offset + page_size < len(records)
-        else None
-    )
+    next_offset = offset + page_size if offset + page_size < len(records) else None
 
     return {
         "status": "available" if cleaned else "unavailable",
         "reason": None if cleaned else "No reported prices matched the requested market filters.",
-        **({} if cleaned else {"reason_code":"no_matching_prices"}),
+        **({} if cleaned else {"reason_code": "no_matching_prices"}),
         **freshness,
         "source": "AGMARKNET via India Mandi API",
         "source_url": source.get("url"),
@@ -367,35 +592,35 @@ def commodity_mandi(state="Tamil Nadu", commodity=None, offset=0,
         "records": cleaned,
         "next_offset": next_offset,
         "provider_total": meta.get("total"),
-        "truncated": (
-            isinstance(meta.get("total"), int)
-            and meta["total"] > len(records)
-        ),
+        "truncated": (isinstance(meta.get("total"), int) and meta["total"] > len(records)),
         "limitations": (
             "Third-party AGMARKNET distribution. "
             "Maximum 1000 records per query. "
             "Not a demand measure or guaranteed selling price."
-        )
+        ),
     }
 
 
-def commodity(state="Tamil Nadu", commodity=None, offset=0,
-              district=None, observed_date=None, *, check_coverage=False):
-    provider = os.getenv(
-        "COMMODITY_PROVIDER", "mandi"
-    ).strip().lower()
+def commodity(
+    state="Tamil Nadu", commodity=None, offset=0, district=None, observed_date=None, *, check_coverage=False
+):
+    provider = os.getenv("COMMODITY_PROVIDER", "mandi").strip().lower()
 
     if provider == "official":
         if district or observed_date:
-            raise ProviderUnavailable(
-                "Historical date and district queries require the Mandi provider"
-            )
+            raise ProviderUnavailable("Historical date and district queries require the Mandi provider")
         return commodity_official(state, commodity, offset)
 
     if provider == "mandi":
         result = commodity_mandi(state, commodity, offset, district, observed_date)
-        if check_coverage and district and commodity and offset == 0 and result.get("reason_code") == "no_matching_prices":
-            return district_market_coverage(result,state,district,commodity,observed_date)
+        if (
+            check_coverage
+            and district
+            and commodity
+            and offset == 0
+            and result.get("reason_code") == "no_matching_prices"
+        ):
+            return district_market_coverage(result, state, district, commodity, observed_date)
         return result
 
     raise ProviderUnavailable("Unknown commodity provider")
@@ -403,42 +628,49 @@ def commodity(state="Tamil Nadu", commodity=None, offset=0,
 
 def district_market_coverage(exact, state, district, commodity, observed_date):
     try:
-        broad = commodity_mandi(state,district=district,observed_date=observed_date,coverage_only=True)
+        broad = commodity_mandi(state, district=district, observed_date=observed_date, coverage_only=True)
     except ProviderUnavailable as error:
-        return {**exact,"coverage":{"status":"unavailable","reason":str(error),"reason_code":error.code}}
+        return {
+            **exact,
+            "coverage": {"status": "unavailable", "reason": str(error), "reason_code": error.code},
+        }
+
     # Only formatting variants of the same market product are eligible.
     # Paddy is unmilled grain and remains distinct from the published Rice series.
     def key(label):
-        return " ".join(unicodedata.normalize("NFKC",label).casefold().split())
+        return " ".join(unicodedata.normalize("NFKC", label).casefold().split())
+
     rows = broad["records"]
-    local_today=datetime.now(timezone(timedelta(hours=5,minutes=30))).date().isoformat()
-    valid = [row for row in rows if row["observed_date"]<=local_today]
-    matching = [row for row in valid if key(row["commodity"])==key(commodity)]
-    coverage = {"status":"checked","district":district,"requested_commodity":commodity,
-                "reports_checked":len(valid),"markets_checked":len({row["market"] for row in valid}),
-                "earliest_report_date":min((row["observed_date"] for row in valid),default=None),
-                "latest_report_date":max((row["observed_date"] for row in valid),default=None),
-                "truncated":broad["truncated"] or (broad.get("provider_total") is None and len(rows)==1000) or len(matching)>100,
-                "retrieved_at":broad.get("retrieved_at"),"cache_hit":broad.get("cache_hit")}
+    local_today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()
+    valid = [row for row in rows if row["observed_date"] <= local_today]
+    matching = [row for row in valid if key(row["commodity"]) == key(commodity)]
+    coverage = {
+        "status": "checked",
+        "district": district,
+        "requested_commodity": commodity,
+        "reports_checked": len(valid),
+        "markets_checked": len({row["market"] for row in valid}),
+        "earliest_report_date": min((row["observed_date"] for row in valid), default=None),
+        "latest_report_date": max((row["observed_date"] for row in valid), default=None),
+        "truncated": broad["truncated"]
+        or (broad.get("provider_total") is None and len(rows) == 1000)
+        or len(matching) > 100,
+        "retrieved_at": broad.get("retrieved_at"),
+        "cache_hit": broad.get("cache_hit"),
+    }
     if matching:
-        return {**broad,"records":matching[:100],"next_offset":None,"coverage":coverage}
-    return {**exact,"coverage":coverage}
+        return {**broad, "records": matching[:100], "next_offset": None, "coverage": coverage}
+    return {**exact, "coverage": coverage}
 
 
 def commodity_catalogue(state="Tamil Nadu"):
-    provider = os.getenv(
-        "COMMODITY_PROVIDER", "mandi"
-    ).strip().lower()
+    provider = os.getenv("COMMODITY_PROVIDER", "mandi").strip().lower()
 
     if provider != "mandi":
-        raise ProviderUnavailable(
-            "Dynamic catalogue requires the Mandi provider"
-        )
+        raise ProviderUnavailable("Dynamic catalogue requires the Mandi provider")
 
     payload = fetch_json(
-        "https://api.dharun.dev/v1/mandi/commodities?"
-        + urlencode({"state": state}),
-        ttl=1800
+        "https://api.dharun.dev/v1/mandi/commodities?" + urlencode({"state": state}), ttl=1800
     )
 
     if not isinstance(payload, dict):
@@ -481,5 +713,5 @@ def commodity_catalogue(state="Tamil Nadu"):
         "license": source.get("licence"),
         "attribution": source.get("attribution"),
         "provider_retrieved_at": source.get("retrieved"),
-        "limitations": "Reported commodities only. Availability may vary by date and market."
+        "limitations": "Reported commodities only. Availability may vary by date and market.",
     }

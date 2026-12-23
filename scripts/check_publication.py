@@ -1,22 +1,25 @@
 """Check the local Git publication candidates without printing sensitive values."""
+
 import argparse
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 RULES = {
     "private key": re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----"),
-    "provider token": re.compile(rb"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,}|AIza[A-Za-z0-9_-]{35}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{20,})\b"),
-    "authenticated database URL": re.compile(rb"mongodb(?:\+srv)?://[^\s/@:{}\x22\x27]+:[^\s/@{}\x22\x27]+@"),
+    "provider token": re.compile(
+        rb"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,}|AIza[A-Za-z0-9_-]{35}|A[KS]IA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{20,}"
+        rb"|sk_live_[A-Za-z0-9]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,})\b"
+    ),
+    "signed session token": re.compile(rb"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{16,}"),
+    "URL with a password": re.compile(
+        rb"\b(?:mongodb(?:\+srv)?|postgres(?:ql)?|redis|amqp|https?)://[^\s/@:{}$<>\x22\x27`]+:(?!password@)[^\s/@{}$<>\x22\x27`]+@"
+    ),
 }
 PRIVATE_SUFFIXES = {".pem", ".pfx", ".p12", ".dump", ".bak", ".joblib", ".pkl", ".sqlite", ".db"}
 REVIEW = {
     "PROGRESS.md": "local paths, runtime and handover details",
     "ACCEPTANCE_AUDIT.md": "local operations and acceptance details",
-    "frontend/public/background.png": "asset origin and reuse review",
-    "frontend/public/cinema/field.jpg": "asset origin and reuse review",
-    "frontend/public/cinema/growth.jpg": "asset origin and reuse review",
-    "frontend/public/cinema/harvest.jpg": "asset origin and reuse review",
 }
 
 
@@ -25,7 +28,9 @@ def main():
     parser.add_argument("--limit-mib", type=int, default=10)
     args = parser.parse_args()
     root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
-    listing = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root)
+    listing = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root
+    )
     files = sorted({name.decode("utf-8") for name in listing.split(b"\0") if name})
     blockers, reviews = [], []
     total = 0
@@ -41,7 +46,8 @@ def main():
         if size > args.limit_mib * 1024**2:
             blockers.append((name, f"{size} bytes exceeds configured limit"))
         if path.suffix.lower() in PRIVATE_SUFFIXES or (
-                path.name.startswith(".env") and path.name not in {".env.template", ".env.example"}):
+            path.name.startswith(".env") and path.name not in {".env.template", ".env.example"}
+        ):
             blockers.append((name, "private file class"))
         if name in REVIEW:
             reviews.append((name, REVIEW[name]))

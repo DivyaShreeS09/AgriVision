@@ -6,13 +6,13 @@ const protect = async (req, res, next) => {
 
   if (!token) {
     return res.status(401).json({
-      message: "Authentication required"
+      message: "Authentication required",
     });
   }
 
   if (!process.env.JWT_SECRET) {
     return res.status(503).json({
-      message: "Authentication unavailable"
+      message: "Authentication unavailable",
     });
   }
 
@@ -21,22 +21,21 @@ const protect = async (req, res, next) => {
 
     if (!decoded.id) {
       return res.status(401).json({
-        message: "Invalid token"
+        message: "Invalid token",
       });
     }
 
-    const user = await User.findById(decoded.id)
-      .select("-password");
+    const user = await User.findById(decoded.id).select("-password");
 
     if (!user) {
       return res.status(401).json({
-        message: "Account not found"
+        message: "Account not found",
       });
     }
 
     if (decoded.version !== (user.tokenVersion || 0)) {
       return res.status(401).json({
-        message: "Session expired. Please sign in again."
+        message: "Session expired. Please sign in again.",
       });
     }
 
@@ -44,7 +43,7 @@ const protect = async (req, res, next) => {
     return next();
   } catch {
     return res.status(401).json({
-      message: "Invalid or expired token"
+      message: "Invalid or expired token",
     });
   }
 };
@@ -53,13 +52,13 @@ const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
-        message: "Authentication required"
+        message: "Authentication required",
       });
     }
 
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
-        message: "Access denied"
+        message: "Access denied",
       });
     }
 

@@ -4,7 +4,6 @@ from unittest.mock import patch
 
 import numpy as np
 from fastapi.testclient import TestClient
-
 from main import app
 from rice_research import SIDE, classify, duplicate_groups, fingerprints
 
@@ -29,12 +28,15 @@ class RiceResearchTests(unittest.TestCase):
 
     def test_signed_endpoint_bounds_samples_and_disables_production(self):
         token = "a" * 32
-        with patch.dict(os.environ, {
-            "INTELLIGENCE_API_KEY": token, "AGRISPHERE_ENV": "production", "RICE_RESEARCH_ENABLED": "true"
-        }):
+        with patch.dict(
+            os.environ,
+            {"INTELLIGENCE_API_KEY": token, "AGRISPHERE_ENV": "production", "RICE_RESEARCH_ENABLED": "true"},
+        ):
             client = TestClient(app)
             self.assertEqual(client.get("/rice-research?index=0").status_code, 403)
             headers = {"X-Intelligence-Key": token}
             self.assertEqual(client.get("/rice-research?index=-1", headers=headers).status_code, 422)
             self.assertEqual(client.get("/rice-research?index=12", headers=headers).status_code, 422)
-            self.assertEqual(client.get("/rice-research?index=0", headers=headers).json()["status"], "unavailable")
+            self.assertEqual(
+                client.get("/rice-research?index=0", headers=headers).json()["status"], "unavailable"
+            )

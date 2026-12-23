@@ -4,54 +4,56 @@ const AuctionSchema = new mongoose.Schema({
   farmerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    required: true
+    required: true,
   },
   farmId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Farm",
-    required: true
+    required: true,
   },
-  unit: {type:String, enum:['kg']},
-  currency: {type:String, enum:['INR']},
-  simulation: {type:Boolean, default:true},
+  unit: { type: String, enum: ["kg"] },
+  currency: { type: String, enum: ["INR"] },
+  simulation: { type: Boolean, default: true },
   cropName: {
     type: String,
-    required: true
+    required: true,
   },
   quantity: {
     type: Number,
-    required: true
+    required: true,
   },
   startingBid: {
     type: Number,
-    required: true
+    required: true,
   },
   currentHighestBid: {
     type: Number,
-    default: 0
+    default: 0,
   },
   highestBidderId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    default: null
+    default: null,
   },
   status: {
     type: String,
     enum: ["upcoming", "active", "completed", "cancelled"],
-    default: "upcoming"
+    default: "upcoming",
   },
   startTime: {
     type: Date,
-    required: true
+    required: true,
   },
   endTime: {
     type: Date,
-    required: true
+    required: true,
   },
   createdAt: {
     type: Date,
-    default: Date.now
-  }
-}).index({ status: 1 }).index({ farmerId: 1 });
+    default: Date.now,
+  },
+})
+  .index({ status: 1 })
+  .index({ farmerId: 1 });
 
 module.exports = mongoose.model("Auction", AuctionSchema);

@@ -1,14 +1,15 @@
-﻿from urllib.request import urlopen, Request
-from urllib.parse import urljoin, urlparse
+import json
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
-from hashlib import sha256
-import json
+from urllib.parse import urljoin, urlparse
+from urllib.request import Request, urlopen
 
 BASE = "https://www.des.tn.gov.in/en/node/18"
 ALLOWED = {"des.tn.gov.in", "www.des.tn.gov.in"}
 ROOT = Path("artifacts/government")
 ROOT.mkdir(parents=True, exist_ok=True)
+
 
 class Links(HTMLParser):
     def __init__(self):
@@ -21,22 +22,17 @@ class Links(HTMLParser):
             if href:
                 self.links.append(href)
 
+
 def trusted(url):
     p = urlparse(url)
-    return (
-        p.scheme == "https"
-        and p.hostname in ALLOWED
-        and p.username is None
-        and p.password is None
-    )
+    return p.scheme == "https" and p.hostname in ALLOWED and p.username is None and p.password is None
+
 
 def download(url, maximum):
     if not trusted(url):
         raise ValueError("Untrusted source")
 
-    req = Request(url, headers={
-        "User-Agent": "AgriSphere-Research/1.0"
-    })
+    req = Request(url, headers={"User-Agent": "AgriVision-Research/1.0"})
 
     with urlopen(req, timeout=90) as response:
         if not trusted(response.geturl()):
@@ -49,17 +45,17 @@ def download(url, maximum):
 
         return data
 
-parser = Links()
-parser.feed(download(BASE, 5000000).decode(
-    "utf-8", errors="replace"
-))
 
-urls = sorted({
-    urljoin(BASE, href)
-    for href in parser.links
-    if trusted(urljoin(BASE, href))
-    and urlparse(urljoin(BASE, href)).path.lower().endswith(".pdf")
-})
+parser = Links()
+parser.feed(download(BASE, 5000000).decode("utf-8", errors="replace"))
+
+urls = sorted(
+    {
+        urljoin(BASE, href)
+        for href in parser.links
+        if trusted(urljoin(BASE, href)) and urlparse(urljoin(BASE, href)).path.lower().endswith(".pdf")
+    }
+)
 
 manifest = []
 
@@ -73,12 +69,7 @@ for index, url in enumerate(urls, 1):
         name = f"des-report-{index:02d}.pdf"
         (ROOT / name).write_bytes(raw)
 
-        record = {
-            "file": name,
-            "source": url,
-            "bytes": len(raw),
-            "sha256": sha256(raw).hexdigest()
-        }
+        record = {"file": name, "source": url, "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
 
         manifest.append(record)
         print("Downloaded:", name, len(raw), "bytes")
@@ -86,10 +77,6 @@ for index, url in enumerate(urls, 1):
     except Exception as exc:
         print("FAILED:", url, str(exc))
 
-(ROOT / "manifest.json").write_text(
-    json.dumps(manifest, indent=2),
-    encoding="utf-8"
-)
+(ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 print("Reports downloaded:", len(manifest))
-

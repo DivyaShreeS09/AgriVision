@@ -1,9 +1,10 @@
 """Validate a pinned Tamil Nadu market release and prepare its descriptive archive."""
+
 import argparse
 import csv
+import json
 from datetime import date
 from hashlib import sha256
-import json
 from pathlib import Path
 from statistics import median
 
@@ -49,21 +50,41 @@ def prepare(directory, retrieved_at):
                     raise ValueError(f"Inconsistent market identity {market_id}")
                 key = (slug, market_id)
                 by_day = prices.setdefault(key, {})
-                low, value, high = (row[field] for field in ("min_price", "representative_price", "max_price"))
+                low, value, high = (
+                    row[field] for field in ("min_price", "representative_price", "max_price")
+                )
                 if day in by_day or not 0 < low <= value <= high < float("inf"):
                     raise ValueError(f"Invalid or duplicate price for {key} on {day}")
                 by_day[day] = value
-                writer.writerow(["Tamil Nadu", market["district"], market_id, slug, day,
-                                 row["arrivals_tonnes"] if row["arrival_coverage"] == "complete" else None, "tonnes"])
+                writer.writerow(
+                    [
+                        "Tamil Nadu",
+                        market["district"],
+                        market_id,
+                        slug,
+                        day,
+                        row["arrivals_tonnes"] if row["arrival_coverage"] == "complete" else None,
+                        "tonnes",
+                    ]
+                )
 
-    normalized, report = normalize_market(arrivals_input, {
-        "publisher": source["provider"], "source_url": HOST + "/data/manifest.json",
-        "license": source["license"], "license_url": source["licenseUrl"],
-        "version": "MandiLens archive through 2026-09-28", "published_on": "2026-09-28",
-        "retrieved_at": retrieved_at, "sha256": sha256(arrivals_input.read_bytes()).hexdigest(),
-        "quantity_kind": "arrivals", "identifier_version": "MandiLens market identifiers",
-        "row_grain": "daily_market_commodity_total", "columns": {field: field for field in FIELDS},
-    })
+    normalized, report = normalize_market(
+        arrivals_input,
+        {
+            "publisher": source["provider"],
+            "source_url": HOST + "/data/manifest.json",
+            "license": source["license"],
+            "license_url": source["licenseUrl"],
+            "version": "MandiLens archive through 2026-09-28",
+            "published_on": "2026-09-28",
+            "retrieved_at": retrieved_at,
+            "sha256": sha256(arrivals_input.read_bytes()).hexdigest(),
+            "quantity_kind": "arrivals",
+            "identifier_version": "MandiLens market identifiers",
+            "row_grain": "daily_market_commodity_total",
+            "columns": {field: field for field in FIELDS},
+        },
+    )
     (directory / "tamil-nadu-arrivals-normalized.csv").write_bytes(normalized)
     arrivals_by_series = {}
     for row in csv.DictReader(normalized.decode("utf-8").splitlines()):
@@ -88,24 +109,47 @@ def prepare(directory, retrieved_at):
             for row in arrivals:
                 months[row["observed_date"][:7]][1].append(float(row["quantity_kg"]) / 1000)
             market, district = markets[market_id]
-            series.append({
-                "id": market_id, "market": market, "district": district,
-                "firstDate": days[0], "lastDate": days[-1],
-                "reportedDays": len(days), "arrivalDays": len(arrivals),
-                "unreportedDays": 1 + (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days - len(days),
-                "months": [{"month": month, "days": len(quantities), "priceDays": len(quotes),
+            series.append(
+                {
+                    "id": market_id,
+                    "market": market,
+                    "district": district,
+                    "firstDate": days[0],
+                    "lastDate": days[-1],
+                    "reportedDays": len(days),
+                    "arrivalDays": len(arrivals),
+                    "unreportedDays": 1
+                    + (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days
+                    - len(days),
+                    "months": [
+                        {
+                            "month": month,
+                            "days": len(quantities),
+                            "priceDays": len(quotes),
                             "medianTonnes": round(median(quantities), 3) if quantities else None,
-                            "medianPrice": round(median(quotes), 2)}
-                           for month, (quotes, quantities) in sorted(months.items())],
-            })
-        commodities.append({"id": slug, "name": part["commodity"], "sha256": part["sha256"], "markets": series})
-    (directory / "tamil-nadu-arrivals-evaluation.json").write_text(json.dumps(evaluation, indent=2), encoding="utf-8")
+                            "medianPrice": round(median(quotes), 2),
+                        }
+                        for month, (quotes, quantities) in sorted(months.items())
+                    ],
+                }
+            )
+        commodities.append(
+            {"id": slug, "name": part["commodity"], "sha256": part["sha256"], "markets": series}
+        )
+    (directory / "tamil-nadu-arrivals-evaluation.json").write_text(
+        json.dumps(evaluation, indent=2), encoding="utf-8"
+    )
     return {
-        "sourceUrl": HOST + "/data", "manifestSha256": MANIFEST_SHA, "licenseUrl": source["licenseUrl"],
-        "normalizedSha256": report["normalized_sha256"], "retrievedAt": retrieved_at,
+        "sourceUrl": HOST + "/data",
+        "manifestSha256": MANIFEST_SHA,
+        "licenseUrl": source["licenseUrl"],
+        "normalizedSha256": report["normalized_sha256"],
+        "retrievedAt": retrieved_at,
         "sourceThrough": max(part["dateRange"][1] for part in partitions),
-        "reportedDays": len(prices) and sum(map(len, prices.values())), "arrivalDays": report["usable_rows"],
-        "marketCount": len(markets), "districtCount": len({district for _, district in markets.values()}),
+        "reportedDays": len(prices) and sum(map(len, prices.values())),
+        "arrivalDays": report["usable_rows"],
+        "marketCount": len(markets),
+        "districtCount": len({district for _, district in markets.values()}),
         "commodities": commodities,
     }
 
@@ -117,5 +161,6 @@ if __name__ == "__main__":
     parser.add_argument("--retrieved-at", required=True)
     args = parser.parse_args()
     snapshot = prepare(args.directory, args.retrieved_at)
-    args.snapshot.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n",
-                             encoding="utf-8", newline="\n")
+    args.snapshot.write_text(
+        json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n"
+    )

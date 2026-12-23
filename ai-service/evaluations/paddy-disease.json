@@ -1,0 +1,271 @@
+{
+  "model": "efficientnet_v2_s, ImageNet weights, fine-tuned",
+  "seed": 20261224,
+  "classes": {
+    "bacterial_leaf_blight": 471,
+    "bacterial_leaf_streak": 380,
+    "bacterial_panicle_blight": 336,
+    "blast": 1728,
+    "brown_spot": 953,
+    "dead_heart": 1429,
+    "downy_mildew": 618,
+    "hispa": 1589,
+    "normal": 1749,
+    "tungro": 1080
+  },
+  "exact_copies_removed": 74,
+  "similar_photo_groups": 5228,
+  "split": {
+    "train": 7222,
+    "validation": 1553,
+    "test": 1558
+  },
+  "temperature": 0.8844,
+  "limits": {
+    "confidence": 0.8805621862411499,
+    "similarity": 0.6870706081390381
+  },
+  "same_source_test": {
+    "photographs": 1558,
+    "supported": 1558,
+    "all_answers": {
+      "accuracy": 0.9172,
+      "macro_f1": 0.8992,
+      "confusion": [
+        [74, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+        [0, 49, 0, 0, 0, 0, 0, 8, 0, 0],
+        [0, 0, 46, 0, 0, 0, 0, 0, 5, 0],
+        [0, 3, 0, 245, 3, 0, 2, 0, 3, 3],
+        [1, 2, 0, 0, 136, 0, 1, 0, 1, 2],
+        [0, 0, 0, 1, 1, 213, 0, 0, 0, 0],
+        [1, 2, 0, 5, 0, 0, 60, 0, 1, 24],
+        [1, 3, 0, 10, 0, 1, 16, 201, 6, 1],
+        [0, 0, 2, 0, 1, 0, 2, 7, 251, 0],
+        [0, 6, 0, 0, 2, 0, 0, 0, 0, 154]
+      ]
+    },
+    "coverage": 0.88,
+    "selective_accuracy": 0.9708,
+    "classes": {
+      "bacterial_leaf_blight": {
+        "photographs": 76,
+        "precision": 0.961,
+        "recall": 0.9737,
+        "f1": 0.9673,
+        "answers_issued": 75,
+        "issued_precision": 0.9733,
+        "false_positives": 2,
+        "false_negatives": 1,
+        "refused": 2
+      },
+      "bacterial_leaf_streak": {
+        "photographs": 57,
+        "precision": 0.7538,
+        "recall": 0.8596,
+        "f1": 0.8033,
+        "answers_issued": 52,
+        "issued_precision": 0.9038,
+        "false_positives": 5,
+        "false_negatives": 0,
+        "refused": 10
+      },
+      "bacterial_panicle_blight": {
+        "photographs": 51,
+        "precision": 0.9583,
+        "recall": 0.902,
+        "f1": 0.9293,
+        "answers_issued": 45,
+        "issued_precision": 0.9778,
+        "false_positives": 1,
+        "false_negatives": 4,
+        "refused": 3
+      },
+      "blast": {
+        "photographs": 259,
+        "precision": 0.9387,
+        "recall": 0.9459,
+        "f1": 0.9423,
+        "answers_issued": 223,
+        "issued_precision": 1.0,
+        "false_positives": 0,
+        "false_negatives": 3,
+        "refused": 33
+      },
+      "brown_spot": {
+        "photographs": 143,
+        "precision": 0.951,
+        "recall": 0.951,
+        "f1": 0.951,
+        "answers_issued": 128,
+        "issued_precision": 1.0,
+        "false_positives": 0,
+        "false_negatives": 2,
+        "refused": 13
+      },
+      "dead_heart": {
+        "photographs": 215,
+        "precision": 0.9953,
+        "recall": 0.9907,
+        "f1": 0.993,
+        "answers_issued": 209,
+        "issued_precision": 1.0,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "refused": 6
+      },
+      "downy_mildew": {
+        "photographs": 93,
+        "precision": 0.7407,
+        "recall": 0.6452,
+        "f1": 0.6897,
+        "answers_issued": 58,
+        "issued_precision": 0.9828,
+        "false_positives": 1,
+        "false_negatives": 24,
+        "refused": 12
+      },
+      "hispa": {
+        "photographs": 239,
+        "precision": 0.9263,
+        "recall": 0.841,
+        "f1": 0.8816,
+        "answers_issued": 182,
+        "issued_precision": 0.9945,
+        "false_positives": 1,
+        "false_negatives": 4,
+        "refused": 54
+      },
+      "normal": {
+        "photographs": 263,
+        "precision": 0.9401,
+        "recall": 0.9544,
+        "f1": 0.9472,
+        "answers_issued": 244,
+        "issued_precision": 0.9713,
+        "false_positives": 7,
+        "false_negatives": 2,
+        "refused": 24
+      },
+      "tungro": {
+        "photographs": 162,
+        "precision": 0.8324,
+        "recall": 0.9506,
+        "f1": 0.8876,
+        "answers_issued": 155,
+        "issued_precision": 0.8516,
+        "false_positives": 23,
+        "false_negatives": 0,
+        "refused": 30
+      }
+    }
+  },
+  "independent": {
+    "zenodo": {
+      "photographs": 836,
+      "supported": 433,
+      "all_answers": {
+        "accuracy": 0.3395,
+        "macro_f1": 0.4711,
+        "confusion": [
+          [17, 6, 0, 74, 3, 0, 74, 12, 10, 9],
+          [46, 0, 1, 34, 5, 0, 26, 23, 73, 20]
+        ]
+      },
+      "coverage": 0.0,
+      "selective_accuracy": null,
+      "classes": {
+        "blast": {
+          "photographs": 205,
+          "precision": 0.6852,
+          "recall": 0.361,
+          "f1": 0.4728,
+          "answers_issued": 0,
+          "issued_precision": null,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "refused": 205
+        },
+        "normal": {
+          "photographs": 228,
+          "precision": 0.8795,
+          "recall": 0.3202,
+          "f1": 0.4695,
+          "answers_issued": 0,
+          "issued_precision": null,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "refused": 228
+        }
+      },
+      "unsupported": {
+        "non_rice": {
+          "photographs": 200,
+          "refused": 0.975
+        },
+        "sheath_blight": {
+          "photographs": 203,
+          "refused": 0.9951
+        }
+      }
+    },
+    "uci": {
+      "photographs": 120,
+      "supported": 80,
+      "all_answers": {
+        "accuracy": 0.0875,
+        "macro_f1": 0.1489,
+        "confusion": [
+          [0, 0, 0, 35, 0, 0, 2, 0, 0, 3],
+          [2, 1, 0, 13, 7, 0, 11, 0, 2, 4]
+        ]
+      },
+      "coverage": 0.0,
+      "selective_accuracy": null,
+      "classes": {
+        "bacterial_leaf_blight": {
+          "photographs": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "answers_issued": 0,
+          "issued_precision": null,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "refused": 40
+        },
+        "brown_spot": {
+          "photographs": 40,
+          "precision": 1.0,
+          "recall": 0.175,
+          "f1": 0.2979,
+          "answers_issued": 0,
+          "issued_precision": null,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "refused": 40
+        }
+      },
+      "unsupported": {
+        "leaf_smut": {
+          "photographs": 40,
+          "refused": 1.0
+        }
+      }
+    }
+  },
+  "gate": {
+    "precision_per_class": 0.85,
+    "coverage": 0.3,
+    "unsupported_abstention": 0.9
+  },
+  "accepted_for_farmers": false,
+  "gate_failures": [
+    "zenodo: blast issued precision None",
+    "zenodo: normal issued precision None",
+    "zenodo: coverage 0.0",
+    "uci: bacterial_leaf_blight issued precision None",
+    "uci: brown_spot issued precision None",
+    "uci: coverage 0.0"
+  ],
+  "minutes": 29.9
+}

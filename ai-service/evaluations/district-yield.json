@@ -1,0 +1,327 @@
+{
+ "panel_sha256": "fdc7cc03ea2708051abfd69f13f4b1d4cbb3d2fc2f21c2680c3bf5f4ca66d799",
+ "state": "Tamil Nadu",
+ "selection_years": [
+  2009,
+  2010,
+  2011
+ ],
+ "test_years": [
+  2012,
+  2013,
+  2014,
+  2015
+ ],
+ "unit": "kg/ha",
+ "crops": {
+  "rice": {
+   "rows_used": 8573,
+   "rows_excluded": {
+    "too_small_or_empty": 1556,
+    "inconsistent": 3
+   },
+   "before_season": {
+    "chosen": "boosted trees",
+    "selection_mae": {
+     "ridge": 552.6,
+     "boosted trees": 524.4
+    },
+    "test_rows": 117,
+    "test_districts": 30,
+    "later_years": {
+     "mae": 740.3,
+     "rmse": 932.0,
+     "r2": 0.279
+    },
+    "later_years_unseen_districts": {
+     "mae": 734.7,
+     "rmse": 932.7,
+     "r2": 0.278
+    },
+    "by_year_mae": {
+     "2012": 524.5,
+     "2013": 1203.6,
+     "2014": 703.0,
+     "2015": 531.1
+    },
+    "baselines": {
+     "last": {
+      "mae": 927.0,
+      "rmse": 1249.0,
+      "r2": -0.295
+     },
+     "mean3": {
+      "mae": 748.9,
+      "rmse": 927.9,
+      "r2": 0.285
+     },
+     "mean5": {
+      "mae": 745.9,
+      "rmse": 919.3,
+      "r2": 0.299
+     }
+    },
+    "comparison_baseline": "mean5",
+    "mae_change_95_percent_interval": [
+     -51.7,
+     35.8
+    ],
+    "beats_baseline": false
+   },
+   "with_season_weather": {
+    "chosen": "boosted trees",
+    "selection_mae": {
+     "ridge": 539.8,
+     "boosted trees": 531.7
+    },
+    "test_rows": 117,
+    "test_districts": 30,
+    "later_years": {
+     "mae": 801.7,
+     "rmse": 988.1,
+     "r2": 0.19
+    },
+    "later_years_unseen_districts": {
+     "mae": 805.9,
+     "rmse": 987.7,
+     "r2": 0.19
+    },
+    "by_year_mae": {
+     "2012": 592.5,
+     "2013": 1265.2,
+     "2014": 738.1,
+     "2015": 612.5
+    },
+    "baselines": {
+     "last": {
+      "mae": 927.0,
+      "rmse": 1249.0,
+      "r2": -0.295
+     },
+     "mean3": {
+      "mae": 748.9,
+      "rmse": 927.9,
+      "r2": 0.285
+     },
+     "mean5": {
+      "mae": 745.9,
+      "rmse": 919.3,
+      "r2": 0.299
+     }
+    },
+    "comparison_baseline": "mean5",
+    "mae_change_95_percent_interval": [
+     -3.0,
+     112.4
+    ],
+    "beats_baseline": false
+   }
+  },
+  "bajra": {
+   "rows_used": 3063,
+   "rows_excluded": {
+    "too_small_or_empty": 8509,
+    "inconsistent": 0
+   },
+   "before_season": {
+    "chosen": "boosted trees",
+    "selection_mae": {
+     "ridge": 506.5,
+     "boosted trees": 501.8
+    },
+    "test_rows": 36,
+    "test_districts": 10,
+    "later_years": {
+     "mae": 772.9,
+     "rmse": 972.2,
+     "r2": 0.033
+    },
+    "later_years_unseen_districts": {
+     "mae": 771.6,
+     "rmse": 973.9,
+     "r2": 0.029
+    },
+    "by_year_mae": {
+     "2012": 697.8,
+     "2013": 528.9,
+     "2014": 1170.0,
+     "2015": 694.5
+    },
+    "baselines": {
+     "last": {
+      "mae": 838.9,
+      "rmse": 1032.0,
+      "r2": -0.09
+     },
+     "mean3": {
+      "mae": 751.9,
+      "rmse": 927.7,
+      "r2": 0.119
+     },
+     "mean5": {
+      "mae": 777.0,
+      "rmse": 1030.2,
+      "r2": -0.086
+     }
+    },
+    "comparison_baseline": "mean3",
+    "mae_change_95_percent_interval": [
+     -19.4,
+     108.0
+    ],
+    "beats_baseline": false
+   },
+   "with_season_weather": {
+    "chosen": "ridge",
+    "selection_mae": {
+     "ridge": 503.4,
+     "boosted trees": 516.3
+    },
+    "test_rows": 36,
+    "test_districts": 10,
+    "later_years": {
+     "mae": 700.6,
+     "rmse": 920.9,
+     "r2": 0.132
+    },
+    "later_years_unseen_districts": {
+     "mae": 702.5,
+     "rmse": 924.4,
+     "r2": 0.125
+    },
+    "by_year_mae": {
+     "2012": 707.6,
+     "2013": 478.6,
+     "2014": 1184.0,
+     "2015": 397.9
+    },
+    "baselines": {
+     "last": {
+      "mae": 838.9,
+      "rmse": 1032.0,
+      "r2": -0.09
+     },
+     "mean3": {
+      "mae": 751.9,
+      "rmse": 927.7,
+      "r2": 0.119
+     },
+     "mean5": {
+      "mae": 777.0,
+      "rmse": 1030.2,
+      "r2": -0.086
+     }
+    },
+    "comparison_baseline": "mean3",
+    "mae_change_95_percent_interval": [
+     -94.6,
+     1.5
+    ],
+    "beats_baseline": false
+   }
+  },
+  "groundnut": {
+   "rows_used": 3960,
+   "rows_excluded": {
+    "too_small_or_empty": 7354,
+    "inconsistent": 2
+   },
+   "before_season": {
+    "chosen": "ridge",
+    "selection_mae": {
+     "ridge": 455.1,
+     "boosted trees": 527.0
+    },
+    "test_rows": 108,
+    "test_districts": 28,
+    "later_years": {
+     "mae": 414.5,
+     "rmse": 594.9,
+     "r2": 0.686
+    },
+    "later_years_unseen_districts": {
+     "mae": 414.6,
+     "rmse": 596.1,
+     "r2": 0.685
+    },
+    "by_year_mae": {
+     "2012": 470.4,
+     "2013": 391.3,
+     "2014": 351.0,
+     "2015": 446.3
+    },
+    "baselines": {
+     "last": {
+      "mae": 493.9,
+      "rmse": 732.1,
+      "r2": 0.524
+     },
+     "mean3": {
+      "mae": 432.7,
+      "rmse": 622.9,
+      "r2": 0.656
+     },
+     "mean5": {
+      "mae": 472.3,
+      "rmse": 667.3,
+      "r2": 0.605
+     }
+    },
+    "comparison_baseline": "mean3",
+    "mae_change_95_percent_interval": [
+     -48.9,
+     12.6
+    ],
+    "beats_baseline": false
+   },
+   "with_season_weather": {
+    "chosen": "ridge",
+    "selection_mae": {
+     "ridge": 450.2,
+     "boosted trees": 523.6
+    },
+    "test_rows": 108,
+    "test_districts": 28,
+    "later_years": {
+     "mae": 410.6,
+     "rmse": 593.0,
+     "r2": 0.688
+    },
+    "later_years_unseen_districts": {
+     "mae": 409.3,
+     "rmse": 592.9,
+     "r2": 0.688
+    },
+    "by_year_mae": {
+     "2012": 460.8,
+     "2013": 401.8,
+     "2014": 346.8,
+     "2015": 434.0
+    },
+    "baselines": {
+     "last": {
+      "mae": 493.9,
+      "rmse": 732.1,
+      "r2": 0.524
+     },
+     "mean3": {
+      "mae": 432.7,
+      "rmse": 622.9,
+      "r2": 0.656
+     },
+     "mean5": {
+      "mae": 472.3,
+      "rmse": 667.3,
+      "r2": 0.605
+     }
+    },
+    "comparison_baseline": "mean3",
+    "mae_change_95_percent_interval": [
+     -51.8,
+     8.5
+    ],
+    "beats_baseline": false
+   }
+  }
+ }
+}

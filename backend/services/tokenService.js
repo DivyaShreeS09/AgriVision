@@ -1,10 +1,7 @@
 const crypto = require("node:crypto");
 
 function hashToken(token) {
-  return crypto
-    .createHash("sha256")
-    .update(token)
-    .digest("hex");
+  return crypto.createHash("sha256").update(token).digest("hex");
 }
 
 function createToken(validityMinutes) {
@@ -13,9 +10,7 @@ function createToken(validityMinutes) {
   return {
     token,
     hash: hashToken(token),
-    expires: new Date(
-      Date.now() + validityMinutes * 60 * 1000
-    )
+    expires: new Date(Date.now() + validityMinutes * 60 * 1000),
   };
 }
 
@@ -23,8 +18,7 @@ function createLink(path, token) {
   const base = new URL(process.env.APP_URL);
 
   const localDevelopment =
-    process.env.NODE_ENV === "development" &&
-    ["localhost", "127.0.0.1"].includes(base.hostname);
+    process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1"].includes(base.hostname);
 
   if (base.protocol !== "https:" && !localDevelopment) {
     throw new Error("Secure APP_URL required");
@@ -40,5 +34,5 @@ function createLink(path, token) {
 module.exports = {
   hashToken,
   createToken,
-  createLink
+  createLink,
 };

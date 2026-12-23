@@ -1,24 +1,33 @@
 """Normalize numbered DES cells for local review, retaining incompatible rows."""
+
 import argparse
-from collections import Counter
 import csv
+import json
+import re
+from collections import Counter
 from decimal import Decimal
 from hashlib import sha256
-import json
 from pathlib import Path
-import re
 
 DISTRICT = re.compile(r"^([1-9]\d?)\.?\s+([^\d]+?)\s+([–—.\d-].*)$")
-STATE = re.compile(r"^(?:total\s+)?state(?:\s+total)?\s+([–—.\d-].*)$", re.I)
+STATE = re.compile(r"^(?:total\s+)?state(?:\s+total)?\s+([–—.\d-].*)$", re.IGNORECASE)
 NUMBER = re.compile(r"(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?")
 MISSING = {"-", "–", "—", ".", "..", "..."}
-ROW_LABEL = re.compile(r"^([1-9]\d?)\.?\s+([^\d]+?)(?:\s+Sl\.\s*No\.)?$", re.I)
-STATE_LABEL = re.compile(r"^state(?:\s+Sl\.\s*No\.)?$", re.I)
+ROW_LABEL = re.compile(r"^([1-9]\d?)\.?\s+([^\d]+?)(?:\s+Sl\.\s*No\.)?$", re.IGNORECASE)
+STATE_LABEL = re.compile(r"^state(?:\s+Sl\.\s*No\.)?$", re.IGNORECASE)
 ALIASES = {
-    "thiruvallur": "tiruvallur", "thiruvannamalai": "tiruvannamalai", "thiruppur": "tiruppur",
-    "thiruvarur": "tiruvarur", "pudukottai": "pudukkottai", "tiruchirapalli": "tiruchirappalli",
-    "kanyakumari": "kanniyakumari", "kancheepuram": "kanchipuram", "kallakuruchi": "kallakurichi",
-    "sivagangai": "sivaganga", "viluppuram": "villupuram", "nilgiris": "the nilgiris",
+    "thiruvallur": "tiruvallur",
+    "thiruvannamalai": "tiruvannamalai",
+    "thiruppur": "tiruppur",
+    "thiruvarur": "tiruvarur",
+    "pudukottai": "pudukkottai",
+    "tiruchirapalli": "tiruchirappalli",
+    "kanyakumari": "kanniyakumari",
+    "kancheepuram": "kanchipuram",
+    "kallakuruchi": "kallakurichi",
+    "sivagangai": "sivaganga",
+    "viluppuram": "villupuram",
+    "nilgiris": "the nilgiris",
     "tirupathur": "tirupattur",
     "ramanathapura": "ramanathapuram",
     "isalem": "salem",
@@ -26,8 +35,15 @@ ALIASES = {
 }
 IDENTITY = ["report_year", "report_sha256", "table", "pdf_page"]
 FIELDS = IDENTITY + [
-    "district_number", "district_as_printed", "district_label", "boundary_reference",
-    "column_number", "reading", "reading_status", "measurement_kind", "review_status",
+    "district_number",
+    "district_as_printed",
+    "district_label",
+    "boundary_reference",
+    "column_number",
+    "reading",
+    "reading_status",
+    "measurement_kind",
+    "review_status",
 ]
 
 
@@ -68,15 +84,18 @@ def reassemble_split_layout(lines):
         columns = list(map(int, tokens))
         if not columns or columns[0] < 3 or columns != sorted(set(columns)):
             continue
-        payload = lines[index + 1:index + 1 + len(labels)]
+        payload = lines[index + 1 : index + 1 + len(labels)]
         if len(payload) != len(labels):
             continue
         normalized = [row.split() for row in payload]
-        if any(not row or any(token not in MISSING and not NUMBER.fullmatch(token) for token in row)
-               for row in normalized):
+        if any(
+            not row or any(token not in MISSING and not NUMBER.fullmatch(token) for token in row)
+            for row in normalized
+        ):
             continue
         if any(len(row) > len(columns) for row in normalized) or not any(
-                len(row) == len(columns) for row in normalized):
+            len(row) == len(columns) for row in normalized
+        ):
             continue
         candidates.append(["1 2 " + lines[index], *(f"{label} {row}" for label, row in zip(labels, payload))])
     return candidates[0] if len(candidates) == 1 else lines
@@ -91,7 +110,7 @@ def parse_page(page):
         return [], [{**identity, "reason": "numbered_column_header_missing"}]
     issues, rows = [], []
     numbers = set()
-    for index, line in enumerate(lines[heading + 1:], heading + 2):
+    for index, line in enumerate(lines[heading + 1 :], heading + 2):
         district, state = DISTRICT.fullmatch(line), STATE.fullmatch(line)
         if district and int(district[1]) <= 38:
             key, label, tokens = int(district[1]), district[2], district[3].split()
@@ -100,10 +119,20 @@ def parse_page(page):
             key, label, tokens = 0, "State", state[1].split()
         else:
             continue
-        if len(tokens) != len(columns) or any(token not in MISSING and not NUMBER.fullmatch(token) for token in tokens):
-            issues.append({**identity, "district_number": key, "district_as_printed": label,
-                           "extraction_line": index, "reason": "ambiguous_column_alignment",
-                           "columns": columns, "tokens_read": len(tokens)})
+        if len(tokens) != len(columns) or any(
+            token not in MISSING and not NUMBER.fullmatch(token) for token in tokens
+        ):
+            issues.append(
+                {
+                    **identity,
+                    "district_number": key,
+                    "district_as_printed": label,
+                    "extraction_line": index,
+                    "reason": "ambiguous_column_alignment",
+                    "columns": columns,
+                    "tokens_read": len(tokens),
+                }
+            )
             continue
         rows.append((key, label, tokens))
     if not numbers or max(numbers) < 30:
@@ -117,28 +146,37 @@ def parse_page(page):
     for key, printed, tokens in rows:
         if key in duplicates:
             continue
-        printed = re.sub(r"\s+Sl\.\s*No\.?(?:\s+District)?$", "", printed, flags=re.I).strip()
+        printed = re.sub(r"\s+Sl\.\s*No\.?(?:\s+District)?$", "", printed, flags=re.IGNORECASE).strip()
         district = " ".join(printed.casefold().split())
         for column, token in zip(columns, tokens):
             reading = None if token in MISSING else str(Decimal(token.replace(",", "")))
-            cells.append({
-                **identity, "district_number": key, "district_as_printed": printed,
-                "district_label": ALIASES.get(district, district),
-                "boundary_reference": f"{identity['report_year']}:{identity['report_sha256']}",
-                "column_number": column, "reading": reading,
-                "reading_status": "explicit_missing" if reading is None else "reported",
-                "measurement_kind": {"IV-A": "area", "IV-B": "area", "V-A": "yield", "V-B": "production"}[page["table"]],
-                "review_status": "units_crop_season_and_boundary_unverified",
-            })
+            cells.append(
+                {
+                    **identity,
+                    "district_number": key,
+                    "district_as_printed": printed,
+                    "district_label": ALIASES.get(district, district),
+                    "boundary_reference": f"{identity['report_year']}:{identity['report_sha256']}",
+                    "column_number": column,
+                    "reading": reading,
+                    "reading_status": "explicit_missing" if reading is None else "reported",
+                    "measurement_kind": {"IV-A": "area", "IV-B": "area", "V-A": "yield", "V-B": "production"}[
+                        page["table"]
+                    ],
+                    "review_status": "units_crop_season_and_boundary_unverified",
+                }
+            )
     return cells, issues
 
 
 def normalize(ledger, output_directory):
     output_directory.mkdir()
     issue_counts, cell_counts, page_counts = Counter(), Counter(), Counter()
-    with (output_directory / "cells.csv").open("x", encoding="utf-8", newline="") as values, (
-            output_directory / "exceptions.jsonl").open("x", encoding="utf-8", newline="\n") as exceptions, (
-            ledger.open(encoding="utf-8")) as source:
+    with (
+        (output_directory / "cells.csv").open("x", encoding="utf-8", newline="") as values,
+        (output_directory / "exceptions.jsonl").open("x", encoding="utf-8", newline="\n") as exceptions,
+        ledger.open(encoding="utf-8") as source,
+    ):
         writer = csv.DictWriter(values, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         for line in source:
@@ -153,13 +191,17 @@ def normalize(ledger, output_directory):
             status = "rows_recovered" if cells else "unparsed"
             page_counts[f"{key}:{status}"] += 1
     summary = {
-        "input_sha256": sha256(ledger.read_bytes()).hexdigest(), "pages": page_counts,
-        "cells_by_report_table": cell_counts, "exceptions_by_type": issue_counts,
+        "input_sha256": sha256(ledger.read_bytes()).hexdigest(),
+        "pages": page_counts,
+        "cells_by_report_table": cell_counts,
+        "exceptions_by_type": issue_counts,
         "approved_training_rows": 0,
     }
     (output_directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(f"{sum(page_counts.values())} pages, {sum(cell_counts.values())} source cells, "
-          f"{sum(issue_counts.values())} exceptions, 0 approved training rows")
+    print(
+        f"{sum(page_counts.values())} pages, {sum(cell_counts.values())} source cells, "
+        f"{sum(issue_counts.values())} exceptions, 0 approved training rows"
+    )
 
 
 if __name__ == "__main__":

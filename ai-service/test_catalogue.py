@@ -1,34 +1,24 @@
-﻿import os
+import os
 import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from main import app
-from providers import commodity_catalogue, ProviderUnavailable
+from providers import ProviderUnavailable, commodity_catalogue
 
 
 class CatalogueTests(unittest.TestCase):
-
     def setUp(self):
-        env = patch.dict(os.environ, {
-            "COMMODITY_PROVIDER": "mandi",
-            "INTELLIGENCE_API_KEY": "catalogue-test-key"
-        })
+        env = patch.dict(
+            os.environ, {"COMMODITY_PROVIDER": "mandi", "INTELLIGENCE_API_KEY": "catalogue-test-key"}
+        )
         env.start()
         self.addCleanup(env.stop)
 
     def fixture(self):
         return {
-            "data": [
-                {"commodity": "Tomato"},
-                {"commodity": "Onion"},
-                {"commodity": "Tomato"}
-            ],
-            "meta": {
-                "source": {
-                    "licence": "Government Open Data License - India"
-                }
-            }
+            "data": [{"commodity": "Tomato"}, {"commodity": "Onion"}, {"commodity": "Tomato"}],
+            "meta": {"source": {"licence": "Government Open Data License - India"}},
         }
 
     @patch("providers.fetch_json")
@@ -57,20 +47,14 @@ class CatalogueTests(unittest.TestCase):
     def test_provider_outage(self, fetch):
         fetch.side_effect = ProviderUnavailable("Controlled outage")
         client = TestClient(app)
-        response = client.get(
-            "/commodity/catalogue",
-            headers={"x-intelligence-key": "catalogue-test-key"}
-        )
+        response = client.get("/commodity/catalogue", headers={"x-intelligence-key": "catalogue-test-key"})
         self.assertEqual(response.status_code, 503)
 
     @patch("providers.fetch_json")
     def test_authenticated_endpoint(self, fetch):
         fetch.return_value = self.fixture()
         client = TestClient(app)
-        response = client.get(
-            "/commodity/catalogue",
-            headers={"x-intelligence-key": "catalogue-test-key"}
-        )
+        response = client.get("/commodity/catalogue", headers={"x-intelligence-key": "catalogue-test-key"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["count"], 2)
 

@@ -1,13 +1,9 @@
 const { sendVerification } = require("./recoveryController");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
-const {issue}=require('../services/sessionService');
+const { issue } = require("../services/sessionService");
 
-const {
-  registerSchema,
-  loginSchema
-} = require("../validators/authValidator");
-
+const { registerSchema, loginSchema } = require("../validators/authValidator");
 
 function publicUser(user) {
   return {
@@ -17,7 +13,8 @@ function publicUser(user) {
     role: user.role,
     phone: user.phone,
     district: user.district,
-    isVerified: user.isVerified, notificationPreferences: user.notificationPreferences
+    isVerified: user.isVerified,
+    notificationPreferences: user.notificationPreferences,
   };
 }
 
@@ -25,10 +22,10 @@ function validationError(res, parsed) {
   return res.status(400).json({
     success: false,
     message: "Invalid input",
-    errors: parsed.error.issues.map(issue => ({
+    errors: parsed.error.issues.map((issue) => ({
       field: issue.path.join("."),
-      message: issue.message
-    }))
+      message: issue.message,
+    })),
   });
 }
 
@@ -47,7 +44,7 @@ exports.registerUser = async (req, res, next) => {
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "Unable to register with this email"
+        message: "Unable to register with this email",
       });
     }
 
@@ -58,7 +55,7 @@ exports.registerUser = async (req, res, next) => {
       email,
       password: hashedPassword,
       role,
-      isVerified: false
+      isVerified: false,
     });
 
     await sendVerification(user).catch(() => {
@@ -68,14 +65,13 @@ exports.registerUser = async (req, res, next) => {
     issue(res, user);
     return res.status(201).json({
       success: true,
-      user: publicUser(user)
+      user: publicUser(user),
     });
-
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "Unable to register with this email"
+        message: "Unable to register with this email",
       });
     }
 
@@ -93,25 +89,20 @@ exports.loginUser = async (req, res, next) => {
   try {
     const { email, password } = parsed.data;
 
-    const user = await User.findOne({ email })
-      .select("+password");
+    const user = await User.findOne({ email }).select("+password");
 
-    if (
-      !user ||
-      !(await bcrypt.compare(password, user.password))
-    ) {
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
     issue(res, user);
     return res.json({
       success: true,
-      user: publicUser(user)
+      user: publicUser(user),
     });
-
   } catch (error) {
     return next(error);
   }
@@ -120,6 +111,6 @@ exports.loginUser = async (req, res, next) => {
 exports.getMe = async (req, res) => {
   return res.json({
     success: true,
-    data: publicUser(req.user)
+    data: publicUser(req.user),
   });
 };

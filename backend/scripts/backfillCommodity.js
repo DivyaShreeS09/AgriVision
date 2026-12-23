@@ -1,6 +1,6 @@
 require("dotenv").config({
   path: require("path").join(__dirname, "../.env"),
-  quiet: true
+  quiet: true,
 });
 
 const mongoose = require("mongoose");
@@ -9,16 +9,12 @@ const { intelligence } = require("../services/intelligenceService");
 const { storeCommodityPage } = require("../services/commodityStorage");
 const { historicalForecast } = require("../services/commodityForecast");
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const DAY = 86400000;
 
 async function main() {
-  const [
-    state = "Tamil Nadu",
-    district = "Chengalpet",
-    commodity = "Tomato",
-    requestedDays = "30"
-  ] = process.argv.slice(2);
+  const [state = "Tamil Nadu", district = "Chengalpet", commodity = "Tomato", requestedDays = "30"] =
+    process.argv.slice(2);
 
   const days = Number(requestedDays);
 
@@ -26,9 +22,7 @@ async function main() {
     throw new Error("Historical window must be between 1 and 30 days.");
   }
 
-  if ([state, district, commodity].some(
-    value => !value.trim() || value.length > 100
-  )) {
+  if ([state, district, commodity].some((value) => !value.trim() || value.length > 100)) {
     throw new Error("Invalid market filters.");
   }
 
@@ -43,11 +37,11 @@ async function main() {
     !["127.0.0.1", "localhost"].includes(database.hostname) ||
     database.pathname !== "/agrisphere"
   ) {
-    throw new Error("This utility is restricted to the local AgriSphere database.");
+    throw new Error("This utility is restricted to the local AgriVision database.");
   }
 
   await mongoose.connect(process.env.MONGO_URI, {
-    serverSelectionTimeoutMS: 5000
+    serverSelectionTimeoutMS: 5000,
   });
 
   const stats = {
@@ -56,7 +50,7 @@ async function main() {
     noReports: 0,
     unavailableDays: 0,
     incompleteDays: 0,
-    processedObservations: 0
+    processedObservations: 0,
   };
 
   let consecutiveFailures = 0;
@@ -64,14 +58,13 @@ async function main() {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit"
+    day: "2-digit",
   }).format(new Date());
 
   const start = Date.parse(indiaToday + "T00:00:00Z");
 
   for (let ago = 1; ago <= days; ago++) {
-    const date = new Date(start - ago * DAY)
-      .toISOString().slice(0, 10);
+    const date = new Date(start - ago * DAY).toISOString().slice(0, 10);
 
     const query = { state, district, commodity, date };
 
@@ -86,7 +79,7 @@ async function main() {
           district,
           crop: commodity,
           date,
-          offset: String(offset)
+          offset: String(offset),
         });
 
         const upstream = await intelligence("/commodity?" + search);
@@ -158,20 +151,17 @@ async function main() {
   console.log(JSON.stringify(stats, null, 2));
 
   const rows = await CommodityPrice.find({
-    state, district, commodity
-  }).sort({ observed_date: 1 }).lean();
+    state,
+    district,
+    commodity,
+  })
+    .sort({ observed_date: 1 })
+    .lean();
 
   const groups = new Map();
 
   for (const row of rows) {
-    const key = JSON.stringify([
-      row.state,
-      row.district,
-      row.market,
-      row.commodity,
-      row.variety,
-      row.grade
-    ]);
+    const key = JSON.stringify([row.state, row.district, row.market, row.commodity, row.variety, row.grade]);
 
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
@@ -187,34 +177,28 @@ async function main() {
 
     if (result.status === "available") eligible++;
 
-    console.log(JSON.stringify({
-      series: JSON.parse(key),
-      reportedDates: observations.length,
-      first: observations[0].observed_date,
-      last: observations.at(-1).observed_date,
-      forecast: result
-    }));
+    console.log(
+      JSON.stringify({
+        series: JSON.parse(key),
+        reportedDates: observations.length,
+        first: observations[0].observed_date,
+        last: observations.at(-1).observed_date,
+        forecast: result,
+      }),
+    );
   }
 
   console.log("\nForecast-eligible series:", eligible);
 
-  const accountedDays =
-    stats.completedDays +
-    stats.noReports +
-    stats.unavailableDays +
-    stats.incompleteDays;
+  const accountedDays = stats.completedDays + stats.noReports + stats.unavailableDays + stats.incompleteDays;
 
-  if (
-    stats.unavailableDays > 0 ||
-    stats.incompleteDays > 0 ||
-    accountedDays !== stats.requestedDays
-  ) {
+  if (stats.unavailableDays > 0 || stats.incompleteDays > 0 || accountedDays !== stats.requestedDays) {
     process.exitCode = 1;
   }
 }
 
 main()
-  .catch(error => {
+  .catch((error) => {
     console.error("Backfill failed:", error.message);
     process.exitCode = 1;
   })

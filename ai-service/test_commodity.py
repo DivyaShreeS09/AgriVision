@@ -1,11 +1,11 @@
-﻿import os
+import os
 import unittest
 from unittest.mock import patch
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import parse_qs, urlparse
 
 from fastapi.testclient import TestClient
 from main import app
-from providers import commodity_mandi, district_market_coverage, ProviderUnavailable
+from providers import ProviderUnavailable, commodity_mandi, district_market_coverage
 
 
 def fixture(count=1):
@@ -21,7 +21,7 @@ def fixture(count=1):
                 "grade": "Local",
                 "min_price": 3000,
                 "modal_price": 3500,
-                "max_price": 4000
+                "max_price": 4000,
             }
             for i in range(count)
         ],
@@ -32,33 +32,32 @@ def fixture(count=1):
                 "licence": "Government Open Data License - India",
                 "version": "test-fixture",
                 "retrieved": "2026-12-01T19:14:36Z",
-                "attribution": "Test fixture"
-            }
-        }
+                "attribution": "Test fixture",
+            },
+        },
     }
 
 
-FRESHNESS = {"retrieved_at":"2026-11-21T01:00:00Z","cache_hit":True,"cache_age_seconds":40}
+FRESHNESS = {"retrieved_at": "2026-11-21T01:00:00Z", "cache_hit": True, "cache_age_seconds": 40}
 
 
 class CommodityProviderTests(unittest.TestCase):
     def test_district_coverage_keeps_paddy_separate_and_can_recover_rice_formatting(self):
-        paddy={"commodity":"Paddy(Dhan)(Common)","market":"A","observed_date":"2024-06-01"}
-        rice={**paddy,"commodity":" Ｒｉｃｅ ","market":"B"}
-        empty={"status":"unavailable","records":[]}
-        broad={"status":"available","records":[paddy],"truncated":False,"provider_total":1}
-        with patch("providers.commodity_mandi",return_value=broad):
-            result=district_market_coverage(empty,"Tamil Nadu","Madurai","Rice",None)
-            self.assertEqual(result["records"],[])
-            self.assertEqual(result["coverage"]["reports_checked"],1)
-        with patch("providers.commodity_mandi",return_value={**broad,"records":[paddy,rice]}):
-            result=district_market_coverage(empty,"Tamil Nadu","Madurai","Rice",None)
-            self.assertEqual(result["records"],[rice])
-            self.assertEqual(result["coverage"]["markets_checked"],2)
-
+        paddy = {"commodity": "Paddy(Dhan)(Common)", "market": "A", "observed_date": "2024-06-01"}
+        rice = {**paddy, "commodity": " Ｒｉｃｅ ", "market": "B"}
+        empty = {"status": "unavailable", "records": []}
+        broad = {"status": "available", "records": [paddy], "truncated": False, "provider_total": 1}
+        with patch("providers.commodity_mandi", return_value=broad):
+            result = district_market_coverage(empty, "Tamil Nadu", "Madurai", "Rice", None)
+            self.assertEqual(result["records"], [])
+            self.assertEqual(result["coverage"]["reports_checked"], 1)
+        with patch("providers.commodity_mandi", return_value={**broad, "records": [paddy, rice]}):
+            result = district_market_coverage(empty, "Tamil Nadu", "Madurai", "Rice", None)
+            self.assertEqual(result["records"], [rice])
+            self.assertEqual(result["coverage"]["markets_checked"], 2)
 
     def test_price_normalization_and_provenance(self):
-        with patch("providers.fetch_json", return_value=(fixture(),FRESHNESS)):
+        with patch("providers.fetch_json", return_value=(fixture(), FRESHNESS)):
             result = commodity_mandi("Tamil Nadu", "Tomato")
 
         self.assertEqual(result["status"], "available")
@@ -66,11 +65,11 @@ class CommodityProviderTests(unittest.TestCase):
         self.assertEqual(result["records"][0]["modal_price"], 3500)
         self.assertEqual(result["source_version"], "test-fixture")
         self.assertIsNotNone(result["license"])
-        self.assertEqual(result["retrieved_at"],FRESHNESS["retrieved_at"])
+        self.assertEqual(result["retrieved_at"], FRESHNESS["retrieved_at"])
         self.assertTrue(result["cache_hit"])
 
     def test_pagination(self):
-        with patch("providers.fetch_json", return_value=(fixture(182),FRESHNESS)):
+        with patch("providers.fetch_json", return_value=(fixture(182), FRESHNESS)):
             first = commodity_mandi("Tamil Nadu", "Tomato")
             second = commodity_mandi("Tamil Nadu", "Tomato", 100)
 
@@ -80,24 +79,20 @@ class CommodityProviderTests(unittest.TestCase):
         self.assertIsNone(second["next_offset"])
 
         markets = {r["market"] for r in first["records"]}
-        self.assertFalse(
-            markets.intersection(r["market"] for r in second["records"])
-        )
+        self.assertFalse(markets.intersection(r["market"] for r in second["records"]))
 
     def test_invalid_price_rejected(self):
         payload = fixture()
         payload["data"][0]["modal_price"] = 9000
 
-        with patch("providers.fetch_json", return_value=(payload,FRESHNESS)):
+        with patch("providers.fetch_json", return_value=(payload, FRESHNESS)):
             with self.assertRaises(ProviderUnavailable):
                 commodity_mandi("Tamil Nadu", "Tomato")
 
     def test_historical_filters_forwarded(self):
-        with patch("providers.fetch_json", return_value=(fixture(),FRESHNESS)) as fetch:
+        with patch("providers.fetch_json", return_value=(fixture(), FRESHNESS)) as fetch:
             result = commodity_mandi(
-                "Tamil Nadu", "Tomato",
-                district="Chengalpet",
-                observed_date="2026-11-20"
+                "Tamil Nadu", "Tomato", district="Chengalpet", observed_date="2026-11-20"
             )
 
         params = parse_qs(urlparse(fetch.call_args.args[0]).query)
@@ -106,29 +101,29 @@ class CommodityProviderTests(unittest.TestCase):
         self.assertEqual(result["records"][0]["observed_date"], "2026-11-20")
 
     def test_empty_response(self):
-        with patch("providers.fetch_json", return_value=(fixture(0),FRESHNESS)):
+        with patch("providers.fetch_json", return_value=(fixture(0), FRESHNESS)):
             result = commodity_mandi("Tamil Nadu", "Tomato")
 
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(result["records"], [])
 
     def test_api_without_key_and_provider_outage(self):
-        with patch.dict(os.environ, {
-            "COMMODITY_PROVIDER": "mandi",
-            "DATA_GOV_IN_API_KEY": "",
-            "INTELLIGENCE_API_KEY": "test-internal-key"
-        }):
+        with patch.dict(
+            os.environ,
+            {
+                "COMMODITY_PROVIDER": "mandi",
+                "DATA_GOV_IN_API_KEY": "",
+                "INTELLIGENCE_API_KEY": "test-internal-key",
+            },
+        ):
             client = TestClient(app)
             headers = {"X-Intelligence-Key": "test-internal-key"}
 
-            with patch("providers.fetch_json", return_value=(fixture(),FRESHNESS)):
-                response = client.get(
-                    "/commodity?crop=Tomato", headers=headers
-                )
+            with patch("providers.fetch_json", return_value=(fixture(), FRESHNESS)):
+                response = client.get("/commodity?crop=Tomato", headers=headers)
                 self.assertEqual(response.status_code, 200)
 
-            with patch("providers.fetch_json",
-                       side_effect=ProviderUnavailable("Test outage")):
+            with patch("providers.fetch_json", side_effect=ProviderUnavailable("Test outage")):
                 response = client.get("/commodity", headers=headers)
                 self.assertEqual(response.status_code, 503)
 

@@ -1,0 +1,865 @@
+{
+  "verified_on": "2026-12-24",
+  "source": "TNAU Agritech Portal",
+  "crops": {
+    "rice": [
+      {
+        "id": "stem-borer",
+        "name": {
+          "en": "Yellow stem borer",
+          "ta": "குருத்துப்பூச்சி"
+        },
+        "scientific_name": "Scirpophaga incertulas",
+        "url": "https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html",
+        "signs": {
+          "en": "Dried central shoot (dead heart) before flowering; chaffy white ear heads at flowering. Egg masses near leaf tips.",
+          "ta": "பூக்கும் முன் நடுக்குருத்து காய்தல்; பூக்கும் பருவத்தில் பதரான வெண்கதிர்கள். இலை நுனியருகே முட்டைக் குவியல்கள்."
+        },
+        "threshold": {
+          "en": "2 egg masses per m², or 10% dead hearts in the vegetative stage, or 2% white ears at flowering.",
+          "ta": "சதுர மீட்டருக்கு 2 முட்டைக் குவியல்கள், அல்லது வளர்ச்சிப் பருவத்தில் 10% குருத்துக் காய்தல், அல்லது பூக்கும் பருவத்தில் 2% வெண்கதிர்."
+        },
+        "steps": {
+          "en": [
+            "Clip seedling tips before transplanting and destroy egg masses.",
+            "Avoid close planting; pull out and destroy affected tillers.",
+            "Use light traps (one per 5 ha), pheromone traps and bird perches.",
+            "Harvest at ground level and plough in stubble."
+          ],
+          "ta": [
+            "நடவுக்கு முன் நாற்றின் நுனியைக் கிள்ளி, முட்டைக் குவியல்களை அழிக்கவும்.",
+            "நெருக்கமான நடவைத் தவிர்க்கவும்; பாதித்த தூர்களைப் பிடுங்கி அழிக்கவும்.",
+            "விளக்குப் பொறி (5 ஹெக்டேருக்கு ஒன்று), இனக்கவர்ச்சிப் பொறி, பறவை இருக்கைகள் அமைக்கவும்.",
+            "தரைமட்டத்தில் அறுவடை செய்து தாள்களை உழவும்."
+          ]
+        }
+      },
+      {
+        "id": "brown-planthopper",
+        "name": {
+          "en": "Brown planthopper",
+          "ta": "புகையான்"
+        },
+        "scientific_name": "Nilaparvata lugens",
+        "url": "https://agritech.tnau.ac.in/expert_system/paddy/cppests_BPH.html",
+        "signs": {
+          "en": "Circular patches that dry and lodge (hopper burn). Insects sit at the plant base just above the water.",
+          "ta": "வட்ட வடிவில் பயிர் காய்ந்து சாய்தல். பூச்சிகள் நீர்மட்டத்திற்குச் சற்று மேலே தூரின் அடியில் இருக்கும்."
+        },
+        "threshold": {
+          "en": "1 insect per tiller without spiders, or 2 per tiller when there is one spider per hill.",
+          "ta": "சிலந்தி இல்லாதபோது தூருக்கு 1 பூச்சி; குத்துக்கு ஒரு சிலந்தி இருந்தால் தூருக்கு 2 பூச்சிகள்."
+        },
+        "steps": {
+          "en": [
+            "Drain the field for 3-4 days early in the attack.",
+            "Split nitrogen applications.",
+            "Leave a 30 cm gap every 2.5-3 m when planting.",
+            "Protect spiders and other natural enemies."
+          ],
+          "ta": [
+            "தாக்குதலின் தொடக்கத்தில் 3-4 நாட்கள் நீரை வடிக்கவும்.",
+            "தழைச்சத்தைப் பிரித்து இடவும்.",
+            "நடவின்போது 2.5-3 மீட்டருக்கு ஒருமுறை 30 செ.மீ. இடைவெளி விடவும்.",
+            "சிலந்தி போன்ற இயற்கை எதிரிகளைப் பாதுகாக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "leaf-folder",
+        "name": {
+          "en": "Leaf folder",
+          "ta": "இலைச் சுருட்டுப்புழு"
+        },
+        "scientific_name": "Cnaphalocrocis medinalis",
+        "url": "https://agritech.tnau.ac.in/expert_system/paddy/cppests_lf.html",
+        "signs": {
+          "en": "Leaves folded lengthwise with a larva inside; scraped areas turn white and dry.",
+          "ta": "இலைகள் நீளவாக்கில் மடிந்து உள்ளே புழு இருக்கும்; சுரண்டிய பகுதி வெண்மையாகிக் காயும்."
+        },
+        "threshold": {
+          "en": "10% leaf damage in the vegetative stage, or 5% flag-leaf damage at flowering.",
+          "ta": "வளர்ச்சிப் பருவத்தில் 10% இலைச் சேதம், அல்லது பூக்கும் பருவத்தில் 5% கண்ணாடி இலைச் சேதம்."
+        },
+        "steps": {
+          "en": [
+            "Keep bunds free of grassy weeds.",
+            "Avoid excess nitrogen.",
+            "Clip affected leaves; dislodge larvae by drawing a rope across the crop.",
+            "Set 40-50 bird perches per hectare in the vegetative stage."
+          ],
+          "ta": [
+            "வரப்புகளில் புல் களைகளை அகற்றவும்.",
+            "அதிகத் தழைச்சத்தைத் தவிர்க்கவும்.",
+            "பாதித்த இலைகளைக் கிள்ளவும்; பயிரின் மேல் கயிற்றை இழுத்துப் புழுக்களை உதிர்க்கவும்.",
+            "வளர்ச்சிப் பருவத்தில் ஹெக்டேருக்கு 40-50 பறவை இருக்கைகள் அமைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "green-leafhopper",
+        "name": {
+          "en": "Green leafhopper",
+          "ta": "பச்சைத் தத்துப்பூச்சி"
+        },
+        "scientific_name": null,
+        "url": "https://agritech.tnau.ac.in/expert_system/paddy/cppests_GLH.html",
+        "signs": {
+          "en": "Yellowing from the leaf tip down, stunting and withering.",
+          "ta": "இலை நுனியிலிருந்து கீழ்நோக்கி மஞ்சளாதல், குட்டையாதல், வாடுதல்."
+        },
+        "threshold": {
+          "en": "5 per hill in the vegetative stage, 10 per hill at flowering, or 2 per hill where tungro is common.",
+          "ta": "வளர்ச்சிப் பருவத்தில் குத்துக்கு 5, பூக்கும் பருவத்தில் 10, துங்ரோ பரவலாக உள்ள பகுதியில் 2."
+        },
+        "steps": {
+          "en": [
+            "Use resistant varieties.",
+            "Transplant seedlings older than three weeks.",
+            "Control weeds on the field and bunds.",
+            "Rotate with a non-rice crop in the dry season."
+          ],
+          "ta": [
+            "எதிர்ப்புத்திறன் உள்ள ரகங்களைப் பயன்படுத்தவும்.",
+            "மூன்று வாரத்திற்கு மேற்பட்ட நாற்றுகளை நடவும்.",
+            "வயல் மற்றும் வரப்புக் களைகளைக் கட்டுப்படுத்தவும்.",
+            "வறண்ட பருவத்தில் நெல் அல்லாத பயிரைச் சுழற்சி செய்யவும்."
+          ]
+        }
+      }
+    ],
+    "maize": [
+      {
+        "id": "fall-armyworm",
+        "name": {
+          "en": "Fall armyworm",
+          "ta": "படைப்புழு"
+        },
+        "scientific_name": "Spodoptera frugiperda",
+        "url": "https://agritech.tnau.ac.in/crop_protection/maize/crop_prot_maize_fall_armyworm.html",
+        "signs": {
+          "en": "Young larvae scrape the leaf surface; older larvae feed in the central whorl and strip leaves. Whorl, tassel and cob are eaten.",
+          "ta": "இளம் புழுக்கள் இலைப் பரப்பைச் சுரண்டும்; வளர்ந்த புழுக்கள் நடுக்குருத்தைத் தின்று இலைகளை அழிக்கும். குருத்து, ஆண் பூங்கொத்து, கதிர் பாதிக்கப்படும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Sow three border rows of cowpea, gingelly, redgram or sunflower (fodder sorghum on dry land).",
+            "Set 12 fall armyworm pheromone traps per hectare.",
+            "Check whorls closely 15 to 20 days after emergence."
+          ],
+          "ta": [
+            "ஓரத்தில் மூன்று வரிசை தட்டைப்பயறு, எள், துவரை அல்லது சூரியகாந்தி விதைக்கவும் (மானாவாரியில் தீவனச் சோளம்).",
+            "ஹெக்டேருக்கு 12 படைப்புழு இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்.",
+            "முளைத்த 15 முதல் 20 நாட்களில் குருத்துகளை நெருக்கமாகப் பார்க்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "stem-borer",
+        "name": {
+          "en": "Stem borer",
+          "ta": "தண்டுத்துளைப்பான்"
+        },
+        "scientific_name": "Chilo partellus",
+        "url": "https://agritech.tnau.ac.in/crop_protection/maize/crop_prot_maize_2.html",
+        "signs": {
+          "en": "Dried central shoot (dead heart), rows of shot holes in opened leaves, and bore holes with tunnels in the stem.",
+          "ta": "நடுக்குருத்து காய்தல், விரிந்த இலைகளில் வரிசையான துளைகள், தண்டில் துளைகளும் சுரங்கங்களும்."
+        },
+        "threshold": {
+          "en": "The university lists control when more than 10% of plants are infested.",
+          "ta": "10 சதவீதத்துக்கு மேல் செடிகள் பாதித்தால் கட்டுப்பாடு தேவை எனப் பல்கலைக்கழகம் குறிப்பிடுகிறது."
+        },
+        "steps": {
+          "en": [
+            "Intercrop maize with cowpea in a 2:1 ratio.",
+            "Ask your extension office about releasing Trichogramma egg parasitoids."
+          ],
+          "ta": [
+            "மக்காச்சோளத்துடன் தட்டைப்பயறை 2:1 விகிதத்தில் ஊடுபயிராக இடவும்.",
+            "டிரைக்கோகிராமா முட்டை ஒட்டுண்ணி விடுவது பற்றி வேளாண் விரிவாக்க அலுவலகத்தில் கேட்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "earworm",
+        "name": {
+          "en": "Corn worm / earworm",
+          "ta": "கதிர்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/maize/crop_prot_maize_Corn%20worm_Earworm.html",
+        "signs": {
+          "en": "Larvae feed on silk, developing grains and cobs.",
+          "ta": "புழுக்கள் பட்டிழை, வளரும் மணிகள், கதிர்களைத் தின்னும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Set one light trap per hectare.",
+            "Set 12 Helicoverpa pheromone traps per hectare."
+          ],
+          "ta": [
+            "ஹெக்டேருக்கு ஒரு விளக்குப் பொறி வைக்கவும்.",
+            "ஹெக்டேருக்கு 12 ஹெலிகோவெர்பா இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்."
+          ]
+        }
+      }
+    ],
+    "cotton": [
+      {
+        "id": "bollworm",
+        "name": {
+          "en": "American bollworm",
+          "ta": "அமெரிக்கன் காய்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/cotton/crop_prot_crop_insectpest%20_cotton_1.html",
+        "signs": {
+          "en": "Regular round holes on bolls with pellets of droppings outside. The larva feeds with its head inside the hole.",
+          "ta": "காய்களில் ஒழுங்கான வட்டத் துளைகள், வெளியே எச்ச உருண்டைகள். புழு தலையைத் துளைக்குள் நுழைத்துத் தின்னும்."
+        },
+        "threshold": {
+          "en": "10% infested fruiting parts, or one egg or one larva per plant.",
+          "ta": "10% பூ, காய்கள் பாதிப்பு, அல்லது செடிக்கு ஒரு முட்டை அல்லது ஒரு புழு."
+        },
+        "steps": {
+          "en": [
+            "Watch moths with 1 light trap and 5 pheromone traps per acre.",
+            "Sow together with neighbours; avoid ratoon and continuous cotton.",
+            "Remove and destroy crop residues after harvest."
+          ],
+          "ta": [
+            "ஏக்கருக்கு 1 விளக்குப் பொறி, 5 இனக்கவர்ச்சிப் பொறிகளால் அந்துப்பூச்சிகளைக் கண்காணிக்கவும்.",
+            "அண்டை வயல்களுடன் ஒரே நேரத்தில் விதைக்கவும்; மறுதாம்புப் பருத்தியையும் தொடர் சாகுபடியையும் தவிர்க்கவும்.",
+            "அறுவடைக்குப் பின் பயிர்க் கழிவுகளை அகற்றி அழிக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "pink-bollworm",
+        "name": {
+          "en": "Pink bollworm",
+          "ta": "இளஞ்சிவப்புக் காய்ப்புழு"
+        },
+        "scientific_name": "Pectinophora gossypiella",
+        "url": "https://agritech.tnau.ac.in/crop_protection/cotton/crop_prot_crop_insectpest%20_cotton_2.html",
+        "signs": {
+          "en": "Rosette-shaped flowers, droppings at bore holes, double seeds, dropped buds and young bolls, stained lint.",
+          "ta": "ரோஜா வடிவில் சுருங்கிய பூக்கள், துளைகளில் எச்சம், ஒட்டிய இரட்டை விதைகள், உதிரும் மொட்டுகளும் இளங்காய்களும், நிறம் மாறிய பஞ்சு."
+        },
+        "threshold": {
+          "en": "10% infested fruiting parts, or 8 moths per trap.",
+          "ta": "10% பூ, காய்கள் பாதிப்பு, அல்லது ஒரு பொறிக்கு 8 அந்துப்பூச்சிகள்."
+        },
+        "steps": {
+          "en": [
+            "Count moths in 5 pheromone traps per acre."
+          ],
+          "ta": [
+            "ஏக்கருக்கு 5 இனக்கவர்ச்சிப் பொறிகளில் அந்துப்பூச்சிகளை எண்ணவும்."
+          ]
+        }
+      },
+      {
+        "id": "leafhopper",
+        "name": {
+          "en": "Leafhopper",
+          "ta": "தத்துப்பூச்சி"
+        },
+        "scientific_name": "Amrasca devastans",
+        "url": "https://agritech.tnau.ac.in/crop_protection/cotton/crop_prot_crop_insectpest%20_cotton_10.html",
+        "signs": {
+          "en": "Leaves curl down and redden, turning brick red when severe; growth slows.",
+          "ta": "இலைகள் கீழ்நோக்கிச் சுருண்டு சிவக்கும்; கடுமையானால் செங்கல் நிறமாகும்; வளர்ச்சி குன்றும்."
+        },
+        "threshold": {
+          "en": "50 nymphs or adults on 50 leaves.",
+          "ta": "50 இலைகளில் 50 குஞ்சுகள் அல்லது வளர்ந்த பூச்சிகள்."
+        },
+        "steps": {
+          "en": [
+            "Choose hairy-leaved varieties and sow with neighbours.",
+            "Keep the field weed-free and avoid excess nitrogen."
+          ],
+          "ta": [
+            "ரோமம் நிறைந்த இலை கொண்ட இரகங்களைத் தேர்ந்து, அண்டை வயல்களுடன் விதைக்கவும்.",
+            "வயலைக் களையின்றி வைக்கவும்; அதிக தழைச்சத்தைத் தவிர்க்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "whitefly",
+        "name": {
+          "en": "Whitefly",
+          "ta": "வெள்ளை ஈ"
+        },
+        "scientific_name": "Bemisia tabaci",
+        "url": "https://agritech.tnau.ac.in/crop_protection/cotton/crop_prot_crop_insectpest%20_cotton_13.html",
+        "signs": {
+          "en": "Pale spots and upward curling; leaves turn reddish and brittle and drop early; sticky lint.",
+          "ta": "வெளிறிய புள்ளிகள், இலை மேல்நோக்கிச் சுருளுதல்; இலைகள் சிவந்து நொறுங்கி முன்கூட்டியே உதிரும்; ஒட்டும் பஞ்சு."
+        },
+        "threshold": {
+          "en": "5 to 10 whiteflies per leaf.",
+          "ta": "ஒரு இலைக்கு 5 முதல் 10 வெள்ளை ஈக்கள்."
+        },
+        "steps": {
+          "en": [
+            "Avoid brinjal, okra, tomato, tobacco and sunflower next to cotton.",
+            "Remove weed hosts and rotate with sorghum, ragi or maize."
+          ],
+          "ta": [
+            "பருத்திக்கு அருகில் கத்தரி, வெண்டை, தக்காளி, புகையிலை, சூரியகாந்தி ஆகியவற்றைத் தவிர்க்கவும்.",
+            "களைகளை அகற்றவும்; சோளம், கேழ்வரகு அல்லது மக்காச்சோளத்துடன் பயிர்ச் சுழற்சி செய்யவும்."
+          ]
+        }
+      }
+    ],
+    "tomato": [
+      {
+        "id": "fruit-borer",
+        "name": {
+          "en": "Fruit borer",
+          "ta": "காய்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/tomato/tomato_1.html",
+        "signs": {
+          "en": "Round holes in fruit; the larva feeds with only part of its body inside.",
+          "ta": "காய்களில் வட்டத் துளைகள்; புழு உடலின் ஒரு பகுதியை மட்டும் உள்ளே நுழைத்துத் தின்னும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Collect and destroy damaged fruit and grown larvae.",
+            "Plant one row of tall marigold for every 16 rows of tomato.",
+            "Set 12 pheromone traps per hectare."
+          ],
+          "ta": [
+            "பாதித்த காய்களையும் வளர்ந்த புழுக்களையும் சேகரித்து அழிக்கவும்.",
+            "16 வரிசை தக்காளிக்கு ஒரு வரிசை உயரமான சாமந்தி நடவும்.",
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "pinworm",
+        "name": {
+          "en": "Pinworm",
+          "ta": "ஊசிப்புழு"
+        },
+        "scientific_name": "Tuta absoluta",
+        "url": "https://agritech.tnau.ac.in/crop_protection/tomato/tomato_8.html",
+        "signs": {
+          "en": "Mines in leaves and stems, and pinholes on fruit.",
+          "ta": "இலை, தண்டுகளில் சுரங்கங்கள்; காய்களில் ஊசித் துளைகள்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Collect and destroy affected plants and fruit.",
+            "Use healthy seedlings and avoid brinjal, chilli or potato after tomato.",
+            "Set 16 pheromone traps per acre."
+          ],
+          "ta": [
+            "பாதித்த செடிகளையும் காய்களையும் சேகரித்து அழிக்கவும்.",
+            "நலமான நாற்றுகளைப் பயன்படுத்தவும்; தக்காளிக்குப் பின் கத்தரி, மிளகாய், உருளை ஆகியவற்றைத் தவிர்க்கவும்.",
+            "ஏக்கருக்கு 16 இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "whitefly",
+        "name": {
+          "en": "Whitefly",
+          "ta": "வெள்ளை ஈ"
+        },
+        "scientific_name": "Bemisia tabaci",
+        "url": "https://agritech.tnau.ac.in/crop_protection/tomato/tomato_4.html",
+        "signs": {
+          "en": "Pale spots, yellowing and downward leaf curl. It spreads leaf curl disease.",
+          "ta": "வெளிறிய புள்ளிகள், மஞ்சள் நிறம், இலை கீழ்நோக்கிச் சுருளுதல். இலைச்சுருள் நோயைப் பரப்பும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Set 12 yellow sticky traps per hectare.",
+            "Uproot and destroy plants with leaf curl.",
+            "Avoid excess nitrogen and irrigation."
+          ],
+          "ta": [
+            "ஹெக்டேருக்கு 12 மஞ்சள் ஒட்டுப் பொறிகள் வைக்கவும்.",
+            "இலைச்சுருள் கண்ட செடிகளைப் பிடுங்கி அழிக்கவும்.",
+            "அதிக தழைச்சத்தையும் அதிகப் பாசனத்தையும் தவிர்க்கவும்."
+          ]
+        }
+      }
+    ],
+    "brinjal": [
+      {
+        "id": "shoot-fruit-borer",
+        "name": {
+          "en": "Shoot and fruit borer",
+          "ta": "தண்டு மற்றும் காய்த்துளைப்பான்"
+        },
+        "scientific_name": "Leucinodes orbonalis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/brinjal/brinjal_1.html",
+        "signs": {
+          "en": "Withered shoot tips; bore holes on shoots and fruit plugged with droppings; dropped flower buds.",
+          "ta": "நுனித்தண்டு வாடுதல்; தண்டு, காய்களில் எச்சம் அடைத்த துளைகள்; பூமொட்டு உதிர்தல்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Cut and destroy shoots with bore holes, and affected fruit.",
+            "Avoid growing brinjal continuously.",
+            "Set 12 pheromone traps per hectare."
+          ],
+          "ta": [
+            "துளையுள்ள தண்டுகளையும் பாதித்த காய்களையும் வெட்டி அழிக்கவும்.",
+            "தொடர்ந்து கத்தரி சாகுபடி செய்வதைத் தவிர்க்கவும்.",
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "leafhopper-little-leaf",
+        "name": {
+          "en": "Brown leafhopper (little leaf)",
+          "ta": "பழுப்புத் தத்துப்பூச்சி (சிற்றிலை நோய்)"
+        },
+        "scientific_name": "Cestius phycitis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/brinjal/brinjal_6.html",
+        "signs": {
+          "en": "Very small leaves, bushy stunted plants, flowers turning leafy and few fruit.",
+          "ta": "மிகச் சிறிய இலைகள், புதர்போல் குன்றிய செடிகள், பூக்கள் இலைகளாக மாறுதல், குறைந்த காய்கள்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Remove and destroy affected plants."
+          ],
+          "ta": [
+            "பாதித்த செடிகளைப் பிடுங்கி அழிக்கவும்."
+          ]
+        }
+      }
+    ],
+    "chilli": [
+      {
+        "id": "thrips",
+        "name": {
+          "en": "Chilli thrips",
+          "ta": "மிளகாய் இலைப்பேன்"
+        },
+        "scientific_name": "Scirtothrips dorsalis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/chilli/chilli_1.html",
+        "signs": {
+          "en": "Leaves crinkle and curl upward; buds turn brittle and drop; growth and fruit set stop when attacked early.",
+          "ta": "இலைகள் சுருங்கி மேல்நோக்கிச் சுருளும்; மொட்டுகள் நொறுங்கி உதிரும்; ஆரம்பத் தாக்குதலில் வளர்ச்சியும் காய்ப்பும் தடைபடும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Intercrop with agathi for shade.",
+            "Do not follow sorghum with chilli or mix chilli with onion.",
+            "Sprinkle water over seedlings to slow thrips."
+          ],
+          "ta": [
+            "நிழலுக்கு அகத்தியை ஊடுபயிராக இடவும்.",
+            "சோளத்துக்குப் பின் மிளகாய் வேண்டாம்; மிளகாயுடன் வெங்காயம் கலக்க வேண்டாம்.",
+            "இலைப்பேன் பெருக்கத்தைக் குறைக்க நாற்றுகள் மீது நீர் தெளிக்கவும்."
+          ]
+        }
+      }
+    ],
+    "okra": [
+      {
+        "id": "shoot-fruit-borer",
+        "name": {
+          "en": "Shoot and fruit borer",
+          "ta": "தண்டு மற்றும் காய்த்துளைப்பான்"
+        },
+        "scientific_name": "Earias vittella",
+        "url": "https://agritech.tnau.ac.in/crop_protection/bendi/bendi_1.html",
+        "signs": {
+          "en": "Shoot tips wither and droop; buds and flowers drop; bored, misshapen fruit.",
+          "ta": "நுனித்தண்டு வாடித் தொங்கும்; மொட்டு, பூ உதிரும்; துளையுள்ள, வடிவம் மாறிய காய்கள்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Set 12 pheromone traps per hectare.",
+            "Collect and destroy affected fruit."
+          ],
+          "ta": [
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்.",
+            "பாதித்த காய்களைச் சேகரித்து அழிக்கவும்."
+          ]
+        }
+      }
+    ],
+    "blackgram": [
+      {
+        "id": "gram-pod-borer",
+        "name": {
+          "en": "Gram pod borer",
+          "ta": "பச்சைக் காய்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/greenblack/crop_prot_crop_insect_pul_bla_and%20green_1.html",
+        "signs": {
+          "en": "Eaten buds, flowers and pods; the larva feeds with its head inside the pod. One larva can destroy 30 to 40 pods.",
+          "ta": "மொட்டு, பூ, காய்கள் தின்னப்படும்; புழு தலையைக் காய்க்குள் நுழைத்துத் தின்னும். ஒரு புழு 30 முதல் 40 காய்களை அழிக்கும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Sow three rows of sorghum or maize around the field.",
+            "Set 12 pheromone traps and one light trap per hectare.",
+            "Put up 50 bird perches per hectare."
+          ],
+          "ta": [
+            "வயலைச் சுற்றி மூன்று வரிசை சோளம் அல்லது மக்காச்சோளம் விதைக்கவும்.",
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகளும் ஒரு விளக்குப் பொறியும் வைக்கவும்.",
+            "ஹெக்டேருக்கு 50 பறவை இருக்கைகள் அமைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "spotted-pod-borer",
+        "name": {
+          "en": "Spotted pod borer",
+          "ta": "புள்ளிக் காய்ப்புழு"
+        },
+        "scientific_name": "Maruca testulalis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/greenblack/crop_prot_crop_insect_pul_bla_and%20green_2.html",
+        "signs": {
+          "en": "Flowers, pods and leaves webbed together with silk; dark entry holes on pods.",
+          "ta": "பூ, காய், இலைகள் நூலால் பின்னப்பட்டிருக்கும்; காய்களில் கருத்த துளைகள்."
+        },
+        "threshold": {
+          "en": "3 larvae per plant.",
+          "ta": "செடிக்கு 3 புழுக்கள்."
+        },
+        "steps": {
+          "en": [
+            "Remove Sesbania weeds near the crop.",
+            "Grow sunnhemp as a trap crop."
+          ],
+          "ta": [
+            "பயிருக்கு அருகிலுள்ள செஸ்பேனியா களைகளை அகற்றவும்.",
+            "சணப்பையைக் கவர்ச்சிப் பயிராக வளர்க்கவும்."
+          ]
+        }
+      }
+    ],
+    "greengram": [
+      {
+        "id": "gram-pod-borer",
+        "name": {
+          "en": "Gram pod borer",
+          "ta": "பச்சைக் காய்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/greenblack/crop_prot_crop_insect_pul_bla_and%20green_1.html",
+        "signs": {
+          "en": "Eaten buds, flowers and pods; the larva feeds with its head inside the pod. One larva can destroy 30 to 40 pods.",
+          "ta": "மொட்டு, பூ, காய்கள் தின்னப்படும்; புழு தலையைக் காய்க்குள் நுழைத்துத் தின்னும். ஒரு புழு 30 முதல் 40 காய்களை அழிக்கும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Sow three rows of sorghum or maize around the field.",
+            "Set 12 pheromone traps and one light trap per hectare.",
+            "Put up 50 bird perches per hectare."
+          ],
+          "ta": [
+            "வயலைச் சுற்றி மூன்று வரிசை சோளம் அல்லது மக்காச்சோளம் விதைக்கவும்.",
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகளும் ஒரு விளக்குப் பொறியும் வைக்கவும்.",
+            "ஹெக்டேருக்கு 50 பறவை இருக்கைகள் அமைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "spotted-pod-borer",
+        "name": {
+          "en": "Spotted pod borer",
+          "ta": "புள்ளிக் காய்ப்புழு"
+        },
+        "scientific_name": "Maruca testulalis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/greenblack/crop_prot_crop_insect_pul_bla_and%20green_2.html",
+        "signs": {
+          "en": "Flowers, pods and leaves webbed together with silk; dark entry holes on pods.",
+          "ta": "பூ, காய், இலைகள் நூலால் பின்னப்பட்டிருக்கும்; காய்களில் கருத்த துளைகள்."
+        },
+        "threshold": {
+          "en": "3 larvae per plant.",
+          "ta": "செடிக்கு 3 புழுக்கள்."
+        },
+        "steps": {
+          "en": [
+            "Remove Sesbania weeds near the crop.",
+            "Grow sunnhemp as a trap crop."
+          ],
+          "ta": [
+            "பயிருக்கு அருகிலுள்ள செஸ்பேனியா களைகளை அகற்றவும்.",
+            "சணப்பையைக் கவர்ச்சிப் பயிராக வளர்க்கவும்."
+          ]
+        }
+      }
+    ],
+    "redgram": [
+      {
+        "id": "gram-pod-borer",
+        "name": {
+          "en": "Gram pod borer",
+          "ta": "பச்சைக் காய்ப்புழு"
+        },
+        "scientific_name": "Helicoverpa armigera",
+        "url": "https://agritech.tnau.ac.in/crop_protection/redgram/crop_prot_crop_insect_pul_red_gram_1.html",
+        "signs": {
+          "en": "Round holes in pods; the larva hangs out with only its head inside.",
+          "ta": "காய்களில் வட்டத் துளைகள்; புழு தலையை மட்டும் உள்ளே நுழைத்து வெளியே தொங்கும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Grow one row of sunflower for every 9 rows, with maize on the border.",
+            "Set 12 pheromone traps and 50 bird perches per hectare.",
+            "Collect grown larvae and blister beetles by hand."
+          ],
+          "ta": [
+            "9 வரிசைக்கு ஒரு வரிசை சூரியகாந்தியும், ஓரத்தில் மக்காச்சோளமும் இடவும்.",
+            "ஹெக்டேருக்கு 12 இனக்கவர்ச்சிப் பொறிகளும் 50 பறவை இருக்கைகளும் அமைக்கவும்.",
+            "வளர்ந்த புழுக்களையும் கொப்புள வண்டுகளையும் கையால் சேகரிக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "spotted-pod-borer",
+        "name": {
+          "en": "Spotted pod borer",
+          "ta": "புள்ளிக் காய்ப்புழு"
+        },
+        "scientific_name": "Maruca testulalis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/redgram/crop_prot_crop_insect_pul_red_gram_5.html",
+        "signs": {
+          "en": "Bored buds, flowers or pods webbed together.",
+          "ta": "துளையுள்ள மொட்டு, பூ, காய்கள் ஒன்றாகப் பின்னப்பட்டிருக்கும்."
+        },
+        "threshold": {
+          "en": "5 larvae per plant.",
+          "ta": "செடிக்கு 5 புழுக்கள்."
+        },
+        "steps": {
+          "en": [
+            "Put up 50 bird perches per hectare.",
+            "Collect grown larvae by hand."
+          ],
+          "ta": [
+            "ஹெக்டேருக்கு 50 பறவை இருக்கைகள் அமைக்கவும்.",
+            "வளர்ந்த புழுக்களைக் கையால் சேகரிக்கவும்."
+          ]
+        }
+      }
+    ],
+    "sugarcane": [
+      {
+        "id": "early-shoot-borer",
+        "name": {
+          "en": "Early shoot borer",
+          "ta": "இளங்குருத்துப்புழு"
+        },
+        "scientific_name": "Chilo infuscatellus",
+        "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_sugarcane_1.html",
+        "signs": {
+          "en": "In cane 1 to 3 months old: a dried central shoot that pulls out easily and smells bad, with holes just above the ground.",
+          "ta": "1 முதல் 3 மாதக் கரும்பில்: எளிதில் பிடுங்க வரும், துர்நாற்றமுள்ள காய்ந்த நடுக்குருத்து; தரைக்குச் சற்று மேல் துளைகள்."
+        },
+        "threshold": {
+          "en": "15% dead hearts.",
+          "ta": "15% குருத்துக் காய்தல்."
+        },
+        "steps": {
+          "en": [
+            "Plant early, in December or January.",
+            "Mulch ridges with 10 to 15 cm of trash three days after planting.",
+            "Keep the soil moist to lower its temperature."
+          ],
+          "ta": [
+            "டிசம்பர் அல்லது ஜனவரியில் முன்கூட்டியே நடவும்.",
+            "நட்ட மூன்றாம் நாள் பார்களில் 10 முதல் 15 செ.மீ. சோகை மூடாக்கு இடவும்.",
+            "மண் வெப்பத்தைக் குறைக்க ஈரப்பதம் பராமரிக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "internode-borer",
+        "name": {
+          "en": "Internode borer",
+          "ta": "இடைக்கணுப்புழு"
+        },
+        "scientific_name": "Chilo sacchariphagus indicus",
+        "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insectpest%20_sugarcane_2.html",
+        "signs": {
+          "en": "After 3 months: short, narrowed internodes with holes plugged by fresh droppings near the nodes.",
+          "ta": "3 மாதத்துக்குப் பின்: குறுகிச் சுருங்கிய இடைக்கணுக்கள்; கணு அருகே புதிய எச்சம் அடைத்த துளைகள்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Use pest-free setts.",
+            "Remove dry leaves on days 150 and 210 after planting.",
+            "Set 10 pheromone traps per hectare and change lures every 45 days."
+          ],
+          "ta": [
+            "பூச்சியற்ற கரணைகளைப் பயன்படுத்தவும்.",
+            "நட்ட 150, 210ஆம் நாட்களில் சோகை உரிக்கவும்.",
+            "ஹெக்டேருக்கு 10 இனக்கவர்ச்சிப் பொறிகள் வைத்து, 45 நாட்களுக்கு ஒருமுறை கவர்ச்சிப் பொருளை மாற்றவும்."
+          ]
+        }
+      }
+    ],
+    "coconut": [
+      {
+        "id": "rhinoceros-beetle",
+        "name": {
+          "en": "Rhinoceros beetle",
+          "ta": "காண்டாமிருக வண்டு"
+        },
+        "scientific_name": "Oryctes rhinoceros",
+        "url": "https://agritech.tnau.ac.in/crop_protection/coconut/crop_prot_crop_insect_oil_coconut_1.html",
+        "signs": {
+          "en": "Holes with chewed fibre in the central spindle and triangular cuts on opened leaves; most common June to September.",
+          "ta": "நடுக்குருத்தில் மென்ற நாருடன் துளைகள், விரிந்த ஓலைகளில் முக்கோண வெட்டுகள்; ஜூன் முதல் செப்டம்பர் வரை அதிகம்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Remove dead palms and clear beetle stages from manure pits.",
+            "Pull beetles from the crown with a hook.",
+            "Set 5 pheromone traps per hectare."
+          ],
+          "ta": [
+            "இறந்த மரங்களை அகற்றவும்; எருக்குழியிலுள்ள புழு, கூட்டுப்புழுக்களை அழிக்கவும்.",
+            "கொண்டையிலிருந்து வண்டுகளைக் கம்பிக் கொக்கியால் எடுக்கவும்.",
+            "ஹெக்டேருக்கு 5 இனக்கவர்ச்சிப் பொறிகள் வைக்கவும்."
+          ]
+        }
+      },
+      {
+        "id": "red-palm-weevil",
+        "name": {
+          "en": "Red palm weevil",
+          "ta": "சிவப்புக் கூன்வண்டு"
+        },
+        "scientific_name": "Rhynchophorus ferrugineus",
+        "url": "https://agritech.tnau.ac.in/crop_protection/coconut/crop_prot_crop_insect_oil_coconut_3.html",
+        "signs": {
+          "en": "Holes in the trunk with chewed fibre sticking out and reddish-brown liquid oozing.",
+          "ta": "தண்டில் மென்ற நார் நீட்டிய துளைகள், செம்பழுப்புத் திரவம் கசிதல்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Remove and destroy wilting or badly damaged palms.",
+            "Avoid cutting green leaves; if needed, cut about 120 cm from the trunk."
+          ],
+          "ta": [
+            "வாடும் அல்லது கடுமையாகச் சேதமடைந்த மரங்களை அகற்றி அழிக்கவும்.",
+            "பச்சை ஓலைகளை வெட்ட வேண்டாம்; தேவையெனில் தண்டிலிருந்து சுமார் 120 செ.மீ. தள்ளி வெட்டவும்."
+          ]
+        }
+      }
+    ],
+    "banana": [
+      {
+        "id": "rhizome-weevil",
+        "name": {
+          "en": "Rhizome weevil",
+          "ta": "கிழங்குக் கூன்வண்டு"
+        },
+        "scientific_name": "Cosmopolites sordidus",
+        "url": "https://agritech.tnau.ac.in/crop_protection/banana_pest/banana_1.html",
+        "signs": {
+          "en": "Dark tunnels in the rhizome, a dead unopened leaf and withering outer leaves.",
+          "ta": "கிழங்கில் கருத்த சுரங்கங்கள், விரியாத குருத்து காய்தல், வெளி இலைகள் வாடுதல்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Plant healthy suckers and trim the rhizome.",
+            "Do not grow banana continuously in the same field.",
+            "Set 5 cosmolure traps per hectare, or lay chopped pseudostem as traps."
+          ],
+          "ta": [
+            "நலமான கன்றுகளை நடவும்; கிழங்கைச் சீவிவிடவும்.",
+            "ஒரே வயலில் தொடர்ந்து வாழை வேண்டாம்.",
+            "ஹெக்டேருக்கு 5 காஸ்மோலூர் பொறிகள் வைக்கவும், அல்லது நறுக்கிய தண்டுத் துண்டுகளைப் பொறியாக இடவும்."
+          ]
+        }
+      },
+      {
+        "id": "pseudostem-borer",
+        "name": {
+          "en": "Pseudostem borer",
+          "ta": "தண்டுக் கூன்வண்டு"
+        },
+        "scientific_name": "Odoiporus longicollis",
+        "url": "https://agritech.tnau.ac.in/crop_protection/banana_pest/banana_2.html",
+        "signs": {
+          "en": "Holes on the pseudostem with sap oozing, later a black mass; the stem rots and wilts.",
+          "ta": "தண்டில் துளைகள், சாறு கசிதல், பின் கருத்த கழிவு; தண்டு அழுகி வாடும்."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Remove dry leaves and prune side suckers every month.",
+            "Uproot, chop and burn affected plants; keep them out of the manure pit.",
+            "Lay 65 split pseudostem traps per hectare."
+          ],
+          "ta": [
+            "காய்ந்த இலைகளை அகற்றி, பக்கக் கன்றுகளை மாதந்தோறும் நீக்கவும்.",
+            "பாதித்த மரங்களைப் பிடுங்கி நறுக்கி எரிக்கவும்; எருக்குழியில் போட வேண்டாம்.",
+            "ஹெக்டேருக்கு 65 பிளந்த தண்டுப் பொறிகள் இடவும்."
+          ]
+        }
+      },
+      {
+        "id": "aphid-bunchy-top",
+        "name": {
+          "en": "Banana aphid (bunchy top)",
+          "ta": "வாழை அசுவினி (முடிக்கொத்து நோய்)"
+        },
+        "scientific_name": "Pentalonia nigronervosa",
+        "url": "https://agritech.tnau.ac.in/crop_protection/banana_pest/banana_3.html",
+        "signs": {
+          "en": "Leaves bunched in a rosette with wavy, upturned edges, stunted plants and no bunch.",
+          "ta": "ஓரம் நெளிந்து மேல்நோக்கிய இலைகள் கொத்தாக நிற்றல், குன்றிய வளர்ச்சி, குலை வராமை."
+        },
+        "threshold": null,
+        "steps": {
+          "en": [
+            "Destroy diseased plants together with the rhizome.",
+            "Plant healthy, pest-free suckers."
+          ],
+          "ta": [
+            "நோயுற்ற மரங்களைக் கிழங்குடன் அழிக்கவும்.",
+            "நலமான, பூச்சியற்ற கன்றுகளை நடவும்."
+          ]
+        }
+      }
+    ]
+  },
+  "guides": {
+    "maize": "https://agritech.tnau.ac.in/crop_protection/crop_pdf/maize.pdf",
+    "cotton": "https://agritech.tnau.ac.in/crop_protection/crop_pdf/cotton.pdf",
+    "tomato": "https://agritech.tnau.ac.in/crop_protection/crop_pdf/tomato.pdf",
+    "banana": "http://agritech.tnau.ac.in/crop_protection/crop_prot_ipm_banana.html",
+    "sugarcane": "http://agritech.tnau.ac.in/crop_protection/crop_prot_ipm_sugarcane.html"
+  },
+  "index_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_pest.html"
+}

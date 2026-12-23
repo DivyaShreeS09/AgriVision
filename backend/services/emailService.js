@@ -16,7 +16,7 @@ function createTransport() {
       connectionTimeout: 5000,
       socketTimeout: 10000,
       disableFileAccess: true,
-      disableUrlAccess: true
+      disableUrlAccess: true,
     });
   }
 
@@ -24,14 +24,9 @@ function createTransport() {
     throw new Error("Unsupported email mode");
   }
 
-  const required = [
-    "SMTP_HOST",
-    "SMTP_USER",
-    "SMTP_PASS",
-    "SMTP_FROM"
-  ];
+  const required = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"];
 
-  if (required.some(key => !process.env[key])) {
+  if (required.some((key) => !process.env[key])) {
     throw new Error("SMTP configuration incomplete");
   }
 
@@ -44,21 +39,21 @@ function createTransport() {
     requireTLS: port !== 465,
     auth: {
       user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS
+      pass: process.env.SMTP_PASS,
     },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
     disableFileAccess: true,
-    disableUrlAccess: true
+    disableUrlAccess: true,
   });
 }
 
-async function sendEmail(to, subject, html, options={}) {
+async function sendEmail(to, subject, html, options = {}) {
   if (process.env.EMAIL_ENABLED !== "true") {
     return {
       sent: false,
-      reason: "Email disabled"
+      reason: "Email disabled",
     };
   }
 
@@ -66,25 +61,26 @@ async function sendEmail(to, subject, html, options={}) {
     const transporter = createTransport();
 
     const info = await transporter.sendMail({
-      from: process.env.EMAIL_MODE === "mailpit"
-        ? "AgriVision <no-reply@agrisphere.test>"
-        : process.env.SMTP_FROM,
+      from:
+        process.env.EMAIL_MODE === "mailpit"
+          ? "AgriVision <no-reply@agrisphere.test>"
+          : process.env.SMTP_FROM,
       to,
       subject,
       html,
-      messageId: options.messageId
+      messageId: options.messageId,
     });
 
     return {
       sent: info.accepted.length > 0,
-      messageId: info.messageId
+      messageId: info.messageId,
     };
   } catch {
     console.error("Email delivery failed");
 
     return {
       sent: false,
-      reason: "Delivery failed"
+      reason: "Delivery failed",
     };
   }
 }
@@ -95,5 +91,5 @@ function getRegistrationTemplate() {
 
 module.exports = {
   sendEmail,
-  getRegistrationTemplate
+  getRegistrationTemplate,
 };

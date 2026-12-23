@@ -4,14 +4,20 @@ const RevokedSession = require("../models/RevokedSession");
 
 const name = "agrisphere_session";
 const cookieOptions = () => ({
-  httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/",
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+  path: "/",
 });
-const digest = token => createHash("sha256").update(token).digest("hex");
-const decode = token => jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+const digest = (token) => createHash("sha256").update(token).digest("hex");
+const decode = (token) => jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 
 function issue(res, user) {
-  const token = jwt.sign({ id: String(user._id), version: user.tokenVersion || 0 },
-    process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "24h", jwtid: randomUUID() });
+  const token = jwt.sign({ id: String(user._id), version: user.tokenVersion || 0 }, process.env.JWT_SECRET, {
+    algorithm: "HS256",
+    expiresIn: "24h",
+    jwtid: randomUUID(),
+  });
   res.cookie(name, token, { ...cookieOptions(), maxAge: 86400000 });
 }
 
@@ -20,17 +26,26 @@ function clear(res) {
 }
 
 function read(req) {
-  const entry = (req.headers.cookie || "").split(";").map(value => value.trim())
-    .find(value => value.startsWith(name + "="));
+  const entry = (req.headers.cookie || "")
+    .split(";")
+    .map((value) => value.trim())
+    .find((value) => value.startsWith(name + "="));
   return entry?.slice(name.length + 1) || null;
 }
 
 async function revoke(token) {
   if (!token) return;
   let claims;
-  try { claims = decode(token); } catch { return; }
-  await RevokedSession.updateOne({ _id: digest(token) },
-    { $setOnInsert: { expiresAt: new Date(claims.exp * 1000) } }, { upsert: true });
+  try {
+    claims = decode(token);
+  } catch {
+    return;
+  }
+  await RevokedSession.updateOne(
+    { _id: digest(token) },
+    { $setOnInsert: { expiresAt: new Date(claims.exp * 1000) } },
+    { upsert: true },
+  );
 }
 
 async function verify(token) {

@@ -1,9 +1,10 @@
 """Build a local source ledger of official DES crop tables for review."""
+
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import re
+from hashlib import sha256
+from pathlib import Path
 
 from pypdfium2 import PdfDocument
 
@@ -66,16 +67,29 @@ def index_report(path, year, text_stream):
             if table is None:
                 continue
             tables.setdefault(table, []).append(page_number)
-            text_stream.write(json.dumps({
-                "report_year": year, "report_sha256": checksum, "pdf_page": page_number,
-                "table": table, "extraction_status": "raw_pdf_text_needs_column_review",
-                "text": content,
-            }, ensure_ascii=False) + "\n")
+            text_stream.write(
+                json.dumps(
+                    {
+                        "report_year": year,
+                        "report_sha256": checksum,
+                        "pdf_page": page_number,
+                        "table": table,
+                        "extraction_status": "raw_pdf_text_needs_column_review",
+                        "text": content,
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
         page_count = len(pdf)
     return {
-        "report_year": year, "source_url": f"https://drive.google.com/file/d/{REPORTS[year]}/view",
-        "sha256": checksum, "pdf_pages": page_count, "cover_fasli_verified": found_year,
-        "tables": tables, "status": "source_review" if found_year and len(tables) == 4 else "incomplete_review",
+        "report_year": year,
+        "source_url": f"https://drive.google.com/file/d/{REPORTS[year]}/view",
+        "sha256": checksum,
+        "pdf_pages": page_count,
+        "cover_fasli_verified": found_year,
+        "tables": tables,
+        "status": "source_review" if found_year and len(tables) == 4 else "incomplete_review",
         "reuse_permission": "unverified",
     }
 
@@ -87,15 +101,25 @@ if __name__ == "__main__":
     args = parser.parse_args()
     args.new_output_directory.mkdir()
     inventory = []
-    with (args.new_output_directory / "raw-table-pages.jsonl").open("x", encoding="utf-8", newline="\n") as output:
+    with (args.new_output_directory / "raw-table-pages.jsonl").open(
+        "x", encoding="utf-8", newline="\n"
+    ) as output:
         for year, drive_id in REPORTS.items():
             path = args.pdf_directory / (year + ".pdf")
             if not path.is_file():
-                inventory.append({"report_year": year, "status": "missing",
-                                  "source_url": f"https://drive.google.com/file/d/{drive_id}/view"})
+                inventory.append(
+                    {
+                        "report_year": year,
+                        "status": "missing",
+                        "source_url": f"https://drive.google.com/file/d/{drive_id}/view",
+                    }
+                )
                 continue
             entry = index_report(path, year, output)
             inventory.append(entry)
-            print(year, entry["status"], {key: len(pages) for key, pages in entry["tables"].items()}, flush=True)
+            print(
+                year, entry["status"], {key: len(pages) for key, pages in entry["tables"].items()}, flush=True
+            )
     (args.new_output_directory / "inventory.json").write_text(
-        json.dumps({"catalogue": SOURCE, "reports": inventory}, indent=2) + "\n", encoding="utf-8")
+        json.dumps({"catalogue": SOURCE, "reports": inventory}, indent=2) + "\n", encoding="utf-8"
+    )

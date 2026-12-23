@@ -5,7 +5,7 @@ const ActionDecisionSchema = new mongoose.Schema({
   decisionText: { type: String, required: true },
   impactLevel: { type: String, enum: ["low", "medium", "high"], default: "medium" },
   resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  resolvedAt: { type: Date, default: Date.now }
+  resolvedAt: { type: Date, default: Date.now },
 }).index({ actionRoomId: 1 });
 
 module.exports = mongoose.model("ActionDecision", ActionDecisionSchema);

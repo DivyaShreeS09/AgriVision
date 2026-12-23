@@ -1,0 +1,25 @@
+{
+ "checked": "annual totals; area and production within 2 percent; districts with at least 500 ha",
+ "results": {
+  "Bajra 2014": {
+   "compared": 11,
+   "both_match": 11,
+   "differs": []
+  },
+  "Rice 2014": {
+   "compared": 22,
+   "both_match": 22,
+   "differs": []
+  },
+  "Bajra 2015": {
+   "compared": 12,
+   "both_match": 12,
+   "differs": []
+  },
+  "Rice 2015": {
+   "compared": 22,
+   "both_match": 22,
+   "differs": []
+  }
+ }
+}

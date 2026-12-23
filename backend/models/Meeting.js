@@ -9,7 +9,9 @@ const MeetingSchema = new mongoose.Schema({
   endTime: { type: Date, required: true },
   location: { type: String },
   status: { type: String, enum: ["scheduled", "ongoing", "completed", "cancelled"], default: "scheduled" },
-  createdAt: { type: Date, default: Date.now }
-}).index({ organizer: 1 }).index({ startTime: 1 });
+  createdAt: { type: Date, default: Date.now },
+})
+  .index({ organizer: 1 })
+  .index({ startTime: 1 });
 
 module.exports = mongoose.model("Meeting", MeetingSchema);
