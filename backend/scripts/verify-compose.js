@@ -398,7 +398,7 @@ function socketCheck(origin, cookie, transport, upgrade = false) {
 async function main() {
   const port = await freePort();
   const origin = "http://127.0.0.1:" + port;
-  composeInput = readFileSync(resolve(root, "compose.test.yaml"), "utf8")
+  composeInput = readFileSync(resolve(root, "backend/tests/compose.test.yaml"), "utf8")
     .replaceAll(":local", ":" + tag)
     .replaceAll("localhost:3300", "127.0.0.1:" + port)
     .replace("127.0.0.1:3300:3000", "127.0.0.1:" + port + ":3000")

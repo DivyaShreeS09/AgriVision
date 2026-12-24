@@ -8,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = $PSScriptRoot
+$root = Split-Path $PSScriptRoot
 $logDirectory = Join-Path $root "logs"
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 

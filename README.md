@@ -1,10 +1,13 @@
 <div align="center">
 
-# 🌾 AgriVision
-
-### AI-Powered Agricultural Intelligence & Digital Farming Ecosystem
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/logo-dark.webp">
+  <img src="frontend/public/brand/logo-light.webp" alt="AgriVision" width="440">
+</picture>
 
 **Beyond the field. Ahead of the future.**
+
+### AI-Powered Agricultural Intelligence & Digital Farming Ecosystem
 
 An integrated agricultural intelligence and digital farming platform designed around the needs of Tamil Nadu's agricultural ecosystem.
 
@@ -21,6 +24,8 @@ It combines geospatial computing, agricultural data engineering, machine learnin
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+
+[![Explore the live application](https://img.shields.io/badge/Explore_the_live_application-007D63?style=for-the-badge&logo=vercel&logoColor=white)](https://agrivision-tn.vercel.app/)
 
 **Built with a Tamil Nadu-first approach to intelligent and sustainable agriculture.**
 
@@ -807,7 +812,6 @@ AgriVision/
 │
 ├── scripts/
 ├── .github/workflows/
-├── compose.test.yaml
 ├── .gitignore
 └── README.md
 ```
@@ -1190,10 +1194,6 @@ Sathyabama Institute of Science and Technology, Chennai.
 ---
 
 <div align="center">
-
-# 🌾 AgriVision
-
-### Beyond the field. Ahead of the future.
 
 **Monitor. Understand. Predict. Plan. Trade. Act.**
 

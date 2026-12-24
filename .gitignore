@@ -38,6 +38,7 @@ logs/
 .DS_Store
 Thumbs.db
 
-# Local acceptance evidence contains host paths and operational details
+# Private working notes: engineering guidelines, host paths and operational details
+/AGENTS.md
 /PROGRESS.md
 /ACCEPTANCE_AUDIT.md

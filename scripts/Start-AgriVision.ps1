@@ -4,6 +4,7 @@ param(
     [string]$Service
 )
 $ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot
 
 function Test-PortInUse([int]$Port) {
     $probe = New-Object System.Net.Sockets.TcpClient
@@ -32,16 +33,16 @@ switch ($Service) {
     'backend' {
         if (-not $env:INTELLIGENCE_URL) { $env:INTELLIGENCE_URL = "http://127.0.0.1:$science" }
         Write-Host "Science service: $env:INTELLIGENCE_URL"
-        Push-Location (Join-Path $PSScriptRoot 'backend')
+        Push-Location (Join-Path $root 'backend')
         try { npm.cmd start } finally { Pop-Location }
     }
     'frontend' {
-        Push-Location (Join-Path $PSScriptRoot 'frontend')
+        Push-Location (Join-Path $root 'frontend')
         try { npm.cmd run dev -- --hostname 127.0.0.1 } finally { Pop-Location }
     }
     'intelligence' {
         $env:AGRIVISION_INTELLIGENCE_PORT = "$science"
-        & node (Join-Path $PSScriptRoot 'backend\scripts\start-intelligence.js')
+        & node (Join-Path $root 'backend\scripts\start-intelligence.js')
     }
 }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
