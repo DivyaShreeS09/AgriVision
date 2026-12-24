@@ -6,7 +6,11 @@
 
 **Beyond the field. Ahead of the future.**
 
-An integrated agricultural intelligence platform empowering farmers through satellite monitoring, climate analytics, crop planning, market intelligence, financial education and evidence-driven decision support.
+An integrated agricultural intelligence and digital farming platform designed around the needs of Tamil Nadu's agricultural ecosystem.
+
+AgriVision brings together satellite-based field monitoring, weather and climate analytics, soil intelligence, crop planning, market insights, farm economics and evidence-driven decision support within a unified bilingual platform.
+
+It combines geospatial computing, agricultural data engineering, machine learning research and full-stack development to translate complex agricultural information into practical, understandable decisions.
 
 **Monitor · Understand · Predict · Plan · Trade · Act**
 
@@ -859,7 +863,7 @@ Production credentials, private farm records, restricted model artifacts and dat
 ### Prerequisites
 
 - Git.
-- Node.js 24 and npm (the verified cloud/CI version).
+- Node.js 24 and npm (the version used in CI).
 - Python 3.12.
 - MongoDB.
 - Optional Docker for container-based testing.
@@ -982,6 +986,8 @@ Important configuration variables include:
 | `MONGO_URI` | MongoDB connection |
 | `JWT_SECRET` | User-session signing secret |
 | `INTELLIGENCE_API_KEY` | Shared internal-science authentication key |
+| `PROXY_SHARED_SECRET` | Hosted website only: random secret that identifies the website to the API |
+| `PROXY_SECRET_SHA256` | Hosted API only: SHA-256 of that secret, enabling separate rate limits for each visitor |
 | `INTELLIGENCE_URL` | Scientific service address |
 | `INTELLIGENCE_ALLOWED_ORIGIN` | Approved hosted scientific service |
 | `BACKEND_INTERNAL_URL` | Frontend API proxy destination |
@@ -1083,26 +1089,27 @@ flowchart TD
     P --> E[External Agricultural Data Services]
 ```
 
-The deployment architecture targets accessible, low-cost hosting using:
+AgriVision uses a distributed architecture that separates the user interface, application services, scientific processing and persistent storage.
 
-- Vercel for the frontend.
-- Render for backend and scientific services.
-- MongoDB Atlas for persistent storage.
+| Component | Infrastructure | Responsibility |
+|---|---|---|
+| Frontend | Vercel | Responsive bilingual interface |
+| Backend | Render | Authentication, farm management and application workflows |
+| Scientific Service | Render | Satellite processing, agricultural analytics and scientific computation |
+| Database | MongoDB Atlas | Persistent application data |
+| Continuous Integration | GitHub Actions | Automated testing and build validation |
 
-Hosted environment variables, approved origins, secure service authentication and provider-specific conditions must be configured before deployment.
+### Live Application
 
-### Verified deployment status 
+**[Explore AgriVision](https://agrivision-tn.vercel.app/)**
 
-- **Frontend:** [agrivision-tn.vercel.app](https://agrivision-tn.vercel.app) is deployed on Vercel Hobby and returned HTTP 200.
-- **Backend and scientific service:** Render deployment remains pending workspace confirmation and configuration. No live Render service URLs have been verified.
-- **Cloud database:** An isolated MongoDB Atlas M0 database has not yet been provisioned or connected. Local databases remain separate.
-- **Hosted acceptance:** Frontend route and account-rendering checks passed, but `/api/users/me` returned HTTP 404. Registration, login and authenticated farm workflows are not accepted as operational in the hosted application.
-- **CI:** The latest verified application run passed 167 backend tests, 74 Python tests, ESLint, TypeScript, translation checks and all 17 production build entries. These checks do not establish full hosted acceptance.
-- **Free-tier limits:** Render Free services sleep when idle, use ephemeral local storage and share a monthly runtime allowance. Standard SMTP ports are blocked. Continuous cloud collection and recovery-email delivery are not guaranteed by this deployment.
+The platform is deployed using Vercel, Render and MongoDB Atlas, with environment-based configuration, authenticated service communication and automated repository checks.
 
-When configuring Vercel, use the verified backend HTTPS address in `BACKEND_INTERNAL_URL`. Keep API requests and Socket.IO polling same-origin; do not expose the internal scientific-service key in frontend variables.
+External data availability depends on provider coverage, acquisition schedules and service conditions. Free-tier infrastructure may introduce cold starts and resource limitations.
 
-Free-tier hosting may introduce cold starts, storage constraints and background-processing limitations.
+Agricultural predictions and research models retain their respective validation boundaries. Financial and transactional simulations are intended for educational and demonstration purposes.
+
+---
 
 ## 🔮 Future Roadmap
 

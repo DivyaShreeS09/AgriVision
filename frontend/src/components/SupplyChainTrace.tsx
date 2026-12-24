@@ -106,7 +106,7 @@ export default function SupplyChainTrace({
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `agrisphere-trace-${orderId}.json`;
+    link.download = `agrivision-trace-${orderId}.json`;
     link.click();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);

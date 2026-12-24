@@ -34,6 +34,9 @@ test("questions route in both languages and drafts keep the farmer wording", () 
     ["அறுவடையை எப்படிச் சேமிப்பது?", "storage"],
   ])
     assert.ok(route(q).includes(tool), q);
+  assert.deepEqual(route("What is the tomato price today?"), ["market"]);
+  assert.deepEqual(route("What needs attention today?"), ["checks"]);
+  assert.ok(route("What should I check today before the rain?").includes("checks"));
   assert.deepEqual(route("How long can I store my harvest?"), ["storage"]);
   assert.deepEqual(route("அறுவடையை எப்படிச் சேமிப்பது?"), ["storage"]);
   assert.ok(route("Compare storage losses with last year's harvest").includes("seasons"));
@@ -124,7 +127,7 @@ test("scope and tool names are fixed by the server", async () => {
     "out_of_scope",
   );
   assert.equal(
-    (await answer({ question: "paddy price", language: "en", farm: null }, { ask: async () => null, run }))
+    (await answer({ question: "market price", language: "en", farm: null }, { ask: async () => null, run }))
       .mode,
     "needs_farm",
   );
@@ -187,4 +190,47 @@ test("a topic answered by a finding is not also reported as having no records", 
     throw new Error("down");
   });
   assert.deepEqual(failed.unavailable, [{ tool: "market", reason: "unavailable" }]);
+});
+
+test("a product named in the question replaces the field's crop, and is never swapped for another", async () => {
+  const asked = [],
+    prices = { Tomato: { ...facts[0], en: "Tomato reported at ₹18 per kg." }, "Paddy(Common)": facts[0] },
+    run = {
+      market: async ({ farm, product }) => {
+        asked.push(product || farm.cropType);
+        if (product === "Onion") throw new Error("down");
+        return product ? [prices[product]].filter(Boolean) : [facts[0]];
+      },
+      storage: async ({ farm }) => [{ ...facts[1], en: "Storage for " + farm.cropType }],
+    },
+    brief = async () => ({ items: [{ code: "market_price", category: "market" }] }),
+    ask = async () => null,
+    reply = (question, field = farm, language = "en") =>
+      answer({ question, language, farm: field }, { ask, run, brief });
+
+  for (const question of ["What is the tomato price?", "தக்காளி விலை என்ன?"]) {
+    const tomato = await reply(question);
+    assert.deepEqual(
+      tomato.facts.map((f) => f.en),
+      ["Tomato reported at ₹18 per kg."],
+    );
+    assert.deepEqual(tomato.findings, []);
+    assert.equal(tomato.notice, null);
+  }
+  assert.equal((await reply("tomato price", null)).facts.length, 1);
+
+  const missing = await reply("price of saffron");
+  assert.equal(missing.mode, "no_records");
+  assert.deepEqual([missing.facts, missing.findings, missing.unavailable], [[], [], []]);
+  assert.match(missing.notice, /No reported Tamil Nadu market price was found for saffron/);
+  assert.match((await reply("onion price")).notice, /Onion could not be loaded/);
+  assert.match((await reply("குங்குமப்பூ விலை", farm, "ta")).notice, /குங்குமப்பூ/);
+  const both = await reply("Compare paddy and saffron price, and tomato");
+  assert.equal(both.facts.length, 2);
+
+  asked.length = 0;
+  for (const question of ["paddy price", "What is my rice price?", "market price today", "நெல் விலை"])
+    assert.equal((await reply(question)).findings.length, 1, question);
+  assert.deepEqual(new Set(asked), new Set(["Rice"]));
+  assert.equal((await reply("How do I store okra?")).facts[0].en, "Storage for okra");
 });

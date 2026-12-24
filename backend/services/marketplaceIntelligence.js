@@ -1,4 +1,4 @@
-﻿const DAY = 86400000;
+const DAY = 86400000;
 
 function analyzeActivity(listings, now = new Date()) {
   const cutoff = now.getTime() - 30 * DAY;

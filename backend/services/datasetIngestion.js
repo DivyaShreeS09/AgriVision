@@ -59,4 +59,4 @@ async function registerManifest(sourceId, manifest, bytes) {
     return Model.findOne({ sourceId, artifactSha256: data.artifactSha256 }).lean();
   }
 }
-module.exports = { normalizeManifest, registerManifest };
+module.exports = { registerManifest };

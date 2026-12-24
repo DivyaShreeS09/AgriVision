@@ -688,7 +688,6 @@ module.exports = {
   assessFarm,
   validateFarm,
   weatherAssessment,
-  soilAssessment,
   marketAssessment,
   vegetationAssessment,
   assessVegetationRows,

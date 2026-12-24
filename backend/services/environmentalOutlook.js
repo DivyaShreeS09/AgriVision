@@ -1,4 +1,4 @@
-﻿const { validDate } = require("./cropWater");
+const { validDate } = require("./cropWater");
 
 const finite = (v) => typeof v === "number" && Number.isFinite(v);
 

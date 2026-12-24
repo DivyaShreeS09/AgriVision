@@ -225,6 +225,10 @@ test("planning and assistant routes stay owner scoped", async () => {
     });
     assert.equal(await notifyAffectedFarmers(new Date(), load), 1);
     assert.equal(await notifyAffectedFarmers(new Date(), load), 0, "One notice per alert");
+    process.env.INTELLIGENCE_URL = "http://127.0.0.1:1";
+    const range = { start_date: "2026-01-01", end_date: "2026-01-31" };
+    const offline = await call(`/intelligence/${farm._id}/satellite/search`, "POST", range, owner);
+    assert.equal(offline.status, 503, "An unreachable science service is reported as unavailable");
   } finally {
     if (mongoose.connection.name?.startsWith("agrisphere_test_")) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();

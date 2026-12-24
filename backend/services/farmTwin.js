@@ -562,4 +562,4 @@ function startFarmTwinWorker() {
   };
 }
 
-module.exports = { getTwin, enqueue, processNext, startFarmTwinWorker, collectEvidence, buildPlan };
+module.exports = { getTwin, enqueue, processNext, startFarmTwinWorker, buildPlan };

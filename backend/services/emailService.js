@@ -63,7 +63,7 @@ async function sendEmail(to, subject, html, options = {}) {
     const info = await transporter.sendMail({
       from:
         process.env.EMAIL_MODE === "mailpit"
-          ? "AgriVision <no-reply@agrisphere.test>"
+          ? "AgriVision <no-reply@agrivision.test>"
           : process.env.SMTP_FROM,
       to,
       subject,
@@ -91,5 +91,4 @@ function getRegistrationTemplate() {
 
 module.exports = {
   sendEmail,
-  getRegistrationTemplate,
 };

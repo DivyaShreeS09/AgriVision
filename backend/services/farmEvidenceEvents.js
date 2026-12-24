@@ -252,6 +252,4 @@ module.exports = {
   recordRainfall,
   recordSignals,
   expireStoredSignals,
-  summarizeSignals,
-  meaningful,
 };

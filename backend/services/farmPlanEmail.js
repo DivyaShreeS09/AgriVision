@@ -58,7 +58,7 @@ async function deliverFarmPlanEmail(filter, farm, alert, link, deliver = sendEma
     escape(href) +
     '">Open farm monitoring</a></p>';
   await deliver(user.email, "AgriVision farm plan updated", html, {
-    messageId: "<farm-plan-" + alert.id + "@agrisphere.invalid>",
+    messageId: "<farm-plan-" + alert.id + "@agrivision.invalid>",
   });
 }
 

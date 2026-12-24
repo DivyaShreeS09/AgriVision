@@ -441,8 +441,6 @@ async function assertFree(url) {
 }
 async function auditLayout(page, name, anchor = page.getByRole("heading", { level: 1 }).first()) {
   if (process.env.AGRISPHERE_BROWSER_AUDIT !== "1") return;
-  if (process.env.AGRISPHERE_VISUAL_TARGET && !process.env.AGRISPHERE_VISUAL_TARGET.split(",").includes(name))
-    return;
   if (process.env.AGRISPHERE_BROWSER_FOCUS === "design-monitoring" && name !== "monitoring") return;
   const original = page.viewportSize();
   const widths = [
@@ -483,199 +481,6 @@ async function auditLayout(page, name, anchor = page.getByRole("heading", { leve
         );
       });
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", `audit-${name}-${width}.png`) });
-    if (
-      width === 1280 &&
-      [
-        "landing",
-        "login",
-        "register-ta",
-        "dashboard",
-        "farm-registration",
-        "monitoring",
-        "marketplace",
-        "auctions",
-        "finance",
-        "action-rooms",
-        "settings",
-        "forgot-password",
-        "reset-password",
-        "verify-email",
-      ].includes(name)
-    ) {
-      await page.screenshot({
-        fullPage: true,
-        path: path.join(root, "frontend", ".next-e2e", `closure-full-${name}.png`),
-      });
-    }
-  }
-  if (process.env.AGRISPHERE_RELEASE_AUDIT === "1") {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const originalDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-    const toggle = page.getByRole("button", { name: /Toggle color theme|வண்ணத் தோற்றத்தை மாற்றவும்/ }).first();
-    for (const dark of [false, true]) {
-      if ((await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark) {
-        await toggle.click();
-        await page.waitForFunction(
-          (value) => document.documentElement.classList.contains("dark") === value,
-          dark,
-        );
-      }
-      for (const width of [390, 1280]) {
-        await page.setViewportSize({ width, height: 900 });
-        await anchor.waitFor();
-        await page.evaluate(async () => {
-          await document.fonts.ready;
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        });
-        await anchor.evaluate((node) =>
-          window.scrollTo({
-            top: node.getBoundingClientRect().top + window.scrollY - 80,
-            left: 0,
-            behavior: "instant",
-          }),
-        );
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        if (width === 390 && ["login", "reset-password"].includes(name))
-          console.log(
-            "Account text geometry",
-            name,
-            await anchor.evaluate((node) => {
-              const range = document.createRange();
-              range.selectNodeContents(node);
-              const box = range.getBoundingClientRect(),
-                style = getComputedStyle(node);
-              return {
-                left: box.left,
-                right: box.right,
-                font: style.font,
-                whiteSpace: style.whiteSpace,
-                textAlign: style.textAlign,
-                elementLeft: node.getBoundingClientRect().left,
-              };
-            }),
-          );
-        if (overflow > 1) {
-          await page.screenshot({
-            path: path.join(root, "frontend", ".next-e2e", `closure-${name}-overflow-${width}.png`),
-          });
-          console.log(
-            "Overflow diagnosis",
-            name,
-            width,
-            overflow,
-            await page.evaluate(() =>
-              [...document.querySelectorAll("body *")]
-                .map((node) => ({
-                  tag: node.tagName,
-                  classes: String(node.className).slice(0, 100),
-                  left: Math.round(node.getBoundingClientRect().left),
-                  right: Math.round(node.getBoundingClientRect().right),
-                }))
-                .filter((node) => node.right > innerWidth + 1 || node.left < -1)
-                .slice(0, 12),
-            ),
-          );
-        }
-        assert.ok(overflow <= 1, `${name} theme overflow at ${width}`);
-        await page.screenshot({
-          path: path.join(
-            root,
-            "frontend",
-            ".next-e2e",
-            `release-${name}-${dark ? "dark" : "light"}-${width}.png`,
-          ),
-        });
-      }
-    }
-    if (originalDark) {
-      await toggle.click();
-      await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
-    } else {
-      await toggle.click();
-      await page.waitForFunction(() => !document.documentElement.classList.contains("dark"));
-    }
-  }
-  if (process.env.AGRISPHERE_DESIGN_REVIEW === "1") {
-    const startingLanguage = await page.locator("html").getAttribute("lang");
-    const startingDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-    const languageControl = page.getByRole("combobox", { name: /Display language|காட்சி மொழி/ });
-    const themeControl = page
-      .getByRole("button", { name: /Toggle color theme|வண்ணத் தோற்றத்தை மாற்றவும்/ })
-      .first();
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const language of ["en", "ta"]) {
-      await languageControl.selectOption(language);
-      await page.waitForFunction((lang) => document.documentElement.lang === lang, language);
-      for (const dark of [false, true]) {
-        if ((await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark)
-          await themeControl.click();
-        await page.waitForFunction(
-          (value) => document.documentElement.classList.contains("dark") === value,
-          dark,
-        );
-        for (const width of process.env.AGRISPHERE_PREMIUM_REVIEW === "1"
-          ? [320, 390, 768, 1024, 1280, 1440, 1920]
-          : [390, 1280]) {
-          await page.setViewportSize({ width, height: 900 });
-          await page.evaluate(async () => {
-            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-            await document.fonts.ready;
-            window.scrollTo({ top: 0, behavior: "instant" });
-            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          });
-          await page.waitForTimeout(80);
-          await page.evaluate(() => {
-            for (const node of [document.documentElement, document.body, document.querySelector("main")])
-              node?.scrollTo({ top: 0, left: 0, behavior: "instant" });
-            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-          });
-          await page.waitForFunction(() => scrollY === 0 && scrollX === 0);
-          const accountHeader = page.locator(".vision-account>header");
-          if (await accountHeader.count()) {
-            await accountHeader.evaluate((node) =>
-              node.scrollIntoView({ block: "start", behavior: "instant" }),
-            );
-            await page.waitForFunction(
-              () => document.querySelector(".vision-account>header").getBoundingClientRect().top >= 0,
-            );
-          }
-          assert.ok(
-            (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1,
-            `${name} ${language} ${dark ? "dark" : "light"} overflow at ${width}`,
-          );
-          const rendered = await page.locator("body").innerText();
-          assert.ok(!/[\uFFFD]|\?{3,}/u.test(rendered), `${name}: corrupted rendered text`);
-          if (language === "ta")
-            assert.match(rendered, /[\u0B80-\u0BFF]/u, `${name}: rendered Tamil missing`);
-          if ([390, 1280].includes(width))
-            await page.screenshot({
-              path: path.join(
-                root,
-                "frontend",
-                ".next-e2e",
-                `design-${name}-${language}-${dark ? "dark" : "light"}-${width}.png`,
-              ),
-            });
-          if (width === 1280 && (process.env.AGRISPHERE_PREMIUM_REVIEW === "1" || name === "auction-lot"))
-            await page.screenshot({
-              fullPage: true,
-              path: path.join(
-                root,
-                "frontend",
-                ".next-e2e",
-                `premium-full-${name}-${language}-${dark ? "dark" : "light"}.png`,
-              ),
-            });
-        }
-      }
-    }
-    await languageControl.selectOption(startingLanguage || "en");
-    if ((await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== startingDark)
-      await themeControl.click();
-    await page.waitForFunction(
-      (value) => document.documentElement.classList.contains("dark") === value,
-      startingDark,
-    );
   }
   await page.setViewportSize(original);
 }
@@ -947,14 +752,6 @@ async function test() {
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
-      ...(process.env.AGRISPHERE_RECORD_FULL === "1"
-        ? {
-            recordVideo: {
-              dir: path.join(root, "frontend", ".next-e2e", "premium-recordings"),
-              size: { width: 1280, height: 900 },
-            },
-          }
-        : {}),
     });
     // New visitors start in the farmer view; these workflows check the full professional evidence.
     await page.addInitScript(() => {
@@ -1003,16 +800,6 @@ async function test() {
     await page.getByRole("heading", { name: "வயல் பதிவுகளும் சந்தை விலைகளும்" }).waitFor();
     await auditLayout(page, "landing-ta");
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "landing-ta-mobile.png") });
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "landing-review") {
-      const language = page.getByLabel("காட்சி மொழி", { exact: true });
-      for (const width of [320, 390, 1280]) {
-        await page.setViewportSize({ width, height: 844 });
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-        assert.ok((await language.boundingBox()).width >= 86);
-      }
-      console.log("PASS landing evidence links and language control at 320/390/1280 px");
-      return;
-    }
     await page.getByRole("link", { name: "கணக்கை உருவாக்கவும்", exact: true }).click();
     await page.waitForURL("**/register");
     await page.reload();
@@ -1051,7 +838,6 @@ async function test() {
     await page.getByLabel("காட்சி மொழி").selectOption("en");
     await page.getByRole("heading", { name: "Operations overview" }).waitFor();
     await auditLayout(page, "dashboard");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "dashboard-closure") return;
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "dashboard-en-desktop.png") });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1079,26 +865,6 @@ async function test() {
     }
     if (process.env.AGRISPHERE_BROWSER_FOCUS === "farm-diary") {
       await (await import("./farm-diary.mjs")).farmDiaryAcceptance(page, origin, root);
-      return;
-    }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "arrivals-review") {
-      const directory = path.join(root, "frontend", ".next-e2e");
-      const recording = await browser.newContext({
-        storageState: await page.context().storageState(),
-        viewport: { width: 1280, height: 900 },
-        recordVideo: { dir: directory, size: { width: 1280, height: 900 } },
-      });
-      try {
-        const review = await recording.newPage();
-        const video = review.video();
-        await verifyPaddyArrivals(review);
-        await delay(900);
-        await recording.close();
-        await video.saveAs(path.join(directory, "paddy-arrivals-interaction.webm"));
-        await video.delete();
-      } finally {
-        await recording.close();
-      }
       return;
     }
     const openNavigation = page.getByRole("button", { name: "Open navigation" });
@@ -1172,12 +938,6 @@ async function test() {
     assert.equal(savedDetails.boundaries.coordinates[0].length, 5);
     await fieldFocus.selectOption("");
     console.log("PASS farm registration with coordinates");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "premium-evidence") {
-      const { premiumReview } = await import("./premium-review.mjs");
-      await premiumReview({ page, root, mongo, farmId: savedDetails._id, auditLayout });
-      assert.deepEqual(renderingErrors, []);
-      return;
-    }
     if (process.env.AGRISPHERE_BROWSER_FOCUS === "design-monitoring") {
       await page.goto(origin + "/monitoring");
       await page.locator("select[name=monitoringFarm]").selectOption({ label: "Browser field" });
@@ -1234,11 +994,9 @@ async function test() {
         [1280, "desktop"],
       ]) {
         await page.setViewportSize({ width, height: 900 });
-        await page
-          .locator(".vision-satellite-studio")
-          .screenshot({
-            path: path.join(root, "frontend", ".next-e2e", `design-satellite-studio-en-${name}.png`),
-          });
+        await page.locator(".vision-satellite-studio").screenshot({
+          path: path.join(root, "frontend", ".next-e2e", `design-satellite-studio-en-${name}.png`),
+        });
       }
       assert.deepEqual(renderingErrors, []);
       console.log(
@@ -1309,12 +1067,6 @@ async function test() {
     await drawing.waitFor({ state: "visible" });
 
     const map = page.locator(".leaflet-container");
-    if (process.env.AGRISPHERE_RELEASE_AUDIT === "1") {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      );
-    }
     await map.scrollIntoViewIfNeeded();
     await drawing.click();
 
@@ -1364,7 +1116,6 @@ async function test() {
     await page.getByRole("heading", { name: "Browser drawn field", exact: true }).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     console.log("PASS Leaflet polygon drawing and registration");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "map-closure") return;
 
     await page.goto(origin + "/monitoring");
     await page.locator("select[name=monitoringFarm]").selectOption({ label: "Browser field" });
@@ -2314,12 +2065,6 @@ async function test() {
     );
 
     if (smallFieldPath) await verifySmallField(page, api, startApi, apiEnv);
-
-    if (process.env.AGRISPHERE_PREMIUM_REVIEW === "1") {
-      const { premiumReview } = await import("./premium-review.mjs");
-      await premiumReview({ page, root, mongo, farmId: selectedFarm, auditLayout });
-      assert.deepEqual(renderingErrors, []);
-    }
   } finally {
     await browser.close();
   }

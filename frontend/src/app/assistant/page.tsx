@@ -239,7 +239,7 @@ export default function Assistant() {
                     {a.notice && <p className="vision-chat-notice">{a.notice}</p>}
                     {a.draft &&
                       (farm ? <Draft draft={a.draft} farmId={farm._id} /> : <p>{empty.needs_farm}</p>)}
-                    {empty[a.mode] && <p>{empty[a.mode]}</p>}
+                    {!a.notice && empty[a.mode] && <p>{empty[a.mode]}</p>}
                     {(() => {
                       const best = a.facts.filter((f) => f.direct),
                         lead = best.length ? best : a.facts,

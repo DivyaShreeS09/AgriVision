@@ -311,12 +311,12 @@ export default function CommodityIntel() {
               className={fieldClass}
               maxLength={100}
               disabled={busy}
-              list="agrisphere-commodity-catalogue"
+              list="agrivision-commodity-catalogue"
               placeholder={t("marketSearch")}
               value={query.commodity}
               onChange={(e) => updateQuery("commodity", e.target.value)}
             />
-            <datalist id="agrisphere-commodity-catalogue">
+            <datalist id="agrivision-commodity-catalogue">
               {catalogue.map((name) => (
                 <option key={name} value={name} />
               ))}

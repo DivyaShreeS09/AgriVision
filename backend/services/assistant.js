@@ -3,7 +3,22 @@
 // misread missing profit as a loss and named the wrong season.
 const { indianDate } = require("./localDates");
 const { tools, fact, rupees } = require("./assistantRecords");
+const { askedProducts, saleName } = require("./marketNames");
+const { normalizeCrop } = require("./cropWater");
 const farmless = new Set(["tasks", "schemes", "alerts"]);
+// These answer for a crop rather than for the field, so a crop named in the question replaces the field's.
+const cropTools = new Set(["market", "pests", "storage"]);
+const guideNames = { bhindi: "okra", "green chilli": "chilli", "red gram/arhar/tur": "redgram" };
+const guideCrop = (product) => {
+  const name = product.toLowerCase().replace(/\(.*$/, "").trim();
+  return normalizeCrop(guideNames[name] || name);
+};
+/** Products named in the question, or none when it only names the field's own crop. */
+function otherProducts(question, farm) {
+  const asked = askedProducts(question),
+    own = farm && [normalizeCrop(farm.cropType), guideCrop(saleName(farm.cropType))];
+  return asked.every((product) => own?.includes(guideCrop(product))) ? [] : asked;
+}
 const descriptions = {
   farm: "field name, crop, area",
   weather: "weather forecast, rain, temperature",
@@ -49,11 +64,16 @@ const keywords = {
   farm: /my (farm|field)|area|என் (வயல்|பண்ணை)|பரப்பு/i,
 };
 const pastSeasons = /season|last year|yield|compare|பருவ|விளைச்சல்|ஒப்பி/i;
+const when = /\btoday\b|\bnext (week|month)\b|இன்று|இன்றைய/gi;
 const route = (question) =>
   Object.keys(keywords)
     .filter((k) => keywords[k].test(question))
     // "Store my harvest" asks about storage, not about past harvest records.
     .filter((k, _, all) => k !== "seasons" || !all.includes("storage") || pastSeasons.test(question))
+    // "Tomato price today" gives a time for the price; it does not ask what to do today.
+    .filter(
+      (k, _, all) => k !== "checks" || all.length === 1 || keywords.checks.test(question.replace(when, "")),
+    )
     .slice(0, 4);
 
 // Requests the product must never answer with generated text.
@@ -260,6 +280,16 @@ async function explain(farm, chosen, brief) {
     return [];
   }
 }
+const noPrice = ({ product, failed }) =>
+  failed
+    ? {
+        en: `Market prices for ${product} could not be loaded. Try again later. No other crop's price is shown in its place.`,
+        ta: `${product} சந்தை விலையைப் பெற முடியவில்லை. பிறகு முயலவும். அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
+      }
+    : {
+        en: `No reported Tamil Nadu market price was found for ${product}. No other crop's price is shown in its place.`,
+        ta: `${product} க்குத் தமிழ்நாட்டில் அறிவிக்கப்பட்ட சந்தை விலை கிடைக்கவில்லை. அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
+      };
 async function answer(
   { question, previous, language, farm, season, userId },
   { ask = localModel, run = tools, brief = run === tools ? require("./farmBrief").farmBrief : null } = {},
@@ -288,32 +318,52 @@ async function answer(
     return picked || [];
   };
   const chosen = boundary ? boundary.tools : routed.length ? routed : await viaModel();
-  const usable = chosen.filter((n) => farm || farmless.has(n)),
+  const asked = otherProducts(question, farm);
+  const usable = chosen.filter((n) => farm || farmless.has(n) || (asked.length && cropTools.has(n))),
     needsFarm = chosen.length > 0 && !usable.length;
-  const explained = boundary ? [] : explain(farm, usable, brief);
+  const about = (name) => (asked.length && cropTools.has(name) ? asked : [null]);
+  // The field's findings cover its own crop, so they would answer for the wrong product.
+  const explained = boundary
+    ? []
+    : explain(
+        farm,
+        usable.filter((name) => name !== "market" || !asked.length),
+        brief,
+      );
   const results = await Promise.all(
-    usable.map(async (name) => {
-      try {
-        return { name, facts: await run[name]({ farm, season, userId, question }) };
-      } catch {
-        return { name, failed: true };
-      }
-    }),
+    usable
+      .flatMap((name) => about(name).map((product) => ({ name, product })))
+      .map(async ({ name, product }) => {
+        const subject = product ? { ...farm, cropType: guideCrop(product) } : farm;
+        try {
+          return {
+            name,
+            product,
+            facts: await run[name]({ farm: subject, season, userId, question, product }),
+          };
+        } catch {
+          return { name, product, failed: true };
+        }
+      }),
   );
+  const missing = results
+    .filter((r) => r.name === "market" && r.product && !r.facts?.length)
+    .map((r) => noPrice(r)[language]);
   const facts = results.flatMap((r) => r.facts || []).slice(0, 12);
   const unavailable = results
-    .filter((r) => r.failed || !r.facts.length)
+    .filter((r) => (r.failed || !r.facts.length) && !(r.name === "market" && r.product))
     .map((r) => ({ tool: r.name, reason: r.failed ? "unavailable" : "no_records" }));
   if (boundary)
     return {
       ...base,
       mode: "boundary",
       boundary: boundary.id,
-      notice: boundary[language],
+      notice: [boundary[language], ...missing].join(" "),
       facts,
       unavailable,
     };
   const findings = await explained;
+  if (missing.length) base.notice = missing.join(" ");
   // A finding already answers for its topic, so "no records" beside it would contradict it.
   const unanswered = unavailable.filter(
     ({ tool, reason }) =>
@@ -338,4 +388,4 @@ async function answer(
     unavailable: unanswered,
   };
 }
-module.exports = { answer, selectTools, localModel, calculate, diaryDraft, route, tools, boundaries };
+module.exports = { answer, calculate, diaryDraft, route, boundaries };

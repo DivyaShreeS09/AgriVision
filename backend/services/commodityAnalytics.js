@@ -1,4 +1,4 @@
-﻿const { historicalForecast } = require("./commodityForecast");
+const { historicalForecast } = require("./commodityForecast");
 
 const DAY = 86400000;
 

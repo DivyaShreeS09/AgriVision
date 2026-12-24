@@ -1,4 +1,4 @@
-﻿const SOURCE = "FAO Irrigation Water Management, Chapter 3, Table 8";
+const SOURCE = "FAO Irrigation Water Management, Chapter 3, Table 8";
 const SOURCE_URL = "https://www.fao.org/4/s2022e/s2022e07.htm";
 const RICE_SOURCE_URL = "https://www.fao.org/4/X0490E/x0490e0b.htm";
 
@@ -215,5 +215,4 @@ module.exports = {
   validDate,
   stageAt,
   CROPS,
-  STAGES,
 };

@@ -1,4 +1,4 @@
-﻿const CropListing = require("../models/CropListing");
+const CropListing = require("../models/CropListing");
 const { analyzeActivity } = require("../services/marketplaceIntelligence");
 
 exports.getActivity = async (req, res, next) => {

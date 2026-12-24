@@ -19,7 +19,8 @@ test(
   async () => {
     const name = "agrisphere_test_" + randomBytes(8).toString("hex");
     const uri = "mongodb://127.0.0.1:27017/" + name;
-    const now = new Date();
+    // Midday, because a repair that crosses UTC midnight rightly triggers an early catch-up scan.
+    const now = new Date(new Date().setUTCHours(12, 0, 0, 0));
     const day = 86400000;
     const acquired = new Date(+now - 3 * day).toISOString();
     const item = "historical-repair";

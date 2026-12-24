@@ -78,4 +78,4 @@ async function suitability(farm, { sowingMonth, irrigated }, dependencies = {}) 
     ],
   };
 }
-module.exports = { coordinatesOf, soilTests, soilEvidence, suitability };
+module.exports = { coordinatesOf, soilEvidence, suitability };

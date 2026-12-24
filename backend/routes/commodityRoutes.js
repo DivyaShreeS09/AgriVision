@@ -1,4 +1,4 @@
-const { storeCommodityPage } = require("../services/commodityStorage");
+const { record, storeCommodityPage } = require("../services/commodityStorage");
 const router = require("express").Router();
 const { z, validate } = require("../middleware/validation");
 const CommodityPrice = require("../models/CommodityPrice");
@@ -21,24 +21,6 @@ const filters = z
   .strict();
 
 const dateFilter = z.iso.date().refine((value) => value <= indianDate(), "Future dates are not supported");
-
-const price = z.number().nonnegative().max(100000000);
-
-const record = z
-  .object({
-    state: label,
-    district: label,
-    market: label,
-    commodity: label,
-    variety: label,
-    grade: label.default("Unspecified"),
-    observed_date: z.iso.date(),
-    min_price: price,
-    modal_price: price,
-    max_price: price,
-  })
-  .strict()
-  .refine((row) => row.min_price <= row.modal_price && row.modal_price <= row.max_price);
 
 const historyFilters = filters.extend({
   date: dateFilter.optional(),

@@ -164,4 +164,4 @@ async function storeCommodityPage(upstream, query, retrievedAt = new Date()) {
   return { records, metadata, retrievedAt: providerTime };
 }
 
-module.exports = { storeCommodityPage };
+module.exports = { storeCommodityPage, record };

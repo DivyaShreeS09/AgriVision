@@ -158,7 +158,7 @@ async function image(farm, key, layer) {
   const encoded = twin?.radarProducts?.find((row) => row.key === key)?.spatial.layers[layer];
   return encoded ? Buffer.from(encoded, "base64") : null;
 }
-module.exports = { list, processProduct, image, keyFor };
+module.exports = { list, processProduct, image };
 const pending = new Map();
 async function processProduct(farm, item) {
   const key = String(farm._id) + ":" + keyFor(farm, item);

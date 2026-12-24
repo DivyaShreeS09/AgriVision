@@ -56,6 +56,9 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      # SHA-256 of PROXY_SHARED_SECRET, which only the website host holds.
+      - key: PROXY_SECRET_SHA256
+        sync: false
       - key: INTELLIGENCE_API_KEY
         fromService:
           name: agrivision-intelligence

@@ -31,11 +31,14 @@ const savedImagery = (req) =>
 
 // The brief is polled while sources load. It reuses saved evidence and shares provider calls, so it has its own budget.
 const briefRead = (req) => req.method === "GET" && /^\/[^/]+\/brief\/?$/i.test(req.path);
+// Farmers often share one mobile or village connection, so signed-in budgets follow the account.
+const accountKey = (req) => req.user.id;
 const briefLimiter = rateLimit({
   windowMs: 60000,
   limit: 40,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: accountKey,
   skip: (req) => !briefRead(req),
   message: { success: false, message: "Too many farm intelligence requests. Try again later." },
 });
@@ -45,6 +48,7 @@ const intelligenceLimiter = rateLimit({
   limit: 12,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: accountKey,
   skip: (req) => commodityRequest(req) || storedRead(req) || savedImagery(req) || briefRead(req),
   message: {
     success: false,
@@ -57,6 +61,7 @@ const commodityLimiter = rateLimit({
   limit: 30,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: accountKey,
   skip: (req) => !commodityRequest(req),
   message: {
     success: false,
@@ -69,6 +74,7 @@ const storedReadLimiter = rateLimit({
   limit: 12,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: accountKey,
   skip: (req) => !storedRead(req),
   message: { success: false, message: "Too many observation history requests. Try again later." },
 });
@@ -78,6 +84,7 @@ const savedImageryLimiter = rateLimit({
   limit: 120,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: accountKey,
   skip: (req) => !savedImagery(req),
   message: { success: false, message: "Too many saved image requests. Try again later." },
 });
@@ -502,6 +509,8 @@ router.post("/:id/satellite/search", validate(z.object(selection).strict()), asy
       },
     });
   } catch (error) {
+    if (error.name === "TimeoutError" || error.name === "TypeError")
+      return res.status(503).json({ success: false, message: "Satellite search unavailable or timed out" });
     next(error);
   }
 });

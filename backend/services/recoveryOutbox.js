@@ -117,7 +117,7 @@ async function deliverOne(kind, { userId, jobId, sender = sendEmail } = {}) {
               '">' +
               config[kind].subject +
               "</a></p><p>If you did not request this, ignore this message.</p>",
-            { messageId: "<" + message.id + "@agrisphere.invalid>" },
+            { messageId: "<" + message.id + "@agrivision.invalid>" },
           )
         ).sent === true;
     } else terminal = true;

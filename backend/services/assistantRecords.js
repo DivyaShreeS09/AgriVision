@@ -13,6 +13,42 @@ const clip = (value, n = 160) =>
     .slice(0, n);
 const fact = (en, ta, source, time = null, url = null) => ({ en, ta, source, time, ...(url ? { url } : {}) });
 const intelligence = (path, body) => require("./intelligenceService").intelligence(path, body);
+const priceFact = (r) =>
+  fact(
+    `${r.market}: ${r.commodity} (${r.variety}) reported at ₹${fixed(r.modal_price / 100, 2)} per kg on ${r.observed_date}. This is a reported market price, not an offer.`,
+    `${r.market}: ${r.commodity} (${r.variety}) ${r.observed_date} அன்று கிலோவுக்கு ₹${fixed(r.modal_price / 100, 2)}. இது அறிவிக்கப்பட்ட சந்தை விலை; வாங்கும் உறுதி அல்ல.`,
+    r.source || "Reported mandi prices",
+    r.observed_date,
+    r.source_url,
+  );
+/** Newest Tamil Nadu reports of one named product, from its own district where there are any. */
+async function productPrices(product, district) {
+  const Price = require("../models/CommodityPrice"),
+    { districtName } = require("./marketNames"),
+    named = new RegExp("^" + product.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i"),
+    newest = async (where) =>
+      Price.find({ state: "Tamil Nadu", commodity: named, ...where })
+        .sort({ observed_date: -1 })
+        .limit(3)
+        .lean(),
+    latest = (await newest({}))[0]?.observed_date,
+    recent = indianDate(new Date(Date.now() - 2 * 86400000));
+  if (!latest || latest < recent) {
+    const query = { state: "Tamil Nadu", commodity: product };
+    try {
+      const page = await intelligence(
+        "/commodity?" + new URLSearchParams({ state: query.state, crop: product }),
+      );
+      if (page.status === "available") await require("./commodityStorage").storeCommodityPage(page, query);
+      else if (page.reason_code !== "no_matching_prices") throw new Error("Price provider unavailable");
+    } catch (error) {
+      // Saved reports still answer the question, with their own dates.
+      if (!latest) throw error;
+    }
+  }
+  const local = district ? await newest({ district: { $in: [district, districtName(district)] } }) : [];
+  return (local.length ? local : await newest({})).map(priceFact);
+}
 const eventNames = {
   activity: ["field work", "களப் பணி"],
   machinery: ["machinery", "இயந்திரம்"],
@@ -330,7 +366,8 @@ const tools = {
       ),
     );
   },
-  async market({ farm }) {
+  async market({ farm, product }) {
+    if (product) return productPrices(product, farm?.district);
     const crop = normalizeCrop(farm.cropType);
     if (!crop) return [];
     const names =
@@ -355,15 +392,7 @@ const tools = {
           .lean()
       : [];
     const rows = local.length ? local : await Price.find(match).sort({ observed_date: -1 }).limit(3).lean();
-    return rows.map((r) =>
-      fact(
-        `${r.market}: ${r.commodity} (${r.variety}) reported at ₹${fixed(r.modal_price / 100, 2)} per kg on ${r.observed_date}. This is a reported market price, not an offer.`,
-        `${r.market}: ${r.commodity} (${r.variety}) ${r.observed_date} அன்று கிலோவுக்கு ₹${fixed(r.modal_price / 100, 2)}. இது அறிவிக்கப்பட்ட சந்தை விலை; வாங்கும் உறுதி அல்ல.`,
-        r.source || "Reported mandi prices",
-        r.observed_date,
-        r.source_url,
-      ),
-    );
+    return rows.map(priceFact);
   },
   async suitability({ farm }) {
     const [wet, dry] = await Promise.all(

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useLanguage } from "@/components/providers/Language";
 
 import { useApi } from "@/hooks/useApi";

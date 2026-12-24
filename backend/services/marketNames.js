@@ -36,6 +36,18 @@ const products = {
   Soyabean: ["soybean", "soya bean", "சோயாபீன்"],
   "Ginger(Green)": ["ginger", "இஞ்சி"],
   Jasmine: ["malli", "மல்லிகை"],
+  "Bajra(Pearl Millet/Cumbu)": ["bajra", "pearl millet", "cumbu", "கம்பு"],
+  "Jowar(Sorghum)": ["jowar", "sorghum", "cholam", "சோளம்"],
+  "Amla(Nelli Kai)": ["amla", "gooseberry", "நெல்லிக்காய்"],
+  "Jack Fruit(Ripe)": ["jackfruit", "jack fruit", "பலாப்பழம்", "பலா"],
+  "Coriander(Leaves)": ["coriander", "கொத்தமல்லி"],
+  Potato: ["potatoes", "உருளைக்கிழங்கு"],
+  Turmeric: ["மஞ்சள்"],
+  Carrot: ["carrots", "கேரட்"],
+  Cabbage: ["cabbages", "முட்டைக்கோஸ்"],
+  Garlic: ["பூண்டு"],
+  Lemon: ["lemons", "எலுமிச்சை"],
+  Papaya: ["papayas", "பப்பாளி"],
 };
 // Feed spelling: official spelling first, then other common ones.
 const districts = {
@@ -74,9 +86,64 @@ const productIndex = index(products),
 /** A field registered as rice sells unmilled paddy. A price search for rice still means milled rice. */
 const saleName = (crop) =>
   /^(rice|அரிசி)$/i.test(String(crop ?? "").trim()) ? "Paddy(Common)" : productName(crop);
+// Milled rice and cotton are asked about by name but have no other spelling in the feed.
+const askable = [
+  ...Object.entries(products).flatMap(([name, others]) =>
+    [name, ...others].map((word) => ({ name, word: key(word) })),
+  ),
+  { name: "Rice", word: "rice" },
+  { name: "Rice", word: "அரிசி" },
+  { name: "Cotton", word: "cotton" },
+  { name: "Cotton", word: "பருத்தி" },
+].sort((a, b) => b.word.length - a.word.length);
+const notProducts = new Set(
+  (
+    "a an any all the this that these those my our your his her their its it i me we you is are was be do does can " +
+    "should will what whats which where when how much of for in at to on and or per kg quintal today todays now " +
+    "tomorrow latest current recent new daily weekly average local nearby nearest market markets mandi reported " +
+    "good better best high higher highest low lower lowest fair minimum maximum support base selling sale sell " +
+    "buying retail wholesale crop crops harvest produce field farm " +
+    "something anything everything goods price prices rate soon here there directly online buyer buyers trader " +
+    "என் எனது எங்கள் இந்த அந்த இன்றைய இன்று நாளை தற்போதைய சமீபத்திய சந்தை சந்தையில் பயிர் பயிரின் பயிருக்கு " +
+    "விளைபொருள் நல்ல சிறந்த அதிக குறைந்த விற்பனை என்ன எவ்வளவு அதன் இதன் மொத்த சில்லறை வயல் வயலின் அறுவடை"
+  ).split(" "),
+);
+const districtWords = new Set([
+  ...districtIndex.keys(),
+  ..."ariyalur chennai coimbatore cuddalore dharmapuri dindigul erode karur krishnagiri madurai mayiladuthurai nagapattinam namakkal perambalur pudukkottai ramanathapuram salem thanjavur theni tirunelveli vellore virudhunagar tamil nadu".split(
+    " ",
+  ),
+]);
+/** Products a question names, under the feed's spelling. Unknown names are returned as written. */
+function askedProducts(question) {
+  let rest = ` ${key(question).replace(/[^\p{L}\p{M}\p{N}()/']+/gu, " ")} `;
+  const found = new Set();
+  for (const { name, word } of askable) {
+    const tamil = /\p{Script=Tamil}/u.test(word),
+      stem = word.replace(/ம்$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      // Tamil adds case endings to the word; very short names must match whole.
+      pattern = tamil && word.length > 2 ? ` ${stem}[\\p{L}\\p{M}]*(?= )` : ` ${stem}(?= )`,
+      next = rest.replace(new RegExp(pattern, "gu"), " ");
+    if (next !== rest) found.add(name);
+    rest = next;
+  }
+  if (found.size) return [...found].slice(0, 3);
+  const words = rest.trim().split(" "),
+    known = (word) => !word || notProducts.has(word) || districtWords.has(word) || /\d/.test(word),
+    at = words.findIndex((word) => /^(prices?|rates?|விலை.*)$/.test(word));
+  // "price of dragon fruit" or "selling dragon fruit", then "dragon fruit price".
+  const start = words.findIndex(
+    (word, i) => (/^(of|for)$/.test(word) && at >= 0 && i > at) || /^sell(ing)?$/.test(word),
+  );
+  const take = (list) => list.slice(0, list.findIndex(known) < 0 ? undefined : list.findIndex(known));
+  let name =
+    start >= 0 ? take(words.slice(start + 1).filter((w, i) => i || !/^(my|our|the|some)$/.test(w))) : [];
+  if (!name.length && at > 0) name = take(words.slice(0, at).reverse()).reverse();
+  return name.length ? [name.slice(-3).join(" ")] : [];
+}
 /** Names the feed does not spell differently pass through unchanged. */
 const productName = (value) => productIndex.get(key(value)) ?? String(value ?? "").trim();
 const districtName = (value) => districtIndex.get(key(value)) ?? String(value ?? "").trim();
 /** The spelling people know, for display and for matching a farm's own district. */
 const officialDistrict = (value) => districts[districtName(value)]?.[0] ?? String(value ?? "").trim();
-module.exports = { saleName, productName, districtName, officialDistrict };
+module.exports = { askedProducts, saleName, productName, districtName, officialDistrict };

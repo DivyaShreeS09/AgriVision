@@ -51,6 +51,7 @@ const io = new Server(server, {
 });
 
 app.use(helmet());
+app.use(require("./middleware/visitorAddress").visitorAddress);
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use("/api", (_req, res, next) => {
   res.set("Cache-Control", "no-store");

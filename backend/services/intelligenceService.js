@@ -1,4 +1,4 @@
-﻿async function intelligence(path, body) {
+async function intelligence(path, body) {
   const base = new URL(process.env.INTELLIGENCE_URL || "http://127.0.0.1:8000");
   const local = base.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
   const hosted = base.protocol === "https:" && base.origin === process.env.INTELLIGENCE_ALLOWED_ORIGIN;
@@ -37,7 +37,7 @@
     ),
   });
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("Missing scientific service response");
+  if (!reader) throw new TypeError("Scientific service unreachable");
   const chunks = [];
   let size = 0;
   try {
@@ -51,7 +51,13 @@
   } finally {
     await reader.cancel().catch(() => {});
   }
-  const data = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  let data;
+  try {
+    data = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    // A host answers for a stopped service with its own page. Report that like any failed connection.
+    throw new TypeError("Scientific service unreachable");
+  }
   if (!response.ok) {
     let reason = typeof data?.reason === "string" ? data.reason : "Scientific service rejected the request";
 
