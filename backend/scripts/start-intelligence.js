@@ -13,10 +13,10 @@ try {
     throw new Error(
       "Configure the existing internal intelligence key in backend/.env or the process environment.",
     );
-  const port = process.env.AGRISPHERE_INTELLIGENCE_PORT || "8000";
+  const port = process.env.AGRIVISION_INTELLIGENCE_PORT || "8000";
   if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)
     throw new Error("Invalid intelligence port.");
-  const environment = process.env.AGRISPHERE_ENV || process.env.NODE_ENV || stored.NODE_ENV || "development";
+  const environment = process.env.AGRIVISION_ENV || process.env.NODE_ENV || stored.NODE_ENV || "development";
   // Local development is noncommercial use under Open-Meteo's free terms. Production must declare it itself.
   const weather =
     process.env.OPEN_METEO_NONCOMMERCIAL ||
@@ -37,7 +37,7 @@ try {
       env: {
         ...process.env,
         INTELLIGENCE_API_KEY: key,
-        AGRISPHERE_ENV: environment,
+        AGRIVISION_ENV: environment,
         OPEN_METEO_NONCOMMERCIAL: weather,
         COMMODITY_PROVIDER: process.env.COMMODITY_PROVIDER || "mandi",
       },

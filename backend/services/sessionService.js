@@ -2,7 +2,9 @@ const { createHash, randomUUID } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 const RevokedSession = require("../models/RevokedSession");
 
-const name = "agrisphere_session";
+const name = "agrivision_session";
+// Set only while the session cookie is being renamed, so signed-in users stay signed in.
+const previousName = process.env.PREVIOUS_SESSION_COOKIE;
 const cookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -23,14 +25,13 @@ function issue(res, user) {
 
 function clear(res) {
   res.clearCookie(name, cookieOptions());
+  if (previousName) res.clearCookie(previousName, cookieOptions());
 }
 
 function read(req) {
-  const entry = (req.headers.cookie || "")
-    .split(";")
-    .map((value) => value.trim())
-    .find((value) => value.startsWith(name + "="));
-  return entry?.slice(name.length + 1) || null;
+  const entries = (req.headers.cookie || "").split(";").map((value) => value.trim());
+  const value = (cookie) => entries.find((entry) => entry.startsWith(cookie + "="))?.slice(cookie.length + 1);
+  return value(name) || (previousName && value(previousName)) || null;
 }
 
 async function revoke(token) {

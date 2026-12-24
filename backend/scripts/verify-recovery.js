@@ -3,8 +3,8 @@ const { execFileSync } = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const [container, database] = process.argv.slice(2);
 if (
-  !/^agrisphere_test_[a-zA-Z0-9_]+$/.test(container || "") ||
-  !/^agrisphere_test_[a-f0-9]{16}$/.test(database || "")
+  !/^agrivision_test_[a-zA-Z0-9_]+$/.test(container || "") ||
+  !/^agrivision_test_[a-f0-9]{16}$/.test(database || "")
 )
   throw new Error("Explicit disposable test container and unique test database required");
 const restored = database + "_restore_" + randomBytes(4).toString("hex");

@@ -151,7 +151,7 @@ class RadarProcessingTests(unittest.TestCase):
         from fastapi.testclient import TestClient
         from main import app
 
-        with patch.dict(os.environ, {"INTELLIGENCE_API_KEY": "r" * 32, "AGRISPHERE_ENV": "production"}):
+        with patch.dict(os.environ, {"INTELLIGENCE_API_KEY": "r" * 32, "AGRIVISION_ENV": "production"}):
             with TestClient(app) as client:
                 self.assertEqual(
                     client.post("/radar/process", json=self.request.model_dump(mode="json")).status_code, 403

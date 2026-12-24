@@ -3,7 +3,7 @@ const mongoose=require('mongoose');
 const Preview=require('../../models/SatellitePreview');
 const {collectNext}=require('../../services/satelliteCollection');
 
-assert.match(new URL(process.env.MONGO_URI).pathname,/^\/agrisphere_test_[a-f0-9]{16}$/);
+assert.match(new URL(process.env.MONGO_URI).pathname,/^\/agrivision_test_[a-f0-9]{16}$/);
 Preview.replaceOne=async()=>{
   process.send('preview-write');
   await new Promise(resolve=>setTimeout(resolve,10000));

@@ -17,7 +17,7 @@ test(
   "Collector repairs an interrupted historical preview and keeps a multi-day schedule",
   { timeout: 30000 },
   async () => {
-    const name = "agrisphere_test_" + randomBytes(8).toString("hex");
+    const name = "agrivision_test_" + randomBytes(8).toString("hex");
     const uri = "mongodb://127.0.0.1:27017/" + name;
     // Midday, because a repair that crosses UTC midnight rightly triggers an early catch-up scan.
     const now = new Date(new Date().setUTCHours(12, 0, 0, 0));

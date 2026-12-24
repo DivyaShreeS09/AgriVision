@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 
-const dbName = "agrisphere_test_" + crypto.randomBytes(8).toString("hex");
+const dbName = "agrivision_test_" + crypto.randomBytes(8).toString("hex");
 process.env.MONGO_URI = "mongodb://127.0.0.1:27017/" + dbName;
 process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
 process.env.EMAIL_ENABLED = "false";
@@ -109,9 +109,34 @@ test("Authentication integration workflow", async (t) => {
     });
 
     await t.test("Reject invalid JWT", async () => {
-      const result = await request("/me", "GET", undefined, "agrisphere_session=invalid-token");
+      const result = await request("/me", "GET", undefined, "agrivision_session=invalid-token");
 
       assert.equal(result.status, 401);
+    });
+
+    await t.test("Keep and then end a session held in the previous cookie", async () => {
+      const service = require.resolve("../services/sessionService");
+      const load = (previous) => {
+        delete require.cache[service];
+        if (previous) process.env.PREVIOUS_SESSION_COOKIE = previous;
+        else delete process.env.PREVIOUS_SESSION_COOKIE;
+        return require(service);
+      };
+      const original = require.cache[service];
+      const old = { headers: { cookie: "theme=dark; earlier_session=old" } };
+      const both = { headers: { cookie: "earlier_session=old; agrivision_session=new" } };
+      try {
+        const during = load("earlier_session");
+        assert.equal(during.read(old), "old");
+        assert.equal(during.read(both), "new");
+        const cleared = [];
+        during.clear({ clearCookie: (cookie) => cleared.push(cookie) });
+        assert.deepEqual(cleared, ["agrivision_session", "earlier_session"]);
+        assert.equal(load().read(old), null);
+      } finally {
+        delete process.env.PREVIOUS_SESSION_COOKIE;
+        require.cache[service] = original;
+      }
     });
 
     await t.test("Verify password storage protection", async () => {

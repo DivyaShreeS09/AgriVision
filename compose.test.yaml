@@ -1,17 +1,17 @@
 services:
   frontend:
-    image: agrisphere-frontend:local
+    image: agrivision-frontend:local
     init: true
     ports:
       - "127.0.0.1:3300:3000"
     environment:
       BACKEND_INTERNAL_URL: http://127.0.0.1:5000
     networks:
-      - agrisphere
+      - agrivision
     stop_grace_period: 70s
 
   backend:
-    image: agrisphere-backend:local
+    image: agrivision-backend:local
     init: true
     network_mode: "service:frontend"
     environment:
@@ -19,7 +19,7 @@ services:
       PORT: "5000"
       APP_URL: http://localhost:3300
       APP_ORIGINS: http://localhost:3300
-      MONGO_URI: mongodb://mongodb:27017/agrisphere_container_test
+      MONGO_URI: mongodb://mongodb:27017/agrivision_container_test
       JWT_SECRET: ${JWT_SECRET:?Required}
       INTELLIGENCE_API_KEY: ${INTELLIGENCE_API_KEY:?Required}
       INTELLIGENCE_URL: http://127.0.0.1:8000
@@ -33,11 +33,11 @@ services:
     stop_grace_period: 70s
 
   intelligence:
-    image: agrisphere-intelligence:local
+    image: agrivision-intelligence:local
     init: true
     network_mode: "service:frontend"
     environment:
-      AGRISPHERE_ENV: production
+      AGRIVISION_ENV: production
       INTELLIGENCE_API_KEY: ${INTELLIGENCE_API_KEY:?Required}
       COMMODITY_PROVIDER: mandi
       YIELD_MODEL_PATH: /app/artifacts/yield-v1.json
@@ -57,7 +57,7 @@ services:
     volumes:
       - test_mongo_data:/data/db
     networks:
-      - agrisphere
+      - agrivision
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1}).ok"]
       interval: 10s
@@ -65,7 +65,7 @@ services:
       retries: 5
 
 networks:
-  agrisphere:
+  agrivision:
 
 volumes:
   test_mongo_data:

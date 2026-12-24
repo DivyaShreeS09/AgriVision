@@ -19,7 +19,7 @@ function Test-ScienceService([int]$Port) {
 
 # Port 8000 is often taken by other Python projects. Use 8010 then, and point the backend at the same place.
 $science = 8000
-if ($env:AGRISPHERE_INTELLIGENCE_PORT) { $science = [int]$env:AGRISPHERE_INTELLIGENCE_PORT }
+if ($env:AGRIVISION_INTELLIGENCE_PORT) { $science = [int]$env:AGRIVISION_INTELLIGENCE_PORT }
 elseif (Test-ScienceService 8010) { $science = 8010 }
 elseif ((Test-PortInUse 8000) -and -not (Test-ScienceService 8000)) { $science = 8010 }
 
@@ -40,7 +40,7 @@ switch ($Service) {
         try { npm.cmd run dev -- --hostname 127.0.0.1 } finally { Pop-Location }
     }
     'intelligence' {
-        $env:AGRISPHERE_INTELLIGENCE_PORT = "$science"
+        $env:AGRIVISION_INTELLIGENCE_PORT = "$science"
         & node (Join-Path $PSScriptRoot 'backend\scripts\start-intelligence.js')
     }
 }

@@ -25,7 +25,7 @@ function encryptionKey() {
   return hkdfSync(
     "sha256",
     process.env.RECOVERY_OUTBOX_KEY || process.env.JWT_SECRET,
-    "agrisphere",
+    "agrivision",
     "recovery-outbox-encryption-v1",
     32,
   );

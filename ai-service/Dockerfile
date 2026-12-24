@@ -13,15 +13,15 @@ COPY requirements.lock.txt ./
 RUN python -m pip install --only-binary=:all: -r requirements.lock.txt \
     && python -m pip check
 
-RUN groupadd --system agrisphere \
-    && useradd --system --gid agrisphere agrisphere
+RUN groupadd --system agrivision \
+    && useradd --system --gid agrivision agrivision
 
-COPY --chown=agrisphere:agrisphere . .
+COPY --chown=agrivision:agrivision . .
 
 RUN mkdir -p /app/.cache /app/artifacts \
-    && chown -R agrisphere:agrisphere /app
+    && chown -R agrivision:agrivision /app
 
-USER agrisphere
+USER agrivision
 
 EXPOSE 8000
 

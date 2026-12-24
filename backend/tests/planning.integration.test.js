@@ -3,7 +3,7 @@ const { test } = require("node:test"),
   { randomBytes, randomUUID } = require("node:crypto"),
   mongoose = require("mongoose"),
   { createServer } = require("node:http");
-process.env.MONGO_URI = "mongodb://127.0.0.1:27017/agrisphere_test_" + randomBytes(8).toString("hex");
+process.env.MONGO_URI = "mongodb://127.0.0.1:27017/agrivision_test_" + randomBytes(8).toString("hex");
 Object.assign(process.env, {
   JWT_SECRET: randomBytes(32).toString("hex"),
   EMAIL_ENABLED: "false",
@@ -230,7 +230,7 @@ test("planning and assistant routes stay owner scoped", async () => {
     const offline = await call(`/intelligence/${farm._id}/satellite/search`, "POST", range, owner);
     assert.equal(offline.status, 503, "An unreachable science service is reported as unavailable");
   } finally {
-    if (mongoose.connection.name?.startsWith("agrisphere_test_")) await mongoose.connection.dropDatabase();
+    if (mongoose.connection.name?.startsWith("agrivision_test_")) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
     server.close();
     server.closeAllConnections?.();

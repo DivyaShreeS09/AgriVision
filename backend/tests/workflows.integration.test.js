@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomBytes, randomUUID } = require("node:crypto");
 const mongoose = require("mongoose");
-const dbName = "agrisphere_test_" + randomBytes(8).toString("hex");
+const dbName = "agrivision_test_" + randomBytes(8).toString("hex");
 process.env.MONGO_URI = "mongodb://127.0.0.1:27017/" + dbName;
 process.env.JWT_SECRET = randomBytes(32).toString("hex");
 process.env.NODE_ENV = "development";
@@ -718,7 +718,7 @@ test("Isolated application workflows", async (t) => {
         const script = `
           const mongoose=require('mongoose');
           const assert=require('node:assert/strict');
-          assert.match(new URL(process.env.MONGO_URI).pathname, /^\\/agrisphere_test_[a-f0-9]+$/);
+          assert.match(new URL(process.env.MONGO_URI).pathname, /^\\/agrivision_test_[a-f0-9]+$/);
           (async()=>{
             await mongoose.connect(process.env.MONGO_URI,{serverSelectionTimeoutMS:4000});
             try {
@@ -1387,7 +1387,7 @@ test("Isolated application workflows", async (t) => {
           const { createToken }=require('./services/tokenService');
           const sleep=require('node:timers/promises').setTimeout;
           (async()=>{
-            if(!/\\/agrisphere_test_[a-f0-9]{16}$/.test(process.env.MONGO_URI)) throw new Error();
+            if(!/\\/agrivision_test_[a-f0-9]{16}$/.test(process.env.MONGO_URI)) throw new Error();
             await mongoose.connect(process.env.MONGO_URI,{serverSelectionTimeoutMS:3000});
             const id=process.argv[1];
             if(process.argv[2]==='queue'){

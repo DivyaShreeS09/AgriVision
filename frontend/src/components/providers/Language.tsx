@@ -3,8 +3,22 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { translate, type MessageKey } from "@/services/messages";
 
-const key = "agrisphere.language";
-const changed = "agrisphere:language";
+const key = "agrivision.language";
+const changed = "agrivision:language";
+
+/** Carries a language saved under the app's earlier storage key over to the current one. */
+function keepSavedLanguage() {
+  try {
+    const earlier = Object.keys(window.localStorage).find((name) => name !== key && name.endsWith(".language"));
+    if (!earlier) return;
+    if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, window.localStorage.getItem(earlier)!);
+    window.localStorage.removeItem(earlier);
+  } catch {
+    /* Storage can be disabled. */
+  }
+}
+if (typeof window !== "undefined") keepSavedLanguage();
+
 const read = (): "ta" | "en" => (window.localStorage.getItem(key) === "ta" ? "ta" : "en");
 const serverLanguage = () => "en" as const;
 

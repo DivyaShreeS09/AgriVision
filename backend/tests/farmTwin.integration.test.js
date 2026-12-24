@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomBytes, randomUUID } = require("node:crypto");
 const mongoose = require("mongoose");
-process.env.MONGO_URI = "mongodb://127.0.0.1:27017/agrisphere_test_" + randomUUID().replaceAll("-", "");
+process.env.MONGO_URI = "mongodb://127.0.0.1:27017/agrivision_test_" + randomUUID().replaceAll("-", "");
 process.env.JWT_SECRET = randomBytes(32).toString("hex");
 process.env.NODE_ENV = "development";
 process.env.EMAIL_ENABLED = "false";
@@ -387,7 +387,7 @@ test("Farm twin persists owner evidence, guarded decisions and a recoverable pla
     assert.doesNotMatch(scenarioAction.suggestion, /private educational scenario fixture/i);
   } finally {
     await new Promise((resolve) => server.close(resolve));
-    if (mongoose.connection.name.startsWith("agrisphere_test_")) await mongoose.connection.dropDatabase();
+    if (mongoose.connection.name.startsWith("agrivision_test_")) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   }
 });

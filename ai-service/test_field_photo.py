@@ -35,7 +35,7 @@ class FieldPhotoTests(unittest.TestCase):
 
         key = "isolated-photo-fixture-key-" + ("x" * 32)
         payload = {"image_base64": base64.b64encode(PNG).decode(), "media_type": "image/png"}
-        with patch.dict(os.environ, {"AGRISPHERE_ENV": "production", "INTELLIGENCE_API_KEY": key}):
+        with patch.dict(os.environ, {"AGRIVISION_ENV": "production", "INTELLIGENCE_API_KEY": key}):
             with TestClient(app) as client:
                 self.assertEqual(client.post("/field-photo/inspect", json=payload).status_code, 403)
                 valid = client.post("/field-photo/inspect", json=payload, headers={"X-Intelligence-Key": key})

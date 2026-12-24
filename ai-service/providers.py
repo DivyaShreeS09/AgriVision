@@ -23,7 +23,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 OPENER = build_opener(NoRedirect())
 
-CACHE = Path(os.environ.get("AGRISPHERE_CACHE", Path(__file__).parent / ".cache" / "providers.sqlite"))
+CACHE = Path(os.environ.get("AGRIVISION_CACHE", Path(__file__).parent / ".cache" / "providers.sqlite"))
 ALLOWED = {
     "earth-search.aws.element84.com",
     "api.open-meteo.com",

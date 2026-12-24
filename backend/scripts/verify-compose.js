@@ -30,8 +30,18 @@ if (["monitor-update", "monitor-status", "monitor-stop"].includes(mode)) assert.
 else assert.equal(supplied, undefined);
 const suffix = supplied || randomBytes(8).toString("hex");
 assert.match(suffix, /^[a-f0-9]{16}$/);
-const project = (mode.startsWith("monitor-") ? "agrisphere-monitor-" : "agrisphere-acceptance-") + suffix;
-const database = "agrisphere_test_" + suffix;
+// A running monitor keeps the project prefix it was started with.
+function monitorPrefix(id) {
+  const names = spawnSync(
+    "docker",
+    ["ps", "-a", "--filter", "label=com.docker.compose.service=mongodb", "--format", "{{.Names}}"],
+    { encoding: "utf8", timeout: 30000 },
+  ).stdout;
+  return names?.match(new RegExp("^([a-z]+)-monitor-" + id + "-mongodb-1$", "m"))?.[1] ?? "agrivision";
+}
+const prefix = supplied ? monitorPrefix(suffix) : "agrivision";
+const project = prefix + (mode.startsWith("monitor-") ? "-monitor-" : "-acceptance-") + suffix;
+const database = prefix + "_test_" + suffix;
 const secret = () => randomBytes(32).toString("hex");
 const env = { ...process.env, JWT_SECRET: secret(), INTELLIGENCE_API_KEY: secret() };
 let composeInput;
@@ -193,6 +203,7 @@ async function repeatReadBenchmark(request, cookie, email) {
 async function replayGenuinePair(origin, cookie, farmId) {
   // Public benchmark plot only. Read the original monitor and load a separate, temporary database.
   const monitor = "887e0f6e1271df7b";
+  const source = monitorPrefix(monitor);
   const read = [
     "const pairs=[];",
     "for(const preview of db.satellitepreviews.find({'metadata.sensor':'sentinel-2','metadata.layers':'NDVI'}).sort({'metadata.acquired_at':-1}).limit(24).toArray()){",
@@ -205,10 +216,10 @@ async function replayGenuinePair(origin, cookie, farmId) {
   ].join("");
   const payload = docker([
     "exec",
-    "agrisphere-monitor-" + monitor + "-mongodb-1",
+    source + "-monitor-" + monitor + "-mongodb-1",
     "mongosh",
     "--quiet",
-    "agrisphere_test_" + monitor,
+    source + "_test_" + monitor,
     "--eval",
     read,
   ]);
@@ -391,7 +402,7 @@ async function main() {
     .replaceAll(":local", ":" + tag)
     .replaceAll("localhost:3300", "127.0.0.1:" + port)
     .replace("127.0.0.1:3300:3000", "127.0.0.1:" + port + ":3000")
-    .replace("agrisphere_container_test", database)
+    .replace("agrivision_container_test", database)
     .replace('EMAIL_ENABLED: "false"', 'EMAIL_ENABLED: "true"')
     .replace("EMAIL_MODE: smtp", "EMAIL_MODE: mailpit")
     .replace(
@@ -539,7 +550,7 @@ async function main() {
         console.log("node backend/scripts/verify-compose.js " + tag + " " + action + " " + suffix);
       return;
     }
-    if (process.env.AGRISPHERE_DOCKER_CROP_HISTORY === "1") {
+    if (process.env.AGRIVISION_DOCKER_CROP_HISTORY === "1") {
       const dayAgo = (days) => new Date(Date.now() + 19800000 - days * 86400000).toISOString().slice(0, 10);
       const cropPath = "/api/intelligence/" + farmId;
       const profile = await request(cropPath + "/crop-profile", {
@@ -582,7 +593,7 @@ async function main() {
       assert.equal(live.calendar_timezone, "Asia/Kolkata");
       assert.equal(live.covered_days, 7);
     }
-    if (process.env.AGRISPHERE_DOCKER_LIVE === "1") {
+    if (process.env.AGRIVISION_DOCKER_LIVE === "1") {
       const started = performance.now();
       const response = await fetch(origin + "/api/intelligence/" + farmId + "/assessment", {
         headers: { Cookie: cookie },
@@ -616,7 +627,7 @@ async function main() {
       "display_crs:'EPSG:3857',affine:[20,0,500000,0,-20,1100000],bounds:[78.1,9.91,78.102,9.912],width:2,height:2,source_width:2,source_height:2,",
       "native_band_m:{red:10,green:10,blue:10,nir:10,swir16:20},layers:Object.fromEntries(layerNames.map(layer=>[layer,png]))}};",
       "const local=createServer((req,res)=>{req.resume();res.end(JSON.stringify(fixture));});",
-      "assert.match(new URL(process.env.MONGO_URI).pathname,/^\\/agrisphere_test_[a-f0-9]{16}$/);",
+      "assert.match(new URL(process.env.MONGO_URI).pathname,/^\\/agrivision_test_[a-f0-9]{16}$/);",
       "(async()=>{await mongoose.connect(process.env.MONGO_URI); try{",
       "await new Promise(resolve=>local.listen(0,'127.0.0.1',resolve)); process.env.INTELLIGENCE_URL='http://127.0.0.1:'+local.address().port;",
       "const farm=await require('./models/Farm').findById(farmId);",
@@ -716,7 +727,7 @@ async function main() {
     const queueVerification = [
       "const assert=require('node:assert/strict'); const mongoose=require('mongoose');",
       "const {queueRecovery}=require('./services/recoveryOutbox'); const {createToken}=require('./services/tokenService');",
-      "assert.ok(new URL(process.env.MONGO_URI).pathname.startsWith('/agrisphere_test_'));",
+      "assert.ok(new URL(process.env.MONGO_URI).pathname.startsWith('/agrivision_test_'));",
       "(async()=>{await mongoose.connect(process.env.MONGO_URI);try{const user=await require('./models/User').findOne({email:process.argv[1]});",
       "assert.ok(await queueRecovery(user,'verification',createToken(30)));",
       "}finally{await mongoose.disconnect();}})().catch(()=>{process.exitCode=1;});",

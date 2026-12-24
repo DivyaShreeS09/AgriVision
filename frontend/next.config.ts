@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], qualities: [65, 75] },
   devIndicators: false,
   skipTrailingSlashRedirect: true,
-  distDir: process.env.AGRISPHERE_NEXT_DIST || ".next",
+  distDir: process.env.AGRIVISION_NEXT_DIST || ".next",
   async rewrites() {
     return [
       {

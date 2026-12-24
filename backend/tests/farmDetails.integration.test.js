@@ -4,7 +4,7 @@ const { randomBytes } = require("node:crypto");
 const mongoose = require("mongoose");
 
 const suffix = randomBytes(8).toString("hex");
-const database = "agrisphere_test_" + suffix;
+const database = "agrivision_test_" + suffix;
 const origin = "http://localhost:3000";
 process.env.MONGO_URI = "mongodb://127.0.0.1:27017/" + database;
 process.env.JWT_SECRET = randomBytes(32).toString("hex");

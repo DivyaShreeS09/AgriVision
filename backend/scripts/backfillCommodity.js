@@ -35,7 +35,7 @@ async function main() {
   if (
     database.protocol !== "mongodb:" ||
     !["127.0.0.1", "localhost"].includes(database.hostname) ||
-    database.pathname !== "/agrisphere"
+    database.pathname !== "/agrivision"
   ) {
     throw new Error("This utility is restricted to the local AgriVision database.");
   }

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import mongoose from "../../backend/node_modules/mongoose/index.js";
 
-const name = "agrisphere_test_" + randomBytes(8).toString("hex");
+const name = "agrivision_test_" + randomBytes(8).toString("hex");
 const mongo = "mongodb://127.0.0.1:27017/" + name;
 const origin = "http://localhost:3100";
 const backend = "http://127.0.0.1:5101";
@@ -87,8 +87,8 @@ const provenance = {
 };
 let commodityOutage = false;
 const rasterRequests = [];
-const smallFieldPath = process.env.AGRISPHERE_SMALL_FIELD_SAMPLE;
-const riceResearch = process.env.AGRISPHERE_BROWSER_FOCUS === "rice-research";
+const smallFieldPath = process.env.AGRIVISION_SMALL_FIELD_SAMPLE;
+const riceResearch = process.env.AGRIVISION_BROWSER_FOCUS === "rice-research";
 const scienceFixtures = {
   "/rainfall-context": {
     status: "available",
@@ -175,7 +175,7 @@ const scienceFixtures = {
 const science = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   let data = scienceFixtures[url.pathname];
-  if (url.pathname === "/satellite/search" && process.env.AGRISPHERE_BROWSER_FOCUS === "farm-diary") {
+  if (url.pathname === "/satellite/search" && process.env.AGRIVISION_BROWSER_FOCUS === "farm-diary") {
     data = { status: "available", observations: [{ ...acquisition, acquired_at: "2025-11-03T09:00:00Z" }] };
   } else if (url.pathname === "/rice-research" && riceResearch) {
     const verified = spawnSync(
@@ -191,7 +191,7 @@ const science = createServer(async (request, response) => {
   } else if (
     url.pathname === "/commodity" &&
     url.searchParams.get("check_coverage") === "true" &&
-    process.env.AGRISPHERE_BROWSER_FOCUS === "rice-coverage"
+    process.env.AGRIVISION_BROWSER_FOCUS === "rice-coverage"
   ) {
     data = {
       status: "unavailable",
@@ -211,7 +211,7 @@ const science = createServer(async (request, response) => {
       commodity: url.searchParams.get("crop") === "Paddy(Common)" ? "Paddy(Common)" : "Rice",
     };
     const row =
-      process.env.AGRISPHERE_BROWSER_FOCUS === "farm-twin" &&
+      process.env.AGRIVISION_BROWSER_FOCUS === "farm-twin" &&
       url.searchParams.get("check_coverage") === "true"
         ? { ...commodityRow, observed_date: new Date(Date.now() + 19800000).toISOString().slice(0, 10) }
         : commodityRow;
@@ -328,7 +328,7 @@ const science = createServer(async (request, response) => {
     if (scene) {
       rasterRequests.push(scene.item_id);
       data = { ...indexed, ...scene };
-      if (process.env.AGRISPHERE_BROWSER_FOCUS === "session-two")
+      if (process.env.AGRIVISION_BROWSER_FOCUS === "session-two")
         data = {
           ...data,
           spatial: {
@@ -345,7 +345,7 @@ const science = createServer(async (request, response) => {
             },
           },
         };
-      if (process.env.AGRISPHERE_BROWSER_FOCUS === "farm-diary") {
+      if (process.env.AGRIVISION_BROWSER_FOCUS === "farm-diary") {
         const ring = body.geometry.coordinates[0],
           xs = ring.map((p) => p[0]),
           ys = ring.map((p) => p[1]);
@@ -440,8 +440,8 @@ async function assertFree(url) {
   assert.equal(occupied, false, "Test service port is already in use");
 }
 async function auditLayout(page, name, anchor = page.getByRole("heading", { level: 1 }).first()) {
-  if (process.env.AGRISPHERE_BROWSER_AUDIT !== "1") return;
-  if (process.env.AGRISPHERE_BROWSER_FOCUS === "design-monitoring" && name !== "monitoring") return;
+  if (process.env.AGRIVISION_BROWSER_AUDIT !== "1") return;
+  if (process.env.AGRIVISION_BROWSER_FOCUS === "design-monitoring" && name !== "monitoring") return;
   const original = page.viewportSize();
   const widths = [
     [320, 720],
@@ -743,7 +743,7 @@ async function test() {
       BACKEND_INTERNAL_URL: backend,
       NEXT_PUBLIC_BACKEND_URL: "/api",
       NEXT_PUBLIC_SOCKET_URL: "http://localhost:5101",
-      AGRISPHERE_NEXT_DIST: ".next-e2e",
+      AGRIVISION_NEXT_DIST: ".next-e2e",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   );
@@ -802,7 +802,14 @@ async function test() {
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "landing-ta-mobile.png") });
     await page.getByRole("link", { name: "கணக்கை உருவாக்கவும்", exact: true }).click();
     await page.waitForURL("**/register");
+    // A language saved under an earlier storage key must survive the move to the current one.
+    await page.evaluate(() => {
+      localStorage.setItem("earlier.language", localStorage.getItem("agrivision.language"));
+      localStorage.removeItem("agrivision.language");
+    });
     await page.reload();
+    await page.waitForFunction(() => localStorage.getItem("agrivision.language") === "ta");
+    assert.equal(await page.evaluate(() => localStorage.getItem("earlier.language")), null);
     await page.getByRole("heading", { name: "உங்கள் கணக்கை உருவாக்கவும்" }).waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), "ta");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -841,12 +848,12 @@ async function test() {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "dashboard-en-desktop.png") });
     await page.setViewportSize({ width: 390, height: 844 });
-    const cookie = (await page.context().cookies()).find((item) => item.name === "agrisphere_session");
+    const cookie = (await page.context().cookies()).find((item) => item.name === "agrivision_session");
     assert.equal(cookie?.httpOnly, true);
     assert.equal(cookie?.sameSite, "Strict");
     assert.equal(await page.evaluate(() => localStorage.getItem("token")), null);
     console.log("PASS mobile register and cookie dashboard");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "account-layout") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "account-layout") {
       for (const route of ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"]) {
         await page.goto(origin + route);
         await auditLayout(page, route.slice(1));
@@ -859,11 +866,11 @@ async function test() {
       console.log("PASS account heading containment and rendered screenshots at320-1920widths");
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "session-two") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "session-two") {
       await (await import("./session-two.mjs")).sessionTwoAcceptance(page, origin, root, mongo);
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "farm-diary") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "farm-diary") {
       await (await import("./farm-diary.mjs")).farmDiaryAcceptance(page, origin, root);
       return;
     }
@@ -901,8 +908,8 @@ async function test() {
     await page.getByRole("button", { name: "Verify Email", exact: true }).click();
     await page.getByText("Email verified successfully").waitFor();
     console.log("PASS browser email verification through Mailpit");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "spatial") {
-      assert.ok(smallFieldPath, "Set AGRISPHERE_SMALL_FIELD_SAMPLE to a public raster probe result");
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "spatial") {
+      assert.ok(smallFieldPath, "Set AGRIVISION_SMALL_FIELD_SAMPLE to a public raster probe result");
       await verifySmallField(page, api, startApi, apiEnv);
       return;
     }
@@ -938,7 +945,7 @@ async function test() {
     assert.equal(savedDetails.boundaries.coordinates[0].length, 5);
     await fieldFocus.selectOption("");
     console.log("PASS farm registration with coordinates");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "design-monitoring") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "design-monitoring") {
       await page.goto(origin + "/monitoring");
       await page.locator("select[name=monitoringFarm]").selectOption({ label: "Browser field" });
       const farmId = await page.locator("select[name=monitoringFarm]").inputValue();
@@ -1004,7 +1011,7 @@ async function test() {
       );
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "workspace-review") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "workspace-review") {
       await page.goto(origin + "/dashboard");
       await clickResponse(page, "Check weather and recent imagery", "/assessment");
       await page.getByRole("link", { name: "Open field assessment" }).waitFor();
@@ -1119,7 +1126,7 @@ async function test() {
 
     await page.goto(origin + "/monitoring");
     await page.locator("select[name=monitoringFarm]").selectOption({ label: "Browser field" });
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "yield-source-review") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "yield-source-review") {
       await page.getByRole("button", { name: "Crop planning", exact: true }).press("Enter");
       const heading = page.getByRole("heading", { name: "Historical district yield estimate" });
       const report = page.getByRole("link", { name: "Open the official Season and Crop Reports" });
@@ -1216,7 +1223,7 @@ async function test() {
       console.log("PASS district-scoped sesame sowing window, duration and Tamil feedback");
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "farm-twin") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "farm-twin") {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.getByText("Farm evidence and action plan", { exact: true }).press("Enter");
       await page.getByLabel("What did you observe?").fill("Classroom fixture field note");
@@ -1337,7 +1344,7 @@ async function test() {
       );
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "navigation-accessibility") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "navigation-accessibility") {
       const trigger = page.getByRole("button", { name: /^Navigate/ });
       await trigger.focus();
       await page.keyboard.press("Enter");
@@ -1361,7 +1368,7 @@ async function test() {
       console.log("PASS keyboard modal focus, announcements, dismissal and Tamil accessible names");
       return;
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "crop-history") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "crop-history") {
       await clickResponse(page, "Load field outlook", "/assessment");
       const lab = page.getByRole("link", { name: "Find your Tamil Nadu lab soil report" });
       assert.equal(await lab.getAttribute("href"), "https://www.tnagrisnet.tn.gov.in/mannvalam/soils/en");
@@ -1451,7 +1458,7 @@ async function test() {
     await page.getByLabel("காட்சி மொழி", { exact: true }).selectOption("en");
     console.log("PASS matched-climate model, provenance and temperature labels in English and Tamil");
     await page.getByRole("button", { name: "Overview", exact: true }).click();
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "evidence") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "evidence") {
       await page.route("**/intelligence/*/assessment", async (route) => {
         const response = await route.fetch();
         const json = await response.json();
@@ -1465,11 +1472,11 @@ async function test() {
       });
     }
     const fieldOutlook = await clickResponse(page, "Load field outlook", "/assessment");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "evidence") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "evidence") {
       assert.equal(fieldOutlook.sources.weather.status, "available", fieldOutlook.sources.weather.reason);
       assert.equal(fieldOutlook.crop_water.rainfall_minus_crop_et_mm, -10);
     }
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "rice-coverage") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "rice-coverage") {
       await page.getByText(/District price records checked: 42.*Markets: 2/).waitFor();
       await page.getByLabel("Display language").selectOption("ta");
       await page.getByText(/சரிபார்க்கப்பட்ட மாவட்ட விலைப் பதிவுகள்.*42/).waitFor();
@@ -1520,8 +1527,8 @@ async function test() {
     await rainfallPanel.getByText(/சதவீதத் தரவரிசை 15.0/).waitFor();
     await page.getByLabel("காட்சி மொழி", { exact: true }).selectOption("en");
     console.log("PASS keyboard rainfall request, 30-year coverage, original retrieval and Tamil units");
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "rainfall") return;
-    if (process.env.AGRISPHERE_BROWSER_FOCUS === "evidence") {
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "rainfall") return;
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "evidence") {
       await page
         .getByText(/The historical comparison and crop outlook both point to checking field moisture/)
         .waitFor();
@@ -1855,7 +1862,7 @@ async function test() {
     await page.getByRole("button", { name: "Sign Out", exact: true }).click();
     await page.waitForURL("**/login");
     assert.equal(
-      (await page.context().cookies()).some((item) => item.name === "agrisphere_session"),
+      (await page.context().cookies()).some((item) => item.name === "agrivision_session"),
       false,
     );
     console.log("PASS Mailpit password reset, new-password login and individual sign-out");
@@ -2078,7 +2085,7 @@ test()
   .finally(async () => {
     for (const child of children.reverse()) killTestChild(child);
     if (science.listening) await new Promise((resolve) => science.close(resolve));
-    if (!/^agrisphere_test_[a-f0-9]{16}$/.test(name)) return;
+    if (!/^agrivision_test_[a-f0-9]{16}$/.test(name)) return;
     try {
       const connection = await mongoose
         .createConnection(mongo, { serverSelectionTimeoutMS: 4000 })

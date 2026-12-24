@@ -30,7 +30,7 @@ class RiceResearchTests(unittest.TestCase):
         token = "a" * 32
         with patch.dict(
             os.environ,
-            {"INTELLIGENCE_API_KEY": token, "AGRISPHERE_ENV": "production", "RICE_RESEARCH_ENABLED": "true"},
+            {"INTELLIGENCE_API_KEY": token, "AGRIVISION_ENV": "production", "RICE_RESEARCH_ENABLED": "true"},
         ):
             client = TestClient(app)
             self.assertEqual(client.get("/rice-research?index=0").status_code, 403)

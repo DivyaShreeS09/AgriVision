@@ -41,7 +41,7 @@ try {
     $port = 8010, 8000 | Where-Object { Test-ScienceService $_ } | Select-Object -First 1
     if (-not $port) {
         $port = 8010
-        $env:AGRISPHERE_INTELLIGENCE_PORT = "$port"
+        $env:AGRIVISION_INTELLIGENCE_PORT = "$port"
         $started = Start-Process $node -ArgumentList "`"$root\backend\scripts\start-intelligence.js`"" -WindowStyle Hidden -PassThru
         for ($i = 0; $i -lt 40 -and -not (Test-ScienceService $port); $i++) { Start-Sleep 1 }
         if (-not (Test-ScienceService $port)) { throw "The science service did not start on port $port." }

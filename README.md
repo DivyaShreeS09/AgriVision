@@ -1008,7 +1008,7 @@ Never place server credentials in public frontend environment variables.
 
 ## 🧪 Testing & Quality Assurance
 
-The project includes automated regression, scientific, integration and browser-level tests. Run the commands below from the repository root. Backend integration tests require a disposable MongoDB server at `127.0.0.1:27017` and Mailpit at SMTP port `1025` / HTTP port `8025`; tests create uniquely named `agrisphere_test_*` databases. Do not run them against an application database.
+The project includes automated regression, scientific, integration and browser-level tests. Run the commands below from the repository root. Backend integration tests require a disposable MongoDB server at `127.0.0.1:27017` and Mailpit at SMTP port `1025` / HTTP port `8025`; tests create uniquely named `agrivision_test_*` databases. Do not run them against an application database.
 
 ### Backend tests
 

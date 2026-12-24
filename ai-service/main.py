@@ -25,7 +25,7 @@ from yield_model import predict as predict_regional
 
 
 def production():
-    return os.getenv("AGRISPHERE_ENV", os.getenv("NODE_ENV", "")).lower() == "production"
+    return os.getenv("AGRIVISION_ENV", os.getenv("NODE_ENV", "")).lower() == "production"
 
 
 app = FastAPI(title="AgriVision scientific processing", version="2.0")

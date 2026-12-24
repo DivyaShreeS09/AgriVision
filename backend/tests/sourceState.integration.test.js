@@ -7,7 +7,7 @@ test("a source added later can record its state beside older rows", async () => 
     { persistentRequest } = require("../services/providerPersistence"),
     { sources } = require("../services/agriculturalSources");
   try {
-    await mongoose.connect("mongodb://127.0.0.1:27017/agrisphere_test_" + randomBytes(8).toString("hex"), {
+    await mongoose.connect("mongodb://127.0.0.1:27017/agrivision_test_" + randomBytes(8).toString("hex"), {
       serverSelectionTimeoutMS: 4000,
     });
     await Snapshot.init();
@@ -27,7 +27,7 @@ test("a source added later can record its state beside older rows", async () => 
     for (const id of ["sachet", "nasa-power"])
       assert.ok((await Snapshot.findOne({ _id: "source:" + id }).lean())?.lastSuccessAt, id);
   } finally {
-    if (mongoose.connection.name?.startsWith("agrisphere_test_")) await mongoose.connection.dropDatabase();
+    if (mongoose.connection.name?.startsWith("agrivision_test_")) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   }
 });

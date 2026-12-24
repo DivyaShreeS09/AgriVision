@@ -41,7 +41,7 @@ export function errorMessage(error: unknown): string {
       : "Request failed. Please try again.";
   let tamil = false;
   try {
-    tamil = typeof window !== "undefined" && window.localStorage.getItem("agrisphere.language") === "ta";
+    tamil = typeof window !== "undefined" && window.localStorage.getItem("agrivision.language") === "ta";
   } catch {
     /* Storage can be disabled. */
   }

@@ -7,7 +7,7 @@ const { lookForNewer } = require("../services/latestImage");
 const { vegetationAssessment } = require("../services/farmAssessment");
 
 test("Newest clear view is found across satellites, cloud is skipped, and saved scenes are not repeated", async () => {
-  await mongoose.connect("mongodb://127.0.0.1:27017/agrisphere_test_" + randomBytes(8).toString("hex"), {
+  await mongoose.connect("mongodb://127.0.0.1:27017/agrivision_test_" + randomBytes(8).toString("hex"), {
     serverSelectionTimeoutMS: 4000,
   });
   try {
@@ -75,7 +75,7 @@ test("Newest clear view is found across satellites, cloud is skipped, and saved 
     await lookForNewer(farm, { request, process, now });
     assert.deepEqual(tried, ["s-6"], "only the unreadable newer scene is retried");
   } finally {
-    if (/^agrisphere_test_/.test(mongoose.connection.name)) await mongoose.connection.dropDatabase();
+    if (/^agrivision_test_/.test(mongoose.connection.name)) await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   }
 });

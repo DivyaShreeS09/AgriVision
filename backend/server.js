@@ -134,8 +134,8 @@ async function start() {
   const port = Number(process.env.PORT || 5000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid backend port");
   const acceptanceDatabase = process.env.ACCEPTANCE_DATABASE;
-  if (acceptanceDatabase && !/^agrisphere_test_[a-f0-9]{16}$/.test(acceptanceDatabase)) {
-    throw new Error("Acceptance database must use a unique agrisphere_test_ name");
+  if (acceptanceDatabase && !/^agrivision_test_[a-f0-9]{16}$/.test(acceptanceDatabase)) {
+    throw new Error("Acceptance database must use a unique agrivision_test_ name");
   }
   const mongoUri = acceptanceDatabase
     ? process.env.ACCEPTANCE_MONGO_URI || process.env.MONGO_URI

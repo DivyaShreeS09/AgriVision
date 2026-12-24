@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 export async function sessionTwoAcceptance(page, origin, root, mongo) {
-  assert.match(new URL(mongo).pathname, /^\/agrisphere_test_[a-f0-9]{16}$/);
+  assert.match(new URL(mongo).pathname, /^\/agrivision_test_[a-f0-9]{16}$/);
   const require = createRequire(path.join(root, "backend", "package.json")),
     mongoose = require("mongoose");
   const db = await mongoose.createConnection(mongo).asPromise();

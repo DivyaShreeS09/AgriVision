@@ -124,7 +124,7 @@ class SatelliteQualityTests(unittest.TestCase):
 
         client = TestClient(app)
         for key in ("", "short"):
-            with patch.dict(os.environ, {"AGRISPHERE_ENV": "production", "INTELLIGENCE_API_KEY": key}):
+            with patch.dict(os.environ, {"AGRIVISION_ENV": "production", "INTELLIGENCE_API_KEY": key}):
                 self.assertEqual(client.get("/health").status_code, 503)
                 self.assertEqual(
                     client.get("/yield-domain", headers={"X-Intelligence-Key": key}).status_code, 403
