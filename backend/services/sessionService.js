@@ -55,4 +55,4 @@ async function verify(token) {
   return claims;
 }
 
-module.exports = { issue, clear, read, revoke, verify };
+module.exports = { decode, issue, clear, read, revoke, verify };

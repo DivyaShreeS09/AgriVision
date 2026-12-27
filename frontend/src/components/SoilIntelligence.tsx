@@ -25,10 +25,18 @@ export default function SoilIntelligence({
   const ph = find("phh2o");
   const carbon = find("soc");
 
+  const format = (value: unknown, unit = "") =>
+    finite(value) ? `${value.toFixed(1)}${unit ? " " + unit : ""}` : text("Not reported", "தரவு இல்லை");
+
+  const range = (property?: Property, unit = "") =>
+    finite(property?.["Q0.05"]) && finite(property?.["Q0.95"])
+      ? `${format(property["Q0.05"])} - ${format(property["Q0.95"], unit)}`
+      : text("Not reported", "தரவு இல்லை");
+
   const parts = [
-    { name: text("Sand", "மணல்"), value: sand?.mean, color: "#c5a16b" },
-    { name: text("Clay", "களிமண்"), value: clay?.mean, color: "#946047" },
-    { name: text("Silt", "வண்டல்"), value: silt?.mean, color: "#859d75" },
+    { name: text("Sand", "மணல்"), value: sand?.mean, range: range(sand, "%"), color: "#c5a16b" },
+    { name: text("Clay", "களிமண்"), value: clay?.mean, range: range(clay, "%"), color: "#946047" },
+    { name: text("Silt", "வண்டல்"), value: silt?.mean, range: range(silt, "%"), color: "#859d75" },
   ];
 
   const total = parts.reduce((sum, p) => sum + (finite(p.value) ? p.value : 0), 0);
@@ -38,20 +46,21 @@ export default function SoilIntelligence({
 
   const circumference = 2 * Math.PI * 55;
 
-  const format = (value: unknown, unit = "") =>
-    finite(value) ? `${value.toFixed(1)}${unit ? " " + unit : ""}` : text("Not reported", "தரவு இல்லை");
-
-  const range = (property?: Property, unit = "") =>
-    finite(property?.["Q0.05"]) && finite(property?.["Q0.95"])
-      ? `${format(property["Q0.05"])} - ${format(property["Q0.95"], unit)}`
-      : text("Not reported", "தரவு இல்லை");
-
   return (
     <section className="space-y-5 rounded-2xl border border-border bg-muted/20 p-5">
       <div>
         <p className="agri-eyebrow">{text("Soil intelligence", "மண் நுண்ணறிவு")}</p>
         <h3 className="text-2xl font-bold">{text("Understand your soil", "உங்கள் மண்ணைப் புரிந்துகொள்ளுங்கள்")}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">ISRIC SoilGrids 2.0 | 0-5 cm</p>
+        <p className="mt-2 max-w-prose">
+          {text(
+            `Estimated from a world soil map, not tested in your field. One map square is ${Number(resolution) || 250} m wide, so it blends your field with the land around it. A laboratory soil test is more reliable.`,
+            `இது உலக மண் வரைபடத்தின் மதிப்பீடு; உங்கள் வயலில் சோதித்தது அல்ல. வரைபடத்தின் ஒரு கட்டம் ${Number(resolution) || 250} m அகலம்; அதனால் சுற்றியுள்ள நிலமும் சேர்ந்தே கணக்கிடப்படுகிறது. ஆய்வக மண் பரிசோதனை அதிக நம்பகமானது.`,
+          )}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          ISRIC SoilGrids 2.0 | 0-5 cm |{" "}
+          {text("ranges cover 90% of model estimates", "வரம்புகள் மாதிரி மதிப்பீடுகளில் 90% ஐ உள்ளடக்கும்")}
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -119,6 +128,9 @@ export default function SoilIntelligence({
                     <span>{part.name}</span>
                     <strong>{format(part.value, "%")}</strong>
                   </div>
+                  <small className="text-muted-foreground">
+                    {text("Likely range", "இருக்கக்கூடிய வரம்பு")}: {part.range}
+                  </small>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full"
@@ -156,13 +168,6 @@ export default function SoilIntelligence({
           {text(
             "Check field drainage, actual soil moisture and laboratory soil-test results before making fertilizer or irrigation decisions.",
             "உரமிடுதல் அல்லது பாசன முடிவுகளுக்கு முன் வடிகால், மண்ணின் ஈரப்பதம் மற்றும் ஆய்வக மண் பரிசோதனை முடிவுகளைச் சரிபார்க்கவும்.",
-          )}
-        </p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {text("Spatial resolution", "தரவு இடஞ்சார் தீர்மானம்")}: {format(resolution, "m")}.{" "}
-          {text(
-            "Regional model estimates, not direct field measurements.",
-            "இவை மாதிரி மதிப்பீடுகள்; நேரடி வயல் அளவீடுகள் அல்ல.",
           )}
         </p>
       </article>

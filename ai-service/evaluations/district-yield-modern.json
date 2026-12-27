@@ -1,0 +1,541 @@
+{
+  "files_sha256": [
+    "fe10fbf129b3501bbb3d282c7600402a8ed7248c116f2cc9428bc2b573d1d4a9",
+    "1318e848ef00bfb7e268930145a779054b8b4b5ea2f9bb2765c538fd5152cf6c"
+  ],
+  "state": "Tamil Nadu",
+  "selection_years": [
+    2018,
+    2019,
+    2020
+  ],
+  "test_years": [
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "unit": "kg/ha",
+  "crops": {
+    "rice": {
+      "rows_used": 11419,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "boosted trees",
+        "selection_mae": {
+          "ridge": 415.0,
+          "boosted trees": 384.8
+        },
+        "test_rows": 114,
+        "test_districts": 29,
+        "later_years": {
+          "mae": 308.1,
+          "rmse": 399.2,
+          "r2": 0.568
+        },
+        "later_years_unseen_districts": {
+          "mae": 310.2,
+          "rmse": 408.2,
+          "r2": 0.548
+        },
+        "by_year_mae": {
+          "2021": 378.1,
+          "2022": 263.1,
+          "2023": 318.6,
+          "2024": 277.5
+        },
+        "baselines": {
+          "last": {
+            "mae": 347.5,
+            "rmse": 472.4,
+            "r2": 0.394
+          },
+          "mean3": {
+            "mae": 324.5,
+            "rmse": 421.1,
+            "r2": 0.519
+          },
+          "mean5": {
+            "mae": 373.3,
+            "rmse": 453.1,
+            "r2": 0.443
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          -47.7,
+          11.9
+        ],
+        "beats_baseline": false
+      }
+    },
+    "maize": {
+      "rows_used": 7365,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 1179.1,
+          "boosted trees": 1540.4
+        },
+        "test_rows": 66,
+        "test_districts": 18,
+        "later_years": {
+          "mae": 876.5,
+          "rmse": 1092.4,
+          "r2": 0.561
+        },
+        "later_years_unseen_districts": {
+          "mae": 881.6,
+          "rmse": 1094.7,
+          "r2": 0.56
+        },
+        "by_year_mae": {
+          "2021": 565.5,
+          "2022": 511.2,
+          "2023": 1080.3,
+          "2024": 1323.7
+        },
+        "baselines": {
+          "last": {
+            "mae": 836.1,
+            "rmse": 1059.7,
+            "r2": 0.587
+          },
+          "mean3": {
+            "mae": 769.0,
+            "rmse": 989.6,
+            "r2": 0.64
+          },
+          "mean5": {
+            "mae": 931.7,
+            "rmse": 1152.9,
+            "r2": 0.511
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          2.2,
+          156.0
+        ],
+        "beats_baseline": false
+      }
+    },
+    "bajra": {
+      "rows_used": 3223,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 498.6,
+          "boosted trees": 624.1
+        },
+        "test_rows": 20,
+        "test_districts": 7,
+        "later_years": {
+          "mae": 454.9,
+          "rmse": 644.8,
+          "r2": 0.349
+        },
+        "later_years_unseen_districts": {
+          "mae": 453.9,
+          "rmse": 644.7,
+          "r2": 0.349
+        },
+        "by_year_mae": {
+          "2021": 457.4,
+          "2022": 249.5,
+          "2023": 887.3,
+          "2024": 495.8
+        },
+        "baselines": {
+          "last": {
+            "mae": 551.7,
+            "rmse": 782.0,
+            "r2": 0.043
+          },
+          "mean3": {
+            "mae": 481.8,
+            "rmse": 681.2,
+            "r2": 0.274
+          },
+          "mean5": {
+            "mae": 470.4,
+            "rmse": 662.1,
+            "r2": 0.314
+          }
+        },
+        "comparison_baseline": "mean5",
+        "mae_change_95_percent_interval": [
+          -107.0,
+          35.2
+        ],
+        "beats_baseline": false
+      }
+    },
+    "sorghum": {
+      "rows_used": 3485,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "boosted trees",
+        "selection_mae": {
+          "ridge": 405.4,
+          "boosted trees": 389.9
+        },
+        "test_rows": 58,
+        "test_districts": 15,
+        "later_years": {
+          "mae": 426.5,
+          "rmse": 610.5,
+          "r2": 0.338
+        },
+        "later_years_unseen_districts": {
+          "mae": 423.3,
+          "rmse": 593.9,
+          "r2": 0.374
+        },
+        "by_year_mae": {
+          "2021": 453.5,
+          "2022": 426.3,
+          "2023": 327.1,
+          "2024": 502.8
+        },
+        "baselines": {
+          "last": {
+            "mae": 433.5,
+            "rmse": 617.5,
+            "r2": 0.323
+          },
+          "mean3": {
+            "mae": 392.0,
+            "rmse": 587.5,
+            "r2": 0.387
+          },
+          "mean5": {
+            "mae": 410.5,
+            "rmse": 584.3,
+            "r2": 0.394
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          -11.6,
+          83.8
+        ],
+        "beats_baseline": false
+      }
+    },
+    "ragi": {
+      "rows_used": 1391,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "boosted trees",
+        "selection_mae": {
+          "ridge": 517.7,
+          "boosted trees": 507.6
+        },
+        "test_rows": 20,
+        "test_districts": 6,
+        "later_years": {
+          "mae": 509.2,
+          "rmse": 583.4,
+          "r2": -0.266
+        },
+        "later_years_unseen_districts": {
+          "mae": 488.4,
+          "rmse": 595.9,
+          "r2": -0.321
+        },
+        "by_year_mae": {
+          "2021": 564.0,
+          "2022": 562.3,
+          "2023": 513.2,
+          "2024": 343.5
+        },
+        "baselines": {
+          "last": {
+            "mae": 385.7,
+            "rmse": 453.4,
+            "r2": 0.235
+          },
+          "mean3": {
+            "mae": 385.1,
+            "rmse": 467.7,
+            "r2": 0.186
+          },
+          "mean5": {
+            "mae": 460.3,
+            "rmse": 556.5,
+            "r2": -0.152
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          45.5,
+          290.8
+        ],
+        "beats_baseline": false
+      }
+    },
+    "groundnut": {
+      "rows_used": 4045,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 502.4,
+          "boosted trees": 521.9
+        },
+        "test_rows": 104,
+        "test_districts": 27,
+        "later_years": {
+          "mae": 450.1,
+          "rmse": 592.4,
+          "r2": 0.637
+        },
+        "later_years_unseen_districts": {
+          "mae": 447.8,
+          "rmse": 589.1,
+          "r2": 0.641
+        },
+        "by_year_mae": {
+          "2021": 401.5,
+          "2022": 460.9,
+          "2023": 473.2,
+          "2024": 468.0
+        },
+        "baselines": {
+          "last": {
+            "mae": 499.6,
+            "rmse": 663.1,
+            "r2": 0.545
+          },
+          "mean3": {
+            "mae": 443.1,
+            "rmse": 578.9,
+            "r2": 0.653
+          },
+          "mean5": {
+            "mae": 432.7,
+            "rmse": 569.6,
+            "r2": 0.664
+          }
+        },
+        "comparison_baseline": "mean5",
+        "mae_change_95_percent_interval": [
+          -1.0,
+          37.4
+        ],
+        "beats_baseline": false
+      }
+    },
+    "blackgram": {
+      "rows_used": 4691,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 125.1,
+          "boosted trees": 134.4
+        },
+        "test_rows": 91,
+        "test_districts": 25,
+        "later_years": {
+          "mae": 105.4,
+          "rmse": 139.6,
+          "r2": 0.527
+        },
+        "later_years_unseen_districts": {
+          "mae": 105.3,
+          "rmse": 139.5,
+          "r2": 0.528
+        },
+        "by_year_mae": {
+          "2021": 82.3,
+          "2022": 69.1,
+          "2023": 116.1,
+          "2024": 158.8
+        },
+        "baselines": {
+          "last": {
+            "mae": 99.6,
+            "rmse": 135.9,
+            "r2": 0.552
+          },
+          "mean3": {
+            "mae": 106.0,
+            "rmse": 139.5,
+            "r2": 0.528
+          },
+          "mean5": {
+            "mae": 113.3,
+            "rmse": 150.5,
+            "r2": 0.451
+          }
+        },
+        "comparison_baseline": "last",
+        "mae_change_95_percent_interval": [
+          -5.4,
+          15.2
+        ],
+        "beats_baseline": false
+      }
+    },
+    "greengram": {
+      "rows_used": 3658,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "boosted trees",
+        "selection_mae": {
+          "ridge": 124.0,
+          "boosted trees": 121.3
+        },
+        "test_rows": 41,
+        "test_districts": 13,
+        "later_years": {
+          "mae": 115.1,
+          "rmse": 144.8,
+          "r2": 0.615
+        },
+        "later_years_unseen_districts": {
+          "mae": 111.8,
+          "rmse": 141.4,
+          "r2": 0.633
+        },
+        "by_year_mae": {
+          "2021": 91.0,
+          "2022": 95.5,
+          "2023": 135.3,
+          "2024": 150.5
+        },
+        "baselines": {
+          "last": {
+            "mae": 96.1,
+            "rmse": 125.9,
+            "r2": 0.709
+          },
+          "mean3": {
+            "mae": 92.6,
+            "rmse": 124.4,
+            "r2": 0.716
+          },
+          "mean5": {
+            "mae": 102.4,
+            "rmse": 131.5,
+            "r2": 0.683
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          11.3,
+          40.6
+        ],
+        "beats_baseline": false
+      }
+    },
+    "sesame": {
+      "rows_used": 3087,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 102.5,
+          "boosted trees": 117.0
+        },
+        "test_rows": 23,
+        "test_districts": 10,
+        "later_years": {
+          "mae": 89.2,
+          "rmse": 108.8,
+          "r2": 0.446
+        },
+        "later_years_unseen_districts": {
+          "mae": 89.0,
+          "rmse": 108.6,
+          "r2": 0.448
+        },
+        "by_year_mae": {
+          "2021": 76.1,
+          "2022": 83.5,
+          "2023": 113.5,
+          "2024": 99.2
+        },
+        "baselines": {
+          "last": {
+            "mae": 87.3,
+            "rmse": 114.4,
+            "r2": 0.387
+          },
+          "mean3": {
+            "mae": 85.0,
+            "rmse": 109.7,
+            "r2": 0.437
+          },
+          "mean5": {
+            "mae": 89.1,
+            "rmse": 110.7,
+            "r2": 0.427
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          -32.5,
+          24.5
+        ],
+        "beats_baseline": false
+      }
+    },
+    "sugarcane": {
+      "rows_used": 3958,
+      "agreement_between_files": 1.0,
+      "before_season": {
+        "chosen": "ridge",
+        "selection_mae": {
+          "ridge": 11572.9,
+          "boosted trees": 12234.0
+        },
+        "test_rows": 80,
+        "test_districts": 21,
+        "later_years": {
+          "mae": 11822.3,
+          "rmse": 14644.0,
+          "r2": 0.182
+        },
+        "later_years_unseen_districts": {
+          "mae": 11875.1,
+          "rmse": 14682.1,
+          "r2": 0.178
+        },
+        "by_year_mae": {
+          "2021": 10181.1,
+          "2022": 13979.8,
+          "2023": 14428.0,
+          "2024": 8700.2
+        },
+        "baselines": {
+          "last": {
+            "mae": 13703.8,
+            "rmse": 17292.8,
+            "r2": -0.141
+          },
+          "mean3": {
+            "mae": 11908.6,
+            "rmse": 14959.9,
+            "r2": 0.146
+          },
+          "mean5": {
+            "mae": 12715.6,
+            "rmse": 16053.4,
+            "r2": 0.017
+          }
+        },
+        "comparison_baseline": "mean3",
+        "mae_change_95_percent_interval": [
+          -768.8,
+          712.8
+        ],
+        "beats_baseline": false
+      }
+    }
+  }
+}

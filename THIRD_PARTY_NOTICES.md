@@ -1,6 +1,6 @@
 # Third-party notices
 
-Checked 24 December 2026. This lists what AgriVision ships or displays. It is not legal advice.
+Checked 27 December 2026. This lists what AgriVision ships or displays. It is not legal advice.
 
 ## Data
 
@@ -17,7 +17,9 @@ Checked 24 December 2026. This lists what AgriVision ships or displays. It is no
 | AGMARKNET, published on [data.gov.in](https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070) and read through the India Mandi API | Reported market prices | [Government Open Data License - India](https://www.data.gov.in/Godl). The API states this licence in every response and adds no terms of its own. The app shows the licence and credit line with the prices. |
 | AGMARKNET 2.0 history, through [MandiLens](https://mandilens.vercel.app/data) | Archived Tamil Nadu prices and arrivals | Government Open Data License - India, as stated by the publisher. |
 | TNAU Agritech Portal | Pest signs, action levels, grain storage, soil rating chart | Cited short summaries with links. No bulk reuse right is assumed. |
-| [ICRISAT District-Level Data](https://doi.org/10.17632/ywp3y5j9vv.1), S. Mohapatra, Mendeley Data V1 | District yield history 2006–2015; yield model evaluation | CC BY 4.0. ICRISAT asks that its district database be used for non-commercial research and education, with citation. |
+| [ICRISAT District-Level Data](https://doi.org/10.17632/ywp3y5j9vv.1), S. Mohapatra, Mendeley Data V1 | Earlier yield model evaluation (1990–2015) | CC BY 4.0. ICRISAT asks that its district database be used for non-commercial research and education, with citation. |
+| [Area, Production, Yield (APY)](https://ckandev.indiadataportal.com/dataset/area-production-yield-apy), India Data Portal, from the Directorate of Economics and Statistics and UPAg | District yield history 2015–2024; yield model evaluation (1997–2024) | Open Data Commons Attribution License. |
+| NGA EGM96 geoid grid, [PROJ data](https://cdn.proj.org/us_nga_egm96_15.tif) | Height reference for radar; a South Asia crop ships in `ai-service/reference/` | Public domain. |
 | [Paddy Doctor](https://doi.org/10.21227/hz4v-af08) | Disease model research only | CC BY 4.0. Photographs and weights are not distributed here. |
 | [Zenodo paddy leaf photographs](https://doi.org/10.5281/zenodo.15465369); UCI Rice Leaf Diseases (dataset 486) | Independent disease model test only | CC BY 4.0. Photographs are not distributed here. |
 | FAO, *Manual for the preparation and sale of fruits and vegetables* | Storage temperature, humidity and life of eight crops | Cited figures with a link. |

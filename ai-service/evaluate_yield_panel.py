@@ -122,22 +122,22 @@ def rolling_predictions(table, years, columns, model, left_out=frozenset()):
         if len(target):
             fitted = model.fit(known[columns], known["yield"])
             parts.append(target.assign(guess=fitted.predict(target[columns])))
-    return pd.concat(parts)
+    return pd.concat(parts) if parts else table.iloc[:0].assign(guess=[])
 
 
-def evaluate(table, weather):
+def evaluate(table, weather, selection_years=SELECTION_YEARS, test_years=TEST_YEARS):
     options = candidates(weather)
     selection = {
         name: metrics(rows["yield"], rows["guess"])["mae"]
         for name, (columns, model) in options.items()
-        for rows in [rolling_predictions(table, SELECTION_YEARS, columns, model)]
+        for rows in [rolling_predictions(table, selection_years, columns, model)]
     }
     chosen = min(selection, key=selection.get)
     columns, model = options[chosen]
-    rows = rolling_predictions(table, TEST_YEARS, columns, model)
+    rows = rolling_predictions(table, test_years, columns, model)
     districts = sorted(table.loc[table["State Name"] == STATE, "Dist Code"].unique())
     folds = [frozenset(districts[start::5]) for start in range(5)]
-    unseen = pd.concat([rolling_predictions(table, TEST_YEARS, columns, model, fold) for fold in folds])
+    unseen = pd.concat([rolling_predictions(table, test_years, columns, model, fold) for fold in folds])
     baselines = {name: metrics(rows["yield"], rows[name]) for name in BASELINES}
     # The model has to beat the best simple average on the test years, not just one of them.
     baseline = min(BASELINES, key=lambda name: baselines[name]["mae"])

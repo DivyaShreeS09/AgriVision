@@ -411,7 +411,7 @@ async function main() {
     )
     .replace(
       /\r?\nnetworks:/,
-      "\n  mailpit:\n    image: axllent/mailpit:latest\n    network_mode: 'service:frontend'\n\nnetworks:",
+      "\n  mailpit:\n    restart: unless-stopped\n    image: axllent/mailpit:latest\n    network_mode: 'service:frontend'\n\nnetworks:",
     );
   assert.ok(composeInput.includes("/" + database));
   assert.ok(composeInput.includes("EMAIL_MODE: mailpit"));

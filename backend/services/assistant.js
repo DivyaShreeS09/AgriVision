@@ -3,11 +3,13 @@
 // misread missing profit as a loss and named the wrong season.
 const { indianDate } = require("./localDates");
 const { tools, fact, rupees } = require("./assistantRecords");
-const { askedProducts, saleName } = require("./marketNames");
+const { askedProducts, saleName, tamilName } = require("./marketNames");
+const { askedDay, askedDistrict } = require("./questionDetails");
 const { normalizeCrop } = require("./cropWater");
 const farmless = new Set(["tasks", "schemes", "alerts"]);
 // These answer for a crop rather than for the field, so a crop named in the question replaces the field's.
-const cropTools = new Set(["market", "pests", "storage"]);
+const cropTools = new Set(["market", "pests", "storage", "suitability"]);
+const needsField = new Set(["suitability"]);
 const guideNames = { bhindi: "okra", "green chilli": "chilli", "red gram/arhar/tur": "redgram" };
 const guideCrop = (product) => {
   const name = product.toLowerCase().replace(/\(.*$/, "").trim();
@@ -15,7 +17,7 @@ const guideCrop = (product) => {
 };
 /** Products named in the question, or none when it only names the field's own crop. */
 function otherProducts(question, farm) {
-  const asked = askedProducts(question),
+  const asked = askedProducts(askedDistrict(question).rest),
     own = farm && [normalizeCrop(farm.cropType), guideCrop(saleName(farm.cropType))];
   return asked.every((product) => own?.includes(guideCrop(product))) ? [] : asked;
 }
@@ -29,6 +31,7 @@ const descriptions = {
   accounts: "costs, income, profit, sales of this season",
   diary: "recent farm diary entries",
   seasons: "compare past seasons, harvest, yield",
+  stage: "planting date, crop stage, crop age",
   sensors: "field sensor readings",
   cases: "crop health cases",
   checks: "what to check or do next in the field",
@@ -41,22 +44,25 @@ const descriptions = {
   alerts: "official disaster or weather warnings",
 };
 const keywords = {
-  weather: /weather|rain|temperature|forecast|hot|wind|வானிலை|மழை|வெப்ப/i,
+  weather: /weather|\brain|temperature|forecast|\bhot\b|\bwind|வானிலை|மழை|வெப்ப/i,
   satellite: /satellite|ndvi|ndmi|green|crop growth|செயற்கைக்கோள்|பசுமை|பயிர் வளர்ச்சி/i,
   radar: /radar|sentinel-1|ரேடார்/i,
   water: /water|irrigat|நீர்|பாசன|தண்ணீர்/i,
   soil: /soil|\bph\b|nutrient|மண்/i,
   accounts: /cost|expense|income|profit|spen[dt]|earn|account|செலவு|வரவு|லாப|வருமான|கணக்கு/i,
-  diary: /diary|recent (work|entr)|நாட்குறிப்பு/i,
+  diary:
+    /diary|recent (work|entr)|when did (i|we)|did (i|we)\b(?!.{0,20}(spen|earn))|last (time|irrigat|spray|water|fertili)|நாட்குறிப்|கடைசியாக|எப்போது.{0,40}(ட்டேன்|னேன்|தேன்|ட்டோம்|னோம்|தோம்)/i,
+  stage:
+    /stage|plant(ed|ing) date|how old|days (old|since)|வளர்ச்சி நிலை|பயிர் நிலை|நடவுத் தேதி|எத்தனை நாள்|எத்தனையாவது நாள்/i,
   seasons: /season|last year|harvest|yield|compare|பருவ|அறுவடை|விளைச்சல்|ஒப்பி/i,
   sensors: /sensor|உணரி|சென்சார்/i,
   cases: /case|disease|sick|நோய்|பயிர்நல/i,
   checks:
     /what should i|check|next|today|attention|how (is|are) my|what.{0,12}changed|என்ன செய்ய|கவனி|இன்று|அடுத்து|எப்படி (இருக்|உள்ள)|என்ன மாற/i,
   tasks: /task|action room|பணி/i,
-  market: /price|market|sell|mandi|விலை|சந்தை|விற்/i,
+  market: /price|\brates?\b|market|\bsell|\b(pay|paid|paying|buying|buyers?)\b|mandi|விலை(?!ச)|சந்தை|விற்க/i,
   suitability:
-    /which crop|what (crop|to) (to )?(plant|grow|sow)|suitab|rotation|எந்தப் பயிர்|எந்த பயிர்|பயிர் சுழற்சி|பொருத்தமான/i,
+    /which crop|what (crop|to) (to )?(plant|grow|sow)|(can|may|should|could) (i|we) (plant|grow|sow|cultivate)|good (time|month) to (plant|grow|sow)|suitab|பயிரிடலாமா|பயிரிட முடியுமா|விதைக்கலாமா|rotation|எந்தப் பயிர்|எந்த பயிர்|பயிர் சுழற்சி|பொருத்தமான/i,
   pests: /pest|insect|borer|hopper|leaf folder|worm|பூச்சி|புழு|புகையான்/i,
   storage: /stor(e|age|ing)\b|shelf life|keep fresh|post.?harvest|சேமி|சேமிப்பு|கிடங்கு/i,
   schemes: /scheme|subsid|insur|loan|credit|kisan|government|திட்ட|மானிய|காப்பீ|கடன்|கிசான்|அரசு/i,
@@ -64,7 +70,7 @@ const keywords = {
   farm: /my (farm|field)|area|என் (வயல்|பண்ணை)|பரப்பு/i,
 };
 const pastSeasons = /season|last year|yield|compare|பருவ|விளைச்சல்|ஒப்பி/i;
-const when = /\btoday\b|\bnext (week|month)\b|இன்று|இன்றைய/gi;
+const when = /\btoday\b|\btomorrow\b|\bnext (week|month|\w+day)\b|இன்றைய|இன்று|நாளை/gi;
 const route = (question) =>
   Object.keys(keywords)
     .filter((k) => keywords[k].test(question))
@@ -87,14 +93,14 @@ const boundaries = [
   },
   {
     id: "diagnosis",
-    test: /(what|which) (disease|is wrong|is eating)|diagnos|(என்ன|எந்த) நோய்|நோயைக் கண்டறி/i,
+    test: /(what|which)(’s|'s| is)? (disease|wrong|eating|the disease)|diagnos|(என்ன|எந்த) நோய்|நோயைக் கண்டறி/i,
     tools: ["cases", "pests"],
     en: "I cannot diagnose a crop from a description. Open a crop health case with a photo and ask a reviewer. The published pest signs below are for comparison only.",
     ta: "விளக்கத்தை மட்டும் வைத்து நோயைக் கண்டறிய முடியாது. புகைப்படத்துடன் பயிர்நலப் பதிவைத் தொடங்கி, ஆய்வாளரிடம் கேட்கவும். கீழே உள்ள பூச்சி அறிகுறிகள் ஒப்பிட மட்டுமே.",
   },
   {
     id: "credit_decision",
-    test: /(will|can|am) i.{0,25}(loan|credit|eligible|approved)|approve.{0,20}loan|credit score|கடன்.{0,25}(கிடைக்குமா|ஒப்புதல்|தகுதி)/i,
+    test: /(will|can|am|do|would) i.{0,25}(qualify|loan|credit|eligible|approved)|approve.{0,20}loan|credit score|கடன்.{0,25}(கிடைக்குமா|ஒப்புதல்|தகுதி)/i,
     tools: ["schemes"],
     en: "I cannot decide loan approval or scheme eligibility. The bank or department decides. The published rules are below.",
     ta: "கடன் ஒப்புதலையோ திட்டத் தகுதியையோ என்னால் முடிவு செய்ய முடியாது. வங்கி அல்லது துறை முடிவு செய்யும். வெளியிடப்பட்ட விதிகள் கீழே உள்ளன.",
@@ -166,6 +172,21 @@ function diaryDraft(question) {
     );
   return m ? { kind: "observation", date: indianDate(), note: m[1].trim() } : null;
 }
+// "What about tomorrow?" or "and in Salem?" only makes sense with the question before it.
+const followUp =
+  /^\s*(and|also|then|what about|how about|same for|for|in|on)\b|^\s*(அப்படியானால்|மற்றும்|அப்போது|பிறகு)|(என்ன|எப்படி|பற்றி)?\s*(ஆகுமா|எப்படி)\s*\??$/i;
+/** The lines a question rests on, newest first: itself, and what came before when it cannot stand alone. */
+function conversation(question, previous) {
+  if (!previous) return [question];
+  const bare = question.replace(when, ""),
+    // A short line that names only a crop, a day or a place takes its topic from the line before.
+    short =
+      question.trim().split(/\s+/).length <= 5 &&
+      Boolean(askedDay(question) || askedDistrict(question).district || askedProducts(question).length);
+  const leans = !route(bare).length && (followUp.test(question) || short);
+  return leans ? [question, ...previous.split("\n").reverse()] : [question];
+}
+const latest = (lines, read) => lines.reduce((found, line) => found ?? read(line), null);
 let active = false;
 async function localModel(messages, schema, tokens, request = fetch) {
   if (process.env.ASSISTANT_OLLAMA_ENABLED !== "true" || active) return null;
@@ -284,22 +305,26 @@ const noPrice = ({ product, failed }) =>
   failed
     ? {
         en: `Market prices for ${product} could not be loaded. Try again later. No other crop's price is shown in its place.`,
-        ta: `${product} சந்தை விலையைப் பெற முடியவில்லை. பிறகு முயலவும். அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
+        ta: `${tamilName(product)} சந்தை விலையைப் பெற முடியவில்லை. பிறகு முயலவும். அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
       }
     : {
         en: `No reported Tamil Nadu market price was found for ${product}. No other crop's price is shown in its place.`,
-        ta: `${product} க்குத் தமிழ்நாட்டில் அறிவிக்கப்பட்ட சந்தை விலை கிடைக்கவில்லை. அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
+        ta: `தமிழ்நாட்டில் ${tamilName(product)} விலை அறிக்கை கிடைக்கவில்லை. அதற்குப் பதிலாக வேறு பயிரின் விலை காட்டப்படவில்லை.`,
       };
 async function answer(
   { question, previous, language, farm, season, userId },
   { ask = localModel, run = tools, brief = run === tools ? require("./farmBrief").farmBrief : null } = {},
 ) {
-  const boundary = boundaries.find((b) => b.test.test(question)),
+  const lines = conversation(question, previous),
+    whole = [...lines].reverse().join(" ");
+  const boundary = boundaries.find((b) => b.test.test(question) || (lines.length > 1 && b.test.test(whole))),
     calculation = !boundary && calculate(question),
     draft = !boundary && !calculation ? diaryDraft(question) : null;
   const base = {
     language,
     generated_at: new Date().toISOString(),
+    // The page sends this back, so a chain of short questions keeps its subject.
+    context: [...lines].reverse().join("\n").slice(-500),
     farm: farm ? { id: String(farm._id), name: farm.farmName } : null,
     facts: [],
     findings: [],
@@ -309,7 +334,10 @@ async function answer(
   };
   if (calculation) return { ...base, mode: "calculation", facts: calculation };
   if (draft) return { ...base, mode: "draft", draft };
-  const routed = route(question);
+  const routed =
+    latest(lines, (line, own = route(lines.length > 1 ? line.replace(when, "") : line)) =>
+      own.length ? own : null,
+    ) || (askedDay(question) ? ["weather"] : []);
   // Plain keyword matches answer common questions at once; the model handles the rest.
   let usedModel = false;
   const viaModel = async () => {
@@ -318,8 +346,16 @@ async function answer(
     return picked || [];
   };
   const chosen = boundary ? boundary.tools : routed.length ? routed : await viaModel();
-  const asked = otherProducts(question, farm);
-  const usable = chosen.filter((n) => farm || farmless.has(n) || (asked.length && cropTools.has(n))),
+  const asked =
+      latest(lines, (line) => {
+        const { rest } = askedDistrict(line);
+        return askedProducts(rest).length ? otherProducts(line, farm) : null;
+      }) || [],
+    day = latest(lines, askedDay),
+    district = latest(lines, (line) => askedDistrict(line).district);
+  const usable = chosen.filter(
+      (n) => farm || farmless.has(n) || (asked.length && cropTools.has(n) && !needsField.has(n)),
+    ),
     needsFarm = chosen.length > 0 && !usable.length;
   const about = (name) => (asked.length && cropTools.has(name) ? asked : [null]);
   // The field's findings cover its own crop, so they would answer for the wrong product.
@@ -327,7 +363,9 @@ async function answer(
     ? []
     : explain(
         farm,
-        usable.filter((name) => name !== "market" || !asked.length),
+        usable.filter(
+          (name) => (name !== "market" || (!asked.length && !district)) && !(name === "weather" && day),
+        ),
         brief,
       );
   const results = await Promise.all(
@@ -339,7 +377,15 @@ async function answer(
           return {
             name,
             product,
-            facts: await run[name]({ farm: subject, season, userId, question, product }),
+            facts: await run[name]({
+              farm: subject,
+              season,
+              userId,
+              question: whole,
+              product,
+              day,
+              district,
+            }),
           };
         } catch {
           return { name, product, failed: true };
@@ -377,7 +423,8 @@ async function answer(
       mode: needsFarm ? "needs_farm" : chosen.length ? "no_records" : "out_of_scope",
       unavailable,
     };
-  const best = facts.length > 3 ? await pickFacts(question, previous, facts, ask) : null;
+  const best =
+    facts.length > 3 && !facts.some((f) => f.direct) ? await pickFacts(question, previous, facts, ask) : null;
   return {
     ...base,
     mode: usedModel || best ? "local_model" : "records",

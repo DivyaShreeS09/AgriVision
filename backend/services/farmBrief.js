@@ -154,15 +154,30 @@ function briefItems(assessment, { state = null } = {}) {
       clear: Math.round(ndvi.coverage * 100),
       cloudy: vegetation.cloudy_since || 0,
     };
-    const change = ndvi.change;
+    // Several small steps the same way count as one change; a single step must be large by itself.
+    const change =
+        ndvi.run && Math.abs(ndvi.run.difference) >= Math.abs(ndvi.change?.difference || 0)
+          ? ndvi.run
+          : ndvi.change,
+      harvest =
+        change &&
+        (assessment.lifecycle || [])
+          .flatMap((season) => season.recent_records || [])
+          .find((e) => e.kind === "harvest" && e.date >= change.previous_date && e.date <= ndvi.date),
+      context = {
+        images: change?.images || 2,
+        stage: assessment.crop_development?.stage || null,
+        harvested: harvest?.date || null,
+      };
     if (ndvi.status === "stale")
       add("image_old", "vegetation", "watch", values, vegetation.source, ndvi.date);
     else if (change && change.difference <= -0.1)
       add(
         "greenness_fell",
         "vegetation",
-        "act",
-        { ...values, from: ndvi.value - change.difference, since: change.previous_date },
+        // A drop is expected after a harvest or while the crop ripens.
+        context.harvested ? "info" : context.stage === "Late-season" ? "watch" : "act",
+        { ...values, ...context, from: ndvi.value - change.difference, since: change.previous_date },
         vegetation.source,
         ndvi.date,
       );
@@ -171,7 +186,7 @@ function briefItems(assessment, { state = null } = {}) {
         "greenness_rose",
         "vegetation",
         "ok",
-        { ...values, from: ndvi.value - change.difference, since: change.previous_date },
+        { ...values, ...context, from: ndvi.value - change.difference, since: change.previous_date },
         vegetation.source,
         ndvi.date,
       );

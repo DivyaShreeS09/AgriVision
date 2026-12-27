@@ -28,7 +28,7 @@ async function soilEvidence(farm) {
   ]);
   return { tests, modeled, rating_source: SOURCE, valid_days: TEST_VALID_DAYS };
 }
-async function suitability(farm, { sowingMonth, irrigated }, dependencies = {}) {
+async function suitability(farm, { sowingMonth, irrigated, waterMm }, dependencies = {}) {
   const request = dependencies.intelligence || intelligence;
   const [climate, evidence, last] = await Promise.all([
     request("/climatology", coordinatesOf(farm)).catch(() => null),
@@ -53,11 +53,17 @@ async function suitability(farm, { sowingMonth, irrigated }, dependencies = {}) 
   );
   const ph = test?.ph ?? modeled?.mean ?? null,
     phBasis = test ? "laboratory_report" : modeled ? "modeled_estimate" : "missing";
+  const phRange =
+    !test && Number.isFinite(modeled?.["Q0.05"]) && Number.isFinite(modeled?.["Q0.95"])
+      ? [modeled["Q0.05"], modeled["Q0.95"]]
+      : null;
   const previous = last?.crops?.[0]?.crop || null;
   return {
     status: "available",
     sowing_month: sowingMonth,
     irrigated,
+    water_mm: waterMm ?? null,
+    area_ha: farm.areaUnit === "hectares" && Number.isFinite(farm.area) ? farm.area : null,
     previous_crop: previous,
     previous_season: last ? { name: last.name, start_date: last.startDate } : null,
     climate: {
@@ -68,13 +74,30 @@ async function suitability(farm, { sowingMonth, irrigated }, dependencies = {}) 
       mean_temperature_c: climate.mean_temperature_c,
       rain_mm_per_day: climate.rain_mm_per_day,
     },
-    soil_ph: { value: ph, basis: phBasis, sample_date: test?.sampleDate || null },
+    soil_ph: { value: ph, basis: phBasis, range: phRange, sample_date: test?.sampleDate || null },
     reference: referenceInfo,
-    crops: assessSuitability({ climate, ph, phBasis, sowingMonth, irrigated, previousCrop: previous }),
+    crops: assessSuitability({
+      climate,
+      ph,
+      phBasis,
+      phRange,
+      sowingMonth,
+      irrigated,
+      waterMm,
+      previousCrop: previous,
+    }),
+    evidence: {
+      temperature: "climate_average",
+      rainfall: "climate_average",
+      ph: phBasis,
+      water_supply: !irrigated ? "rain_only" : waterMm ? "farmer_stated_amount" : "not_stated",
+      not_assessed: ["drainage", "salinity", "soil_depth", "variety", "pests", "water_rights"],
+    },
     limitations: [
       "Scores compare climate averages and soil pH with FAO crop limits. They are not yield or profit predictions.",
       "Variety, drainage, salinity, soil depth, pests and water rights are not included.",
-      "The score uses the weakest factor; crop duration is the middle of the published range.",
+      "The score uses the weakest factor. Its range covers the published crop duration and the soil map's pH interval, not every uncertainty.",
+      "Irrigation counts towards the score only when an amount is given. Water lost in channels, puddling and seepage is extra.",
     ],
   };
 }

@@ -42,6 +42,19 @@ function word(
     ) +
     " " +
     seen;
+  const stageName = v.stage
+    ? text(String(v.stage).toLowerCase(), translateScientific(language, String(v.stage)))
+    : "";
+  const compared =
+    Number(v.images) > 2
+      ? text(
+          `${n(v.images)} clear images in a row show the same direction.`,
+          `தொடர்ந்து ${n(v.images)} தெளிவான படங்கள் ஒரே திசையைக் காட்டுகின்றன.`,
+        )
+      : text(
+          "This compares two images. The next clear one will confirm it.",
+          "இது இரண்டு படங்களின் ஒப்பீடு. அடுத்த தெளிவான படம் இதை உறுதி செய்யும்.",
+        );
   const band =
     {
       dense: text("thick green cover", "அடர்ந்த பசுமை"),
@@ -173,11 +186,26 @@ function word(
           `The greenness score went from ${n(v.from, 2)} on ${day(v.since)} to ${n(v.value, 2)} on ${day(v.date)}.`,
           `பசுமை அளவு ${day(v.since)} அன்று ${n(v.from, 2)}; ${day(v.date)} அன்று ${n(v.value, 2)}.`,
         ),
-        why: text(
-          "A drop like this is normal near harvest. Earlier in the season it deserves a visit.",
-          "அறுவடை நெருங்கும்போது இது இயல்பு. பருவத்தின் தொடக்கத்தில் என்றால் நேரில் பார்க்க வேண்டும்.",
-        ),
-        limits: greenLimit,
+        why: v.harvested
+          ? text(
+              `You recorded a harvest on ${day(v.harvested)}, which can explain this drop.`,
+              `${day(v.harvested)} அன்று அறுவடை பதிவு செய்துள்ளீர்கள்; இந்தக் குறைவுக்கு அது காரணமாக இருக்கலாம்.`,
+            )
+          : v.stage === "Late-season"
+            ? text(
+                "By your planting date the crop is in its late season, when leaves normally turn yellow.",
+                "உங்கள் நடவுத் தேதிப்படி பயிர் இறுதிப் பருவத்தில் உள்ளது; அப்போது இலைகள் மஞ்சளாவது இயல்பு.",
+              )
+            : v.stage
+              ? text(
+                  `By your planting date the crop is in its ${stageName} stage, when it should be gaining or keeping its green. This deserves a visit.`,
+                  `உங்கள் நடவுத் தேதிப்படி பயிர் ${stageName} நிலையில் உள்ளது; அப்போது பசுமை கூட வேண்டும் அல்லது நிலைக்க வேண்டும். நேரில் பார்க்கவும்.`,
+                )
+              : text(
+                  "A drop like this is normal near harvest. Earlier in the season it deserves a visit.",
+                  "அறுவடை நெருங்கும்போது இது இயல்பு. பருவத்தின் தொடக்கத்தில் என்றால் நேரில் பார்க்க வேண்டும்.",
+                ),
+        limits: compared + " " + greenLimit,
         check: text(
           "Walk to the palest part of the field and look at leaves, soil moisture and pests.",
           "வயலில் வெளிறிய பகுதிக்குச் சென்று இலை, மண் ஈரம், பூச்சிகளைப் பார்க்கவும்.",
@@ -190,11 +218,17 @@ function word(
           `The greenness score went from ${n(v.from, 2)} on ${day(v.since)} to ${n(v.value, 2)} on ${day(v.date)}.`,
           `பசுமை அளவு ${day(v.since)} அன்று ${n(v.from, 2)}; ${day(v.date)} அன்று ${n(v.value, 2)}.`,
         ),
-        why: text(
-          "More green usually means the plants are growing and covering the soil.",
-          "பசுமை கூடினால் பொதுவாகப் பயிர் வளர்ந்து மண்ணை மூடுகிறது என்று பொருள்.",
-        ),
-        limits: greenLimit,
+        why:
+          v.stage === "Late-season"
+            ? text(
+                "By your planting date the crop should be ripening, so new green may be weeds, regrowth or a wrong date.",
+                "உங்கள் நடவுத் தேதிப்படி பயிர் முற்ற வேண்டும்; புதிய பசுமை களை, மறுவளர்ச்சி அல்லது தவறான தேதியாக இருக்கலாம்.",
+              )
+            : text(
+                "More green usually means the plants are growing and covering the soil.",
+                "பசுமை கூடினால் பொதுவாகப் பயிர் வளர்ந்து மண்ணை மூடுகிறது என்று பொருள்.",
+              ),
+        limits: compared + " " + greenLimit,
         check: text(
           "Check that the new growth is your crop and not weeds.",
           "புதிய வளர்ச்சி பயிர்தானா, களையா எனப் பார்க்கவும்.",

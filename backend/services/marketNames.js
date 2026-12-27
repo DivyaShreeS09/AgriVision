@@ -144,6 +144,17 @@ function askedProducts(question) {
 /** Names the feed does not spell differently pass through unchanged. */
 const productName = (value) => productIndex.get(key(value)) ?? String(value ?? "").trim();
 const districtName = (value) => districtIndex.get(key(value)) ?? String(value ?? "").trim();
+/** The product's Tamil name where the list above has one. */
+const tamilName = (value) =>
+  products[productName(value)]?.find((word) => /\p{Script=Tamil}/u.test(word)) ?? String(value ?? "").trim();
 /** The spelling people know, for display and for matching a farm's own district. */
 const officialDistrict = (value) => districts[districtName(value)]?.[0] ?? String(value ?? "").trim();
-module.exports = { askedProducts, saleName, productName, districtName, officialDistrict };
+module.exports = {
+  districtWords,
+  askedProducts,
+  saleName,
+  tamilName,
+  productName,
+  districtName,
+  officialDistrict,
+};

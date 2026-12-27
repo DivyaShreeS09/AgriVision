@@ -1,5 +1,6 @@
 services:
   frontend:
+    restart: unless-stopped
     image: agrivision-frontend:local
     init: true
     ports:
@@ -11,6 +12,7 @@ services:
     stop_grace_period: 70s
 
   backend:
+    restart: unless-stopped
     image: agrivision-backend:local
     init: true
     network_mode: "service:frontend"
@@ -33,6 +35,7 @@ services:
     stop_grace_period: 70s
 
   intelligence:
+    restart: unless-stopped
     image: agrivision-intelligence:local
     init: true
     network_mode: "service:frontend"
@@ -53,6 +56,7 @@ services:
     stop_grace_period: 70s
 
   mongodb:
+    restart: unless-stopped
     image: mongo:8.0
     volumes:
       - test_mongo_data:/data/db

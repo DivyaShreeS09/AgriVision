@@ -35,6 +35,12 @@ export default function RootLayout({
       });
   }, []);
   useEffect(() => {
+    // Wakes the free-tier services while the visitor is still reading or signing in.
+    fetch("/api/health").catch(() => {
+      /* Each page reports its own connection problems. */
+    });
+  }, []);
+  useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     if (!window.location.hash) main.current?.focus({ preventScroll: true });

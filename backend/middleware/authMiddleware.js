@@ -17,7 +17,7 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = await sessions.verify(token);
+    const decoded = sessions.decode(token);
 
     if (!decoded.id) {
       return res.status(401).json({
@@ -25,7 +25,8 @@ const protect = async (req, res, next) => {
       });
     }
 
-    const user = await User.findById(decoded.id).select("-password");
+    // Both reads must pass; running them together halves the wait on every signed-in request.
+    const [user] = await Promise.all([User.findById(decoded.id).select("-password"), sessions.verify(token)]);
 
     if (!user) {
       return res.status(401).json({

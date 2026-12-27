@@ -51,6 +51,59 @@ export function WeekAhead({ days, source, at }: { days: BriefDay[]; source?: str
 }
 
 /** The saved field checks with the farmer's decision beside each one. */
+const recordNames: Record<string, [string, string]> = {
+  activity: ["Field work", "களப் பணி"],
+  machinery: ["Machinery", "இயந்திரம்"],
+  planting: ["Planting", "விதைப்பு"],
+  transplanting: ["Transplanting", "நடவு"],
+  growth_stage: ["Growth stage", "வளர்ச்சி நிலை"],
+  irrigation: ["Irrigation", "நீர்ப்பாசனம்"],
+  input: ["Input use", "இடுபொருள்"],
+  labour: ["Labour", "கூலி வேலை"],
+  expense: ["Expense", "செலவு"],
+  harvest: ["Harvest", "அறுவடை"],
+  sale: ["Sale", "விற்பனை"],
+  receipt: ["Receipt", "வரவு"],
+  observation: ["Observation", "கள அவதானிப்பு"],
+  storage: ["Storage", "சேமிப்பு"],
+  loss: ["Loss", "இழப்பு"],
+  transport: ["Transport", "போக்குவரத்து"],
+  scouting: ["Pest check", "பூச்சி ஆய்வு"],
+};
+/** The farmer's own latest entries, beside the checks they answer. */
+export function RecentRecords({ brief }: { brief: Brief }) {
+  const { text } = useLanguage(),
+    day = useDay();
+  const rows = (brief.lifecycle ?? [])
+    .flatMap((season) => season.recent_records)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 3);
+  return (
+    <section>
+      <h2>{text("What you did last", "கடைசியாகச் செய்தவை")}</h2>
+      {rows.length ? (
+        <ul>
+          {rows.map((row) => (
+            <li key={row.event_id}>
+              <strong>{text(...(recordNames[row.kind] ?? [row.kind, row.kind]))}</strong> · {day(row.date)}
+              {row.note && <> · {row.note.slice(0, 80)}</>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          {text(
+            "Nothing recorded yet. Noting watering, inputs and harvest makes these findings fit your field.",
+            "இன்னும் பதிவு இல்லை. நீர் பாய்ச்சல், இடுபொருள், அறுவடையைப் பதிவு செய்தால் இத்தகவல்கள் உங்கள் வயலுக்குப் பொருந்தும்.",
+          )}
+        </p>
+      )}
+      <Link href="/farms#field-diary" className="vision-text-action">
+        {text("Record today's work", "இன்றைய வேலையைப் பதிவு செய்யவும்")}
+      </Link>
+    </section>
+  );
+}
 export function TodayChecks({
   farmId,
   plan,

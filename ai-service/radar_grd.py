@@ -10,7 +10,7 @@ import re
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
-from functools import lru_cache
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request
@@ -18,7 +18,7 @@ from urllib.request import Request
 import numpy as np
 import rasterio
 from providers import OPENER, ProviderUnavailable, fetch_json
-from pyproj import Transformer, network
+from pyproj import Transformer
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 from rasterio.transform import from_origin
@@ -35,6 +35,7 @@ STORAGE = "sentinel1euwest.blob.core.windows.net"
 ITEM = re.compile(r"S1[A-D]_IW_GRDH_1SDV_\d{8}T\d{6}_\d{8}T\d{6}_\d{6}_[0-9A-F]{6}")
 DEM_STORAGE = "copernicus-dem-30m.s3.eu-central-1.amazonaws.com"
 API = "https://planetarycomputer.microsoft.com/api/"
+GEOID = Path(__file__).parent / "reference" / "egm96-south-asia.tif"
 LOOKS = 3
 SPACING = 10
 
@@ -126,16 +127,13 @@ def range_shift(assumed_height, ground_height, incidence, spacing):
     return (assumed_height - ground_height) / np.tan(incidence) / spacing
 
 
-@lru_cache(maxsize=64)
 def geoid(lon, lat):
-    """Ellipsoidal height of mean sea level (EGM96), read from the PROJ public grid."""
-    network.set_network_enabled(True)
-    value = Transformer.from_crs("EPSG:4326+5773", "EPSG:4979", always_xy=True, only_best=True).transform(
-        lon, lat, 0
-    )[2]
-    if not math.isfinite(value) or abs(value) < 1e-9:
-        raise ValueError("Geoid grid unavailable; radar geolocation withheld")
-    return value
+    """Ellipsoidal height of mean sea level (EGM96). The grid ships with the service, so no download is needed."""
+    with rasterio.open(GEOID) as grid:
+        column, row = ~grid.transform * (lon, lat)
+        if not (0.5 <= column <= grid.width - 0.5 and 0.5 <= row <= grid.height - 0.5):
+            raise ValueError("Field is outside the bundled geoid grid; radar geolocation withheld")
+        return float(map_coordinates(grid.read(1), [[row - 0.5], [column - 0.5]], "float64", order=1)[0])
 
 
 def ellipsoid_heights(lon, lat, crs, affine, width, height):

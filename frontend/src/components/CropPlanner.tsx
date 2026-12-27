@@ -14,7 +14,10 @@ type Crop = {
   scientific_name: string;
   growth_days: number;
   score: number;
-  band: "good" | "marginal" | "poor" | "unknown";
+  score_range: [number, number];
+  rain_only_score: number;
+  verdict: "good" | "marginal" | "poor" | "conditional" | "incomplete";
+  water: { minimum_mm: number; need_mm: number; rain_mm: number; gap_mm: number; supplied_mm: number | null };
   limiting: string[];
   water_gap_mm: number;
   factors: {
@@ -28,6 +31,8 @@ type Result = {
   status: string;
   previous_crop: string | null;
   irrigated: boolean;
+  water_mm: number | null;
+  area_ha: number | null;
   sowing_month: number;
   soil_ph: { value: number | null; basis: string; sample_date: string | null };
   crops: Crop[];
@@ -92,21 +97,26 @@ const ratingNames: Record<string, [string, string]> = {
   critical_sensitive_crops: ["Can affect sensitive crops", "உணர்திறன் பயிர்களைப் பாதிக்கலாம்"],
   injurious: ["Harmful to most crops", "பெரும்பாலான பயிர்களுக்குத் தீங்கு"],
 };
-const bands: Record<Crop["band"], [string, string]> = {
+const verdicts: Record<Crop["verdict"], [string, string]> = {
   good: ["Good match", "நல்ல பொருத்தம்"],
   marginal: ["Partial match", "ஓரளவு பொருத்தம்"],
   poor: ["Poor match", "குறைந்த பொருத்தம்"],
-  unknown: ["Not known", "தெரியவில்லை"],
+  conditional: ["Only with enough water", "போதிய நீர் இருந்தால் மட்டும்"],
+  incomplete: ["Soil not checked", "மண் சரிபார்க்கப்படவில்லை"],
 };
 const thisMonth = () =>
   Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", month: "numeric" }).format(new Date()));
+
+/** The soil map and variety lengths leave room for a poor match. */
+const unsure = (c: { score_range: number[] }) => c.score_range[0] < 40;
 
 export function CropSuitability({ farmId, crop }: { farmId: string; crop?: string }) {
   const { text, language } = useLanguage(),
     [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [all, setAll] = useState(false);
+    [all, setAll] = useState(false),
+    [water, setWater] = useState("rain");
   const months = Array.from({ length: 12 }, (_, i) =>
     new Intl.DateTimeFormat(language === "ta" ? "ta-IN" : "en-IN", { month: "long", timeZone: "UTC" }).format(
       new Date(Date.UTC(2026, i, 1)),
@@ -154,7 +164,11 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
     try {
       const r = await backendApi.post<{ data: Result & { reason?: string } }>(
         `/planning/farms/${farmId}/suitability`,
-        { sowingMonth: Number(f.get("month")), irrigated: f.get("irrigated") === "yes" },
+        {
+          sowingMonth: Number(f.get("month")),
+          irrigated: water !== "rain",
+          ...(water === "amount" ? { waterMm: Number(f.get("waterMm")) } : {}),
+        },
       );
       if (r.data.data.status !== "available") {
         setResult(null);
@@ -184,7 +198,7 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
           )}
         </p>
       </div>
-      <form onSubmit={run} className="grid items-end gap-4 sm:grid-cols-3">
+      <form onSubmit={run} className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label>
           {text("Sowing month", "விதைப்பு மாதம்")}
           <select name="month" defaultValue={thisMonth()} className={fieldClass}>
@@ -196,12 +210,36 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
           </select>
         </label>
         <label>
-          {text("Can you irrigate all season?", "பருவம் முழுவதும் பாசனம் செய்ய முடியுமா?")}
-          <select name="irrigated" className={fieldClass}>
-            <option value="no">{text("No, rain only", "இல்லை, மழை மட்டும்")}</option>
-            <option value="yes">{text("Yes", "ஆம்")}</option>
+          {text("Water for the season", "பருவத்துக்கான நீர்")}
+          <select value={water} onChange={(e) => setWater(e.target.value)} className={fieldClass}>
+            <option value="rain">{text("Rain only", "மழை மட்டும்")}</option>
+            <option value="unknown">
+              {text("I can irrigate, amount not known", "பாசனம் உண்டு, அளவு தெரியாது")}
+            </option>
+            <option value="amount">{text("I know how much I can give", "தர முடிந்த அளவு தெரியும்")}</option>
           </select>
         </label>
+        {water === "amount" && (
+          <label>
+            {text("Irrigation in the season (mm)", "பருவத்தில் பாசன நீர் (மி.மீ.)")}
+            <input
+              name="waterMm"
+              type="number"
+              inputMode="decimal"
+              min={1}
+              max={5000}
+              required
+              aria-describedby="water-help"
+              className={fieldClass}
+            />
+            <small id="water-help">
+              {text(
+                "Depth over the whole field. 100 mm is about 4 lakh litres per acre.",
+                "வயல் முழுவதும் நிற்கும் நீரின் உயரம். 100 மி.மீ. = ஏக்கருக்குச் சுமார் 4 லட்சம் லிட்டர்.",
+              )}
+            </small>
+          </label>
+        )}
         <button className={actionClass} disabled={busy}>
           {text("Compare crops", "பயிர்களை ஒப்பிடவும்")}
         </button>
@@ -211,26 +249,26 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
         <div aria-live="polite" className="space-y-4">
           {top && (
             <p className="vision-fit-lead">
-              {!top.score && !result.irrigated
+              {top.verdict === "poor"
                 ? text(
-                    `No listed crop suits rain alone when sown in ${months[result.sowing_month - 1]}. If you can irrigate, choose Yes and compare again, or try another month.`,
-                    `${months[result.sowing_month - 1]} மாதத்தில் மழையை மட்டும் நம்பி விதைக்கப் பட்டியலில் எந்தப் பயிரும் பொருந்தவில்லை. பாசனம் இருந்தால் "ஆம்" எனத் தேர்ந்தெடுத்து மீண்டும் ஒப்பிடவும், அல்லது வேறு மாதத்தைப் பார்க்கவும்.`,
+                    `No listed crop is a good match with this water when sown in ${months[result.sowing_month - 1]}. Try another month${result.irrigated ? "" : ", or choose irrigation if you have it"}.`,
+                    `${months[result.sowing_month - 1]} மாத விதைப்புக்கு இந்த நீர் அளவில் பட்டியலில் உள்ள எந்தப் பயிரும் நன்கு பொருந்தவில்லை. வேறு மாதத்தைப் பார்க்கவும்${result.irrigated ? "" : "; பாசனம் இருந்தால் அதைத் தேர்ந்தெடுக்கவும்"}.`,
                   )
-                : text(
-                    `${name(top)} fits this field's climate best for ${months[result.sowing_month - 1]}.`,
-                    `${months[result.sowing_month - 1]} மாதத்தில் இந்த வயலின் காலநிலைக்கு ${name(top)} அதிகம் பொருந்துகிறது.`,
-                  )}{" "}
-              {own &&
-                own !== top &&
-                (own.limiting.length
+                : top.verdict === "conditional"
                   ? text(
-                      `Your crop, ${name(own)}, scores ${own.score}. It is held back by ${own.limiting.map((k) => limits[k]).join(" and ")}.`,
-                      `உங்கள் பயிர் ${name(own)}: ${own.score} மதிப்பெண். கட்டுப்படுத்துவது ${own.limiting.map((k) => limits[k]).join(", ")}.`,
+                      `${name(top)} suits the climate in ${months[result.sowing_month - 1]}, but only if you can give about ${top.water.gap_mm} mm of water beyond average rain.`,
+                      `${months[result.sowing_month - 1]} மாதக் காலநிலைக்கு ${name(top)} பொருந்தும்; ஆனால் சராசரி மழைக்கு மேல் சுமார் ${top.water.gap_mm} மி.மீ. நீர் தர முடிந்தால் மட்டுமே.`,
                     )
                   : text(
-                      `Your crop, ${name(own)}, scores ${own.score}.`,
-                      `உங்கள் பயிர் ${name(own)}: ${own.score} மதிப்பெண்.`,
-                    ))}
+                      `${name(top)} is the closest match for ${months[result.sowing_month - 1]} among the factors checked.`,
+                      `சரிபார்த்த காரணிகளில் ${months[result.sowing_month - 1]} மாதத்துக்கு ${name(top)} அதிகம் பொருந்துகிறது.`,
+                    )}{" "}
+              {own &&
+                own !== top &&
+                text(
+                  `Your crop, ${name(own)}: ${verdicts[own.verdict][0].toLowerCase()}${own.limiting.length ? `, held back by ${own.limiting.map((k) => limits[k]).join(" and ")}` : ""}.`,
+                  `உங்கள் பயிர் ${name(own)}: ${verdicts[own.verdict][1]}${own.limiting.length ? `; கட்டுப்படுத்துவது ${own.limiting.map((k) => limits[k]).join(", ")}` : ""}.`,
+                )}
             </p>
           )}
           <p className="text-sm">
@@ -251,38 +289,63 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
           </p>
           <ol className="vision-fit">
             {(all ? result.crops : result.crops.slice(0, 6)).map((c) => (
-              <li key={c.key} data-band={c.band}>
+              <li key={c.key} data-band={c.verdict}>
                 <div className="vision-fit-head">
                   <strong>{name(c)}</strong>
                   <span
                     className="vision-tag"
-                    data-tone={c.band === "good" ? "live" : c.band === "marginal" ? "soon" : undefined}
+                    data-tone={
+                      c.verdict === "good" && !unsure(c) ? "live" : c.verdict === "poor" ? undefined : "soon"
+                    }
                   >
-                    {text(...bands[c.band])}
+                    {c.verdict === "good" && unsure(c)
+                      ? text("Possible match", "பொருந்தலாம்")
+                      : text(...verdicts[c.verdict])}
                   </span>
-                  <b>
-                    {c.score}
-                    <small>/100</small>
-                  </b>
+                  {c.verdict === "conditional" ? (
+                    <b>
+                      {c.water.gap_mm}
+                      <small> {text("mm needed", "மி.மீ. தேவை")}</small>
+                    </b>
+                  ) : (
+                    <b>
+                      {c.score_range[0] === c.score_range[1] ? c.score : c.score_range.join("–")}
+                      <small>/100</small>
+                    </b>
+                  )}
                 </div>
                 <div className="vision-fit-track" aria-hidden="true">
-                  <i style={{ width: c.score + "%" }} />
+                  <i style={{ width: (c.verdict === "conditional" ? c.rain_only_score : c.score) + "%" }} />
                 </div>
                 <ul className="vision-fit-reasons">
                   {[
                     c.limiting.length
                       ? text("Limited by ", "கட்டுப்படுத்துவது: ") + c.limiting.map((k) => limits[k]).join(", ")
-                      : text(
-                          "Within the best range for the known factors",
-                          "தெரிந்த காரணிகளில் சிறந்த வரம்பிற்குள் உள்ளது",
+                      : c.factors.ph.value !== null &&
+                        text(
+                          "Temperature and soil pH are in the best range",
+                          "வெப்பநிலையும் மண் pH அளவும் சிறந்த வரம்பில் உள்ளன",
                         ),
+                    (c.verdict === "good" || c.verdict === "marginal") &&
+                      unsure(c) &&
+                      text(
+                        "Not certain: your real soil or variety could make this a poor match",
+                        "உறுதியில்லை: உண்மையான மண் அல்லது ரகத்தைப் பொறுத்து பொருந்தாமலும் போகலாம்",
+                      ),
                     c.factors.ph.value === null && text("Soil not checked", "மண் சரிபார்க்கப்படவில்லை"),
                     rotation(c),
-                    c.water_gap_mm > 0 &&
+                    c.water.gap_mm > 0 &&
                       text(
-                        `About ${c.water_gap_mm} mm more water than average rain`,
-                        `சராசரி மழையைவிடச் சுமார் ${c.water_gap_mm} மி.மீ. கூடுதல் நீர் தேவை`,
+                        `Does best with ${c.water.need_mm} mm in the season; average rain gives ${c.water.rain_mm} mm`,
+                        `பருவத்தில் ${c.water.need_mm} மி.மீ. நீர் சிறந்தது; சராசரி மழை தருவது ${c.water.rain_mm} மி.மீ.`,
                       ),
+                    c.verdict === "conditional" &&
+                      (c.rain_only_score < 40
+                        ? text("Poor match on rain alone", "மழையை மட்டும் நம்பினால் பொருந்தாது")
+                        : text(
+                            `${c.rain_only_score}/100 on rain alone`,
+                            `மழை மட்டும் என்றால் ${c.rain_only_score}/100`,
+                          )),
                   ]
                     .filter(Boolean)
                     .map((reason) => (
@@ -305,6 +368,20 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
                       <dd>
                         {c.factors.rainfall.season_mm} mm · {text("best", "சிறந்தது")}{" "}
                         {c.factors.rainfall.range[1]}–{c.factors.rainfall.range[2]} mm
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{text("Extra water needed", "கூடுதல் நீர்த் தேவை")}</dt>
+                      <dd>
+                        {c.water.gap_mm} mm
+                        {result.area_ha
+                          ? ` · ${Math.round(c.water.gap_mm * 10 * result.area_ha).toLocaleString("en-IN")} ${text("m³ for this field", "கன மீட்டர் (இந்த வயலுக்கு)")}`
+                          : ""}
+                        {" · "}
+                        {text(
+                          `can survive on ${c.water.minimum_mm} mm`,
+                          `குறைந்தபட்சம் ${c.water.minimum_mm} மி.மீ. தேவை`,
+                        )}
                       </dd>
                     </div>
                     <div>
@@ -331,8 +408,8 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
           </button>
           <p className="text-xs text-muted-foreground">
             {text(
-              "The weakest factor sets the score. Variety, drainage, salinity, pests, prices and water rights are not included. Check with your agriculture officer before changing crops.",
-              "மிகக் குறைந்த காரணியே மதிப்பெண்ணைத் தீர்மானிக்கிறது. ரகம், வடிகால், உப்புத்தன்மை, பூச்சி, விலை, நீர் உரிமை சேர்க்கப்படவில்லை. பயிரை மாற்றும் முன் வேளாண் அலுவலரிடம் கேட்கவும்.",
+              "The weakest factor sets the score. A range covers short and long varieties and the soil map's uncertainty. Water lost in channels and seepage is extra. Drainage, salinity, pests, prices and water rights are not included. Check with your agriculture officer before changing crops.",
+              "மிகக் குறைந்த காரணியே மதிப்பெண்ணைத் தீர்மானிக்கிறது. வரம்பு என்பது குறுகிய, நீண்ட கால ரகங்களையும் மண் வரைபடத்தின் நிச்சயமின்மையையும் குறிக்கும். வாய்க்காலிலும் கசிவிலும் இழக்கும் நீர் தனி. வடிகால், உப்புத்தன்மை, பூச்சி, விலை, நீர் உரிமை சேர்க்கப்படவில்லை. பயிரை மாற்றும் முன் வேளாண் அலுவலரிடம் கேட்கவும்.",
             )}{" "}
             <a
               className="underline"

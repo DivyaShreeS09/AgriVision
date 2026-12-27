@@ -1994,7 +1994,10 @@ p.vision-tag {
   border-radius: 4px;
   background: var(--data-1);
 }
-.vision-fit [data-band="marginal"] .vision-fit-track i {
+.vision-fit
+  :is([data-band="marginal"], [data-band="conditional"], [data-band="incomplete"])
+  .vision-fit-track
+  i {
   background: var(--data-2);
 }
 .vision-fit [data-band="poor"] .vision-fit-track i {

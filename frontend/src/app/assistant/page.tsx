@@ -28,6 +28,7 @@ type Answer = {
   unavailable: { tool: string; reason: string }[];
   draft: { kind: string; date: string; note: string } | null;
   farm: { id: string; name: string } | null;
+  context?: string;
 };
 type Turn = { id: string; question: string; answer?: Answer; error?: string };
 type Season = { _id: string; name: string; status: string; startDate: string };
@@ -49,6 +50,8 @@ const tools: Record<string, [string, string]> = {
   water: ["crop water estimate", "பயிர் நீர் மதிப்பீடு"],
   soil: ["soil information", "மண் தகவல்"],
   accounts: ["farm accounts", "பண்ணைக் கணக்குகள்"],
+  stage: ["planting date and crop stage", "நடவுத் தேதி, பயிர் நிலை"],
+  storage: ["storage guide", "சேமிப்பு வழிகாட்டி"],
   diary: ["diary entries", "நாட்குறிப்புப் பதிவுகள்"],
   seasons: ["past seasons", "முந்தைய பருவங்கள்"],
   sensors: ["sensor readings", "உணரி அளவீடுகள்"],
@@ -159,7 +162,8 @@ export default function Assistant() {
     const q = value.trim();
     if (q.length < 2 || busy) return;
     const id = crypto.randomUUID(),
-      previous = turns.at(-1)?.question;
+      last = turns.at(-1),
+      previous = last?.answer?.context ?? last?.question;
     setTurns((t) => [...t, { id, question: q }]);
     setQuestion("");
     setBusy(true);

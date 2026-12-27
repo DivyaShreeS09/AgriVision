@@ -170,7 +170,16 @@ router.post(
 );
 router.post(
   "/farms/:farmId/suitability",
-  validate(z.object({ sowingMonth: z.number().int().min(1).max(12), irrigated: z.boolean() }).strict()),
+  validate(
+    z
+      .object({
+        sowingMonth: z.number().int().min(1).max(12),
+        irrigated: z.boolean(),
+        waterMm: z.number().positive().max(5000).optional(),
+      })
+      .strict()
+      .refine((v) => v.irrigated || !v.waterMm, "Water can be entered only with irrigation"),
+  ),
   async (req, res, next) => {
     try {
       res.json({ success: true, data: await planning.suitability(req.farm, req.body) });

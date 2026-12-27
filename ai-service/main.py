@@ -179,6 +179,7 @@ def satellite_search(data: SatelliteSearch):
         "observations": [metadata(item, data.sensor) for item in items],
         "truncated": truncated,
         "reason": None if items else "No matching acquisitions in the searched catalogue pages.",
+        **({} if items else {"reason_code": "no_matching_scenes"}),
         "limitations": "Catalogue footprint and scene cloud cover are estimates; processing measures valid farm-level pixels."
         + (" The search was incomplete; narrow the date range." if truncated else ""),
     }

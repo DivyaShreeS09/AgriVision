@@ -12,7 +12,8 @@ import mongoose from "../../backend/node_modules/mongoose/index.js";
 
 const name = "agrivision_test_" + randomBytes(8).toString("hex");
 const mongo = "mongodb://127.0.0.1:27017/" + name;
-const origin = "http://localhost:3100";
+const uiPort = process.env.E2E_PORT || "3100";
+const origin = "http://localhost:" + uiPort;
 const backend = "http://127.0.0.1:5101";
 const secret = randomBytes(32).toString("hex");
 const scienceKey = randomBytes(32).toString("hex");
@@ -737,7 +738,7 @@ async function test() {
   await ready(backend + "/health", api);
   const ui = start(
     "node_modules/next/dist/bin/next",
-    ["dev", "--port", "3100", "--hostname", "127.0.0.1"],
+    ["dev", "--port", uiPort, "--hostname", "127.0.0.1"],
     path.join(root, "frontend"),
     {
       BACKEND_INTERNAL_URL: backend,
@@ -747,7 +748,7 @@ async function test() {
       NEXT_TELEMETRY_DISABLED: "1",
     },
   );
-  await ready("http://127.0.0.1:3100/login", ui);
+  await ready(`http://127.0.0.1:${uiPort}/login`, ui);
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   try {
     const page = await browser.newPage({

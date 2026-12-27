@@ -5,6 +5,7 @@ import sqlite3
 import threading
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime, timedelta, timezone
 from http.client import HTTPException
@@ -37,6 +38,7 @@ ALLOWED = {
 }
 SOIL_LOCK = threading.Lock()
 SOIL_SPACING = 13
+LOOKBACK_DAYS = 14
 soil_last = float("-inf")
 
 
@@ -496,7 +498,14 @@ def commodity_official(state="Tamil Nadu", commodity=None, offset=0):
 
 
 def commodity_mandi(
-    state="Tamil Nadu", commodity=None, offset=0, district=None, observed_date=None, *, coverage_only=False
+    state="Tamil Nadu",
+    commodity=None,
+    offset=0,
+    district=None,
+    observed_date=None,
+    *,
+    coverage_only=False,
+    ttl=1800,
 ):
     if offset < 0 or offset >= 1000:
         raise ProviderUnavailable("Unsupported Mandi result offset")
@@ -512,7 +521,7 @@ def commodity_mandi(
 
     payload, freshness = fetch_json(
         "https://api.dharun.dev/v1/mandi?" + urlencode(params),
-        ttl=1800,
+        ttl=ttl,
         timeout=7,
         attempts=1 if coverage_only else 2,
         provenance=True,
@@ -613,6 +622,8 @@ def commodity(
 
     if provider == "mandi":
         result = commodity_mandi(state, commodity, offset, district, observed_date)
+        if commodity and not observed_date and not result.get("provider_total") and not result["records"]:
+            result = latest_reported_day(result, state, commodity, offset, district)
         if (
             check_coverage
             and district
@@ -624,6 +635,27 @@ def commodity(
         return result
 
     raise ProviderUnavailable("Unknown commodity provider")
+
+
+def latest_reported_day(empty, state, commodity, offset, district):
+    """Without a date the feed answers for today only, and paddy markets do not report at weekends."""
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+
+    def day(ago):
+        try:
+            return commodity_mandi(
+                state, commodity, offset, district, (today - timedelta(days=ago)).isoformat(), ttl=21600
+            )
+        except ProviderUnavailable:
+            return empty
+
+    with ThreadPoolExecutor(4) as pool:
+        for start in range(1, LOOKBACK_DAYS + 1, 4):
+            days = range(start, min(start + 4, LOOKBACK_DAYS + 1))
+            for result in pool.map(day, days):
+                if result["records"]:
+                    return result
+    return empty
 
 
 def district_market_coverage(exact, state, district, commodity, observed_date):

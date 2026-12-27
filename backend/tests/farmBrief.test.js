@@ -75,6 +75,38 @@ test("Greenness findings follow the same-sensor change and image age", () => {
   assert.ok(codes({ vegetation: image({ status: "stale", age_days: 31 }) }).includes("image_old"));
 });
 
+test("A greenness change is read with the crop stage, a recorded harvest and the images before it", () => {
+  const found = (ndvi, extra) =>
+    briefItems({
+      sources: {
+        vegetation: {
+          status: "available",
+          evidence: {
+            ndvi: {
+              status: "available",
+              value: 0.5,
+              coverage: 0.9,
+              date: "2026-12-14",
+              age_days: 3,
+              ...ndvi,
+            },
+          },
+        },
+      },
+      ...extra,
+    }).find((item) => item.category === "vegetation");
+  const change = { previous_date: "2026-12-04", difference: -0.12 },
+    harvest = [{ recent_records: [{ kind: "harvest", date: "2026-12-10" }] }];
+  assert.equal(found({ change }).tone, "act");
+  assert.equal(found({ change }, { crop_development: { stage: "Development" } }).tone, "act");
+  assert.equal(found({ change }, { crop_development: { stage: "Late-season" } }).tone, "watch");
+  assert.equal(found({ change }, { lifecycle: harvest }).values.harvested, "2026-12-10");
+  // Two small steps the same way are one real change.
+  const run = { previous_date: "2026-11-24", difference: -0.14, images: 3 },
+    slow = found({ change: { ...change, difference: -0.07 }, run });
+  assert.deepEqual([slow.code, slow.values.images, slow.values.since], ["greenness_fell", 3, "2026-11-24"]);
+});
+
 test("A price elsewhere is compared only for the same day, variety and grade", () => {
   const market = {
     status: "available",

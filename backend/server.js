@@ -112,7 +112,20 @@ app.get("/", (req, res) => {
   res.send("AgriVision Backend API Running");
 });
 
-app.get("/health", (req, res) => {
+/** Free hosting stops idle services. A visitor opening the site starts both before they are needed. */
+let sciencePinged = 0;
+function wakeScience() {
+  if (Date.now() - sciencePinged < 60000) return;
+  sciencePinged = Date.now();
+  fetch(new URL("/health", process.env.INTELLIGENCE_URL || "http://127.0.0.1:8000"), {
+    redirect: "error",
+    signal: AbortSignal.timeout(60000),
+  })
+    .then((response) => response.body?.cancel())
+    .catch(() => {});
+}
+app.get(["/health", "/api/health"], (req, res) => {
+  if (req.path === "/api/health") wakeScience();
   const ready = mongoose.connection.readyState === 1;
 
   res.status(ready ? 200 : 503).json({

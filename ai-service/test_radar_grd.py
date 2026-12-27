@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 
 import numpy as np
-from radar_grd import ITEM, Geolocation, calibrate, multilook, range_shift
+from radar_grd import ITEM, Geolocation, calibrate, geoid, multilook, range_shift
 
 
 def vectors(tag, value, first, last):
@@ -48,6 +48,13 @@ class GrdTests(unittest.TestCase):
         # 100 m below the assumed surface at 45 degrees: 100 m, ten 10 m pixels.
         self.assertAlmostEqual(range_shift(150, 50, np.pi / 4, 10), 10)
         self.assertLess(range_shift(50, 150, np.pi / 4, 10), 0)
+
+    def test_geoid_needs_no_download_and_refuses_places_outside_its_grid(self):
+        # Reference values from PROJ's own EGM96 transform.
+        self.assertAlmostEqual(geoid(79.9, 12.7), -91.7359, 3)
+        self.assertAlmostEqual(geoid(80.27, 13.08), geoid(80.2701, 13.0801), 2)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            geoid(0, 50)
 
     def test_multilook_ignores_nodata(self):
         valid = np.ones((5, 5), bool)

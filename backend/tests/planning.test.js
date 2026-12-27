@@ -101,6 +101,28 @@ test("suitability uses the weakest known factor and never hides a missing one", 
   assert.ok(wet.score > dry.score);
   assert.equal(wet.factors.ph.score, null);
   assert.ok(wet.water_gap_mm > 0);
+  // "I can irrigate" is a condition to meet, not proof of enough water.
+  assert.equal(wet.verdict, "conditional");
+  assert.equal(wet.rain_only_score, 0);
+  const fields = (extra) =>
+    assessSuitability({
+      climate,
+      ph: 6,
+      phBasis: "modeled_estimate",
+      sowingMonth: 12,
+      irrigated: true,
+      ...extra,
+    });
+  const rice26 = (extra) => fields(extra).find((c) => c.key === "rice");
+  const some = rice26({ waterMm: wet.water.minimum_mm + 100 });
+  assert.equal(some.conditional, false);
+  assert.ok(some.score > 0 && some.score < 40);
+  assert.equal(some.verdict, "poor");
+  assert.deepEqual(some.limiting, ["rainfall"]);
+  assert.equal(rice26({ waterMm: 5000 }).verdict, "good");
+  assert.equal(rice26({ waterMm: 5000, ph: null }).verdict, "incomplete");
+  const unsure = rice26({ waterMm: 5000, phRange: [4, 8.5] });
+  assert.ok(unsure.score_range[0] < unsure.score && unsure.score_range[1] >= unsure.score);
   const rice = requirement("Paddy");
   assert.equal(rotation(rice, "rice").status, "repeat");
   assert.equal(rotation(rice, "maize").status, "same_family");
@@ -177,7 +199,9 @@ test("district yield history uses official names, names a former district and ne
   const trichy = yieldHistory("Paddy", "Trichy");
   assert.equal(trichy.recorded_district, "Tiruchirappalli");
   assert.ok(trichy.low <= trichy.median && trichy.median <= trichy.high && trichy.milled);
-  assert.equal(yieldHistory("rice", "Tenkasi").recorded_district, "Tirunelveli");
-  assert.equal(yieldHistory("rice", "Tiruppur").status, "unavailable");
+  assert.equal(yieldHistory("rice", "Tenkasi").recorded_district, "Tenkasi");
+  assert.ok(yieldHistory("Black gram", "Thanjavur").median > 0);
+  assert.equal(trichy.period[1], 2024);
+  assert.equal(yieldHistory("rice", "Chennai").status, "unavailable");
   assert.equal(yieldHistory("tomato", "Madurai").status, "unavailable");
 });

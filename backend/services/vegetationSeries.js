@@ -57,6 +57,16 @@ function describeSeries(points) {
     latest = points.at(-1),
     prior = points.at(-2);
   const elapsed = latest && first ? (+latest.time - +first.time) / day : 0;
+  // Clear images in a row that all moved the same way, within the 45 days in which images are compared.
+  let start = points.length - 1;
+  const direction = prior ? Math.sign(latest.value - prior.value) : 0;
+  while (
+    direction &&
+    start > 0 &&
+    Math.sign(points[start].value - points[start - 1].value) === direction &&
+    +latest.time - +points[start - 1].time <= 45 * day
+  )
+    start--;
   const slopes = [];
   if (points.length >= 6 && elapsed >= 60) {
     for (let i = 0; i < points.length; i++) {
@@ -87,6 +97,14 @@ function describeSeries(points) {
         }
       : null,
     change: prior ? { previous_date: prior.date, difference: latest.value - prior.value } : null,
+    run:
+      points.length - start >= 3
+        ? {
+            previous_date: points[start].date,
+            difference: latest.value - points[start].value,
+            images: points.length - start,
+          }
+        : null,
     median_slope_per_30_days: slopes.length ? median(slopes) : null,
     calendar_reference:
       matched.length >= 6 && referenceYears.size >= 2

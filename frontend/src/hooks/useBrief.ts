@@ -53,6 +53,7 @@ export type Brief = {
   plan: BriefPlan | null;
   tasks: { _id: string; title: string; deadline?: string; status: string }[];
   crop_development?: { stage: string | null; planting_date: string } | null;
+  lifecycle?: { recent_records: { event_id: string; kind: string; date: string; note?: string }[] }[];
   crop_water?: { status: string; rainfall_minus_crop_et_mm?: number };
   findings?: { title: string; category: string }[];
   uncertainty?: { crop_context_withheld: boolean };

@@ -26,8 +26,8 @@ const goals = [
     2,
     "Zero Hunger",
     "பசியின்மை",
-    "Crop calendars, field monitoring and the 2014 yield reference support seasonal planning.",
-    "பயிர் நாட்காட்டி, வயல் கண்காணிப்பு மற்றும் 2014 மகசூல் குறிப்பு பருவத் திட்டமிடலுக்கு உதவுகின்றன.",
+    "Crop calendars, field monitoring and past district yields support seasonal planning.",
+    "பயிர் நாட்காட்டி, வயல் கண்காணிப்பு மற்றும் மாவட்டத்தின் கடந்தகால மகசூல் பருவத் திட்டமிடலுக்கு உதவுகின்றன.",
     "/monitoring",
   ],
   [

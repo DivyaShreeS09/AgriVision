@@ -66,6 +66,7 @@ function satelliteEvidence(rows, sensor = "sentinel-2", now = new Date()) {
       observations: series.observations,
       processing_method: series.processing_method,
       change: age <= 30 && gap !== null && gap > 0 && gap <= 45 ? { ...change, gap_days: gap } : null,
+      run: age <= 30 ? series.run : null,
     };
   }
 

@@ -63,7 +63,12 @@ async function persistentRequest(path, body, fetcher) {
   const source = sourceFor(path);
   if (!source || mongoose.connection.readyState !== 1) return fetcher(path, body);
   // Indian date partitions prevent yesterday's forecast becoming today's evidence.
-  const hash = requestHash({ path, body: body || null, calendar: indianDate(new Date()) });
+  // Soil maps and long-term averages have no day, so they are not fetched again every morning.
+  const hash = requestHash({
+    path,
+    body: body || null,
+    ...(source.undated ? {} : { calendar: indianDate(new Date()) }),
+  });
   if (inFlight.has(hash)) return inFlight.get(hash);
   if (inFlight.size >= 32)
     return {
@@ -114,7 +119,7 @@ async function persistentRequest(path, body, fetcher) {
         ).catch(() => {});
       return savedFallback(row, result.reason_code) || result;
     }
-    await recordSourceState(source);
+    void recordSourceState(source);
     const serialized = JSON.stringify(result),
       bytes = Buffer.byteLength(serialized);
     if (bytes > 524288) return result;
@@ -135,7 +140,7 @@ async function persistentRequest(path, body, fetcher) {
     };
     try {
       // Unique slots enforce a cross-process ceiling:128*512KiB=64MiB payload.
-      await Snapshot.deleteMany({ retainUntil: { $lt: now } });
+      void Snapshot.deleteMany({ retainUntil: { $lt: now } }).catch(() => {});
       if (row?.slot) document.slot = row.slot;
       else {
         const used = new Set(

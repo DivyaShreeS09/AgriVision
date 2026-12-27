@@ -86,12 +86,12 @@ flowchart TD
 | Module | Capabilities |
 |---|---|
 | Farm Management | Interactive maps, field boundaries, area calculation and crop profiles |
-| Satellite Intelligence | Sentinel-2 and Landsat observations, spectral indices and temporal comparisons |
+| Satellite Intelligence | Sentinel-2 and Landsat observations, Sentinel-1 radar, spectral indices and temporal comparisons |
 | Crop Intelligence | Seasonal crop calendars, planting profiles and vegetation trends |
 | Climate Intelligence | Weather forecasts, historical climate comparisons and rainfall context |
 | Soil Intelligence | Soil properties, texture classification and uncertainty |
 | Water Intelligence | Rainfall, evapotranspiration and crop-water balance analysis |
-| Yield Intelligence | Historical regional yield estimation and model validation |
+| Yield Intelligence | Recorded district yields for 2015–2024 and yield-model testing |
 | Farm Digital Twin | Evidence snapshots, farmer notes and adaptive action plans |
 | Market Intelligence | Dated commodity prices, historical arrivals and market comparisons |
 | Agricultural Marketplace | Listings, buyer matching, reservations and auctions |
@@ -150,6 +150,7 @@ AgriVision processes genuine publicly accessible satellite acquisitions rather t
 |---|---|
 | Sentinel-2 | High-resolution vegetation and environmental monitoring |
 | Landsat | Historical and multi-temporal land observation |
+| Sentinel-1 | Cloud-independent radar backscatter for a field, calibrated and terrain-height corrected |
 
 ### Supported spectral indices
 
@@ -265,6 +266,7 @@ Soil information is retrieved from ISRIC SoilGrids.
 - Soil organic carbon.
 - Soil texture classification.
 - Property uncertainty intervals.
+- A 250 m map grid, which is wider than most fields.
 
 The platform distinguishes modeled soil estimates from directly measured soil samples and does not fabricate values when provider coverage is unavailable.
 
@@ -279,6 +281,7 @@ Features include:
 - Tamil Nadu-oriented crop calendars.
 - Planting and estimated growth-stage dates.
 - Crop-specific water requirements.
+- Crop suitability that states how much water a crop needs beyond average rain. Irrigation counts only when its amount is known.
 - Historical vegetation trends.
 - Satellite-derived growth monitoring.
 - NDVI forecasting with historical evaluation.
@@ -336,7 +339,17 @@ The locally evaluated historical model reported:
 
 The existing validated reference is limited to **2014**.
 
-Modern official agricultural reports are being processed through a reproducible extraction and reconciliation pipeline. A contemporary yield model requires authorized, normalized multi-year records and independent evaluation.
+### Recent-year evaluation
+
+Openly licensed government district records for 1997–2024 were tested separately. Models were chosen on 2018–2020 and tested on 2021–2024, and again on districts left out of training. For all 10 crops, no model was reliably better than an average of recent years, so no current-season yield forecast is offered.
+
+| Crop | Model error (MAE) | Best simple average (MAE) |
+|---|---:|---:|
+| Rice | 308 kg/ha | 325 kg/ha |
+| Maize | 877 kg/ha | 769 kg/ha |
+| Groundnut | 450 kg/ha | 433 kg/ha |
+
+The rice difference is within chance. The full results are in [`district-yield-modern.json`](ai-service/evaluations/district-yield-modern.json). The application shows what each district recorded in 2015–2024, labelled as a past record.
 
 Model artifacts that are not authorized for redistribution are excluded from the public repository. A compatible validated artifact must be installed before yield estimation is available.
 
@@ -403,6 +416,8 @@ AgriVision includes an experimental rice-leaf image classification research modu
 
 Farmer-uploaded photographs remain in the browser during the current photo-check workflow.
 
+A separately trained paddy disease classifier identified 91.7% of held-out images from its own source. On images from two other sources it identified only 34.0% of 433 and 8.8% of 80, so it is switched off.
+
 The rice classification research module is not released as a field disease-diagnosis service. Independent expert-labeled field validation is required before operational use.
 
 ![A recorded crop symptom case, held for review without a diagnosis](docs/screenshots/crop-health.webp)
@@ -425,6 +440,7 @@ AgriVision integrates dated agricultural market reports and historical market ar
 - Historical arrival comparisons.
 - Transport-adjusted market price comparisons.
 - Source attribution and observation dates.
+- The latest report from the previous 14 days, with its date, when a crop has no report today.
 
 ### Historical Tamil Nadu market dataset
 
@@ -616,16 +632,18 @@ Full native-language and assistive-technology acceptance remain ongoing.
 
 ## 🌐 Sustainable Development Goals
 
-AgriVision's capabilities align with six United Nations Sustainable Development Goals.
+AgriVision's capabilities relate to eight United Nations Sustainable Development Goals.
 
 | SDG | Goal | AgriVision's Contribution |
 |---|---|---|
 | 2 | Zero Hunger | Crop planning, field monitoring and agricultural productivity research |
+| 4 | Quality Education | Bilingual crop guidance and clearly labelled practice finance exercises |
 | 6 | Clean Water and Sanitation | Rainfall, evapotranspiration and crop-water balance analysis |
 | 8 | Decent Work and Economic Growth | Market information, buyer discovery and profitability planning |
 | 12 | Responsible Consumption and Production | Production planning and simulated distribution traceability |
 | 13 | Climate Action | Weather intelligence, historical climate context and adaptation planning |
 | 15 | Life on Land | Vegetation monitoring, soil intelligence and land observation |
+| 17 | Partnerships for the Goals | Private rooms where groups share decisions and tasks |
 
 These connections describe the platform's intended contribution. Measurable farm-level sustainability outcomes require field studies.
 
@@ -745,12 +763,13 @@ flowchart TB
 
 | Source | Application |
 |---|---|
-| [Copernicus Sentinel](https://dataspace.copernicus.eu/) | Multispectral satellite observations |
+| [Copernicus Sentinel](https://dataspace.copernicus.eu/) | Multispectral and radar satellite observations |
 | [USGS Landsat](https://www.usgs.gov/landsat-missions) | Historical satellite imagery |
 | [Open-Meteo](https://open-meteo.com/) | Weather forecasts and historical climate data |
 | [ISRIC SoilGrids](https://soilgrids.org/) | Modeled soil properties |
 | [AGMARKNET](https://agmarknet.gov.in/) | Agricultural market reports |
 | [India Mandi API](https://api.dharun.dev/) | Third-party distribution of reported market prices |
+| [India Data Portal](https://ckandev.indiadataportal.com/dataset/area-production-yield-apy) | District crop area, production and yield, 1997–2024 |
 | [MandiLens](https://mandilens.vercel.app/data) | Historical market archive |
 | [Tamil Nadu Department of Economics and Statistics](https://des.tn.gov.in/) | Official agricultural reports |
 | [India Open Government Data Platform](https://data.gov.in/) | Agricultural production datasets |
@@ -801,18 +820,23 @@ AgriVision/
 │   ├── main.py
 │   ├── providers.py
 │   ├── satellite.py
+│   ├── radar_grd.py
 │   ├── science.py
 │   ├── climate.py
 │   ├── forecasting.py
 │   ├── yield_model.py
 │   ├── schemas.py
+│   ├── evaluations/
+│   ├── reference/
 │   ├── .env.template
 │   ├── Dockerfile
 │   └── requirements.lock.txt
 │
 ├── scripts/
 ├── .github/workflows/
+├── docs/screenshots/
 ├── .gitignore
+├── THIRD_PARTY_NOTICES.md
 └── README.md
 ```
 
@@ -831,7 +855,11 @@ AgriVision/
 | POST | `/satellite/search` | Satellite acquisition discovery |
 | POST | `/satellite/process` | Satellite raster processing |
 | GET | `/yield-domain` | Supported yield-model domain |
-| POST | `/predict-yield` | Validated historical yield estimation |
+| POST | `/radar/search` | Sentinel-1 radar acquisition discovery |
+| POST | `/radar/process` | Sentinel-1 radar processing for a field |
+| POST | `/climatology` | Long-term monthly climate averages |
+| POST | `/field-photo/inspect` | Photograph quality and location checks |
+| POST | `/predict-yield` | Historical 2014 yield estimation, when a validated model is installed |
 | POST | `/growth-forecast` | Evaluated vegetation forecasting |
 | GET | `/commodity` | Reported agricultural prices |
 | GET | `/commodity/catalogue` | Commodity discovery |
@@ -1126,8 +1154,8 @@ Agricultural predictions and research models retain their respective validation 
 
 ### Production AI Models
 
-- Authorized modern district-level agricultural datasets.
-- Multi-year yield normalization and model evaluation.
+- Field-level or village-level yield records with permission to use them.
+- Yield models that use in-season weather and satellite measurements.
 - Independently validated crop-specific models.
 - Expert-labeled Tamil Nadu crop disease datasets.
 

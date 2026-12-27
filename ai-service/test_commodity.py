@@ -1,11 +1,12 @@
 import os
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
 from fastapi.testclient import TestClient
 from main import app
-from providers import ProviderUnavailable, commodity_mandi, district_market_coverage
+from providers import ProviderUnavailable, commodity, commodity_mandi, district_market_coverage
 
 
 def fixture(count=1):
@@ -106,6 +107,28 @@ class CommodityProviderTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(result["records"], [])
+
+    def test_a_quiet_day_falls_back_to_the_latest_day_with_reports(self):
+        today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+        reported = (today - timedelta(days=3)).isoformat()
+
+        def feed(url, **_):
+            asked = parse_qs(urlparse(url).query).get("date")
+            if asked not in ([reported], [(today - timedelta(days=4)).isoformat()]):
+                return fixture(0), FRESHNESS
+            page = fixture(2)
+            for row in page["data"]:
+                row["date"] = asked[0]
+            return page, FRESHNESS
+
+        with patch("providers.fetch_json", side_effect=feed):
+            result = commodity("Tamil Nadu", "Tomato")
+            self.assertEqual({row["observed_date"] for row in result["records"]}, {reported})
+            # A named day is answered for that day only.
+            self.assertEqual(commodity("Tamil Nadu", "Tomato", observed_date="2026-11-21")["records"], [])
+        with patch("providers.fetch_json", return_value=(fixture(0), FRESHNESS)) as fetch:
+            self.assertEqual(commodity("Tamil Nadu", "Tomato")["reason_code"], "no_matching_prices")
+            self.assertEqual(fetch.call_count, 15)
 
     def test_api_without_key_and_provider_outage(self):
         with patch.dict(

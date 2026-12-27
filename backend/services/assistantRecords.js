@@ -1,6 +1,8 @@
 // Record lookups for the assistant. Each one returns dated statements with their source.
 const { indianDate } = require("./localDates"),
-  { normalizeCrop } = require("./cropWater");
+  { normalizeCrop, cropStageWindow } = require("./cropWater");
+const { askedDay, askedMonth, askedDistrict, askedWork, tamilDistrict } = require("./questionDetails");
+const { saleName, tamilName, districtName, officialDistrict } = require("./marketNames");
 const { coordinatesOf, soilEvidence, suitability } = require("./planning");
 const month = () => Number(indianDate().slice(5, 7));
 const fixed = (v, d = 1) => Number(v.toFixed(d));
@@ -13,41 +15,94 @@ const clip = (value, n = 160) =>
     .slice(0, n);
 const fact = (en, ta, source, time = null, url = null) => ({ en, ta, source, time, ...(url ? { url } : {}) });
 const intelligence = (path, body) => require("./intelligenceService").intelligence(path, body);
-const priceFact = (r) =>
-  fact(
-    `${r.market}: ${r.commodity} (${r.variety}) reported at ₹${fixed(r.modal_price / 100, 2)} per kg on ${r.observed_date}. This is a reported market price, not an offer.`,
-    `${r.market}: ${r.commodity} (${r.variety}) ${r.observed_date} அன்று கிலோவுக்கு ₹${fixed(r.modal_price / 100, 2)}. இது அறிவிக்கப்பட்ட சந்தை விலை; வாங்கும் உறுதி அல்ல.`,
+const daysAgo = (date) => Math.round((Date.parse(indianDate()) - Date.parse(date)) / 86400000);
+const priceFact = (r) => {
+  const place = `${r.market}, ${officialDistrict(r.district)}`,
+    age = daysAgo(r.observed_date),
+    old =
+      age > 0
+        ? [
+            ` That is the latest report, ${age} day${age === 1 ? "" : "s"} old.`,
+            ` இதுவே கடைசி அறிக்கை; ${age} நாள் பழையது.`,
+          ]
+        : ["", ""];
+  return fact(
+    `${place}: ${r.commodity} (${r.variety}) reported at ₹${fixed(r.modal_price / 100, 2)} per kg on ${r.observed_date}.${old[0]} This is a reported market price, not an offer.`,
+    `${r.market}, ${tamilDistrict(r.district)}: ${tamilName(r.commodity)} (${r.variety}) ${r.observed_date} அன்று கிலோவுக்கு ₹${fixed(r.modal_price / 100, 2)}.${old[1]} இது அறிவிக்கப்பட்ட சந்தை விலை; வாங்கும் உறுதி அல்ல.`,
     r.source || "Reported mandi prices",
     r.observed_date,
     r.source_url,
   );
-/** Newest Tamil Nadu reports of one named product, from its own district where there are any. */
-async function productPrices(product, district) {
+};
+/** Newest Tamil Nadu reports of one named product: the district asked about, then the field's own. */
+async function productPrices(product, district, asked = null, on = null) {
   const Price = require("../models/CommodityPrice"),
-    { districtName } = require("./marketNames"),
     named = new RegExp("^" + product.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i"),
     newest = async (where) =>
       Price.find({ state: "Tamil Nadu", commodity: named, ...where })
         .sort({ observed_date: -1 })
         .limit(3)
         .lean(),
-    latest = (await newest({}))[0]?.observed_date,
-    recent = indianDate(new Date(Date.now() - 2 * 86400000));
-  if (!latest || latest < recent) {
-    const query = { state: "Tamil Nadu", commodity: product };
+    within = (name) => ({ district: { $in: [name, districtName(name)] } }),
+    recent = indianDate(new Date(Date.now() - 2 * 86400000)),
+    dated = [];
+  // Saved reports still answer the question when the feed fails, with their own dates.
+  const refresh = async (place) => {
+    const latest = (await newest(place ? within(place) : {}))[0]?.observed_date;
+    if (latest >= recent) return;
+    const query = {
+      state: "Tamil Nadu",
+      commodity: product,
+      ...(place ? { district: districtName(place) } : {}),
+    };
     try {
-      const page = await intelligence(
-        "/commodity?" + new URLSearchParams({ state: query.state, crop: product }),
-      );
+      const { commodity: crop, ...rest } = query,
+        page = await intelligence("/commodity?" + new URLSearchParams({ ...rest, crop }));
       if (page.status === "available") await require("./commodityStorage").storeCommodityPage(page, query);
       else if (page.reason_code !== "no_matching_prices") throw new Error("Price provider unavailable");
     } catch (error) {
-      // Saved reports still answer the question, with their own dates.
       if (!latest) throw error;
     }
+  };
+  const home = asked || district;
+  // The field's own district first: a statewide search stops at the newest day anywhere.
+  await refresh(home);
+  if (on && on < indianDate()) {
+    const place = asked ? within(asked) : {};
+    let rows = await newest({ ...place, observed_date: on });
+    if (!rows.length && daysAgo(on) <= 30) {
+      const query = { state: "Tamil Nadu", commodity: product, date: on };
+      const page = await intelligence(
+        "/commodity?" + new URLSearchParams({ state: query.state, crop: product, date: on }),
+      ).catch(() => null);
+      if (page?.status === "available") {
+        await require("./commodityStorage").storeCommodityPage(page, query);
+        rows = await newest({ ...place, observed_date: on });
+      }
+    }
+    if (rows.length) return rows.map(priceFact);
+    dated.push(
+      fact(
+        `No ${product} price is recorded for ${on}. The latest reports are below, with their own dates.`,
+        `${on} க்கு ${tamilName(product)} விலைப் பதிவு இல்லை. கடைசி அறிக்கைகள் அவற்றின் தேதியுடன் கீழே உள்ளன.`,
+        "Reported mandi prices",
+      ),
+    );
   }
-  const local = district ? await newest({ district: { $in: [district, districtName(district)] } }) : [];
-  return (local.length ? local : await newest({})).map(priceFact);
+  const local = home ? await newest(within(home)) : [];
+  if (local.length) return [...dated, ...local.map(priceFact)];
+  if (home) await refresh();
+  const others = (await newest({})).map(priceFact);
+  if (!others.length || !home) return others.length ? [...dated, ...others] : [];
+  return [
+    ...dated,
+    fact(
+      `No ${product} price is reported for ${officialDistrict(home)}. The prices below are from other districts and may not apply there.`,
+      `${tamilDistrict(home)} மாவட்டத்தில் ${tamilName(product)} விலை அறிக்கை இல்லை. கீழே உள்ளவை வேறு மாவட்ட விலைகள்; அங்கு பொருந்தாமல் இருக்கலாம்.`,
+      "Reported mandi prices",
+    ),
+    ...others,
+  ];
 }
 const eventNames = {
   activity: ["field work", "களப் பணி"],
@@ -75,8 +130,64 @@ const seasonsOf = (farm, limit) =>
     .sort({ startDate: -1, _id: -1 })
     .limit(limit)
     .lean();
+/** Planting dates from every record that holds one, so a disagreement is shown and not hidden. */
+async function plantingRecords(ctx) {
+  const [profile, season] = await Promise.all([
+    require("../models/CropProfile").findOne({ farmId: ctx.farm._id }).lean(),
+    currentSeason(ctx),
+  ]);
+  const own = normalizeCrop(ctx.farm.cropType),
+    grown = season?.crops?.find((c) => c.plantingDate && normalizeCrop(c.crop) === own),
+    entry = (season?.events || [])
+      .filter((e) => !e.voidedAt && ["planting", "transplanting"].includes(e.kind))
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+  return {
+    profile: profile && normalizeCrop(profile.crop) === own ? profile : null,
+    dates: [
+      profile && normalizeCrop(profile.crop) === own && ["crop plan", "பயிர்த் திட்டம்", profile.plantingDate],
+      grown && ["season record", "பருவப் பதிவு", grown.plantingDate],
+      entry && ["diary", "நாட்குறிப்பு", entry.date],
+    ].filter(Boolean),
+  };
+}
+const eventFact = (e) => {
+  const n = eventNames[e.kind] || [e.kind, e.kind],
+    q = e.quantity ? ` ${e.quantity} ${e.unit || ""}` : "",
+    note = e.note ? ": " + clip(e.note) : "";
+  return fact(`${e.date}, ${n[0]}${q}${note}`, `${e.date}, ${n[1]}${q}${note}`, "Your farm diary", e.date);
+};
 const currentSeason = async (ctx) => ctx.season || (await seasonsOf(ctx.farm, 1))[0] || null;
 
+/** One day of the forecast. A day outside it is said to be outside, never filled in from another day. */
+function dayWeather(w, date) {
+  const i = w.forecast.time.indexOf(date),
+    when = date === indianDate() ? ["Today", "இன்று"] : ["On", "அன்று"],
+    say = (en, ta) => ({ ...fact(en, ta, w.source, w.retrieved_at, w.source_url), direct: true });
+  if (i < 0)
+    return say(
+      `There is no forecast here for ${date}. This one covers ${w.period_start} to ${w.period_end}.`,
+      `${date} க்கான கணிப்பு இங்கு இல்லை. இது ${w.period_start} முதல் ${w.period_end} வரை மட்டுமே.`,
+    );
+  const rain = fixed(w.forecast.precipitation_sum[i]),
+    high = w.forecast.temperature_2m_max?.[i],
+    low = w.forecast.temperature_2m_min?.[i],
+    heat = high == null ? ["", ""] : [` ${low} to ${high} °C.`, ` வெப்பநிலை ${low} முதல் ${high} °C.`],
+    // 2.5 mm is the India Meteorological Department's limit for a rainy day.
+    wet =
+      rain >= 2.5
+        ? [
+            `rain is forecast, about ${rain} mm.${heat[0]} Check soil moisture before watering.`,
+            `மழை கணிக்கப்பட்டுள்ளது, சுமார் ${rain} மி.மீ.${heat[1]} நீர் பாய்ச்சும் முன் மண் ஈரத்தைப் பார்க்கவும்.`,
+          ]
+        : [
+            `little or no rain is forecast (${rain} mm).${heat[0]} Check soil moisture at root depth.`,
+            `மழை இல்லை அல்லது மிகக் குறைவு (${rain} மி.மீ.).${heat[1]} வேர் ஆழத்தில் மண் ஈரத்தைப் பார்க்கவும்.`,
+          ];
+  return say(
+    `${when[0] === "Today" ? `Today, ${date}` : `On ${date}`}, ${wet[0]} This is a forecast for the area, not a field measurement.`,
+    `${when[0] === "Today" ? `இன்று (${date})` : `${date} அன்று`} ${wet[1]} இது பகுதிக்கான கணிப்பு; வயல் அளவீடு அல்ல.`,
+  );
+}
 const tools = {
   async farm({ farm }) {
     return [
@@ -88,11 +199,24 @@ const tools = {
       ),
     ];
   },
-  async weather({ farm }) {
+  async weather({ farm, question = "", day: asked = askedDay(question), district }) {
     const raw = await intelligence("/weather", coordinatesOf(farm)),
       w = require("./farmAssessment").weatherAssessment(raw);
     if (w.status !== "available") throw new Error("unavailable");
     const rows = [
+      ...(district && district !== officialDistrict(farm.district)
+        ? [
+            {
+              ...fact(
+                `This forecast is for ${farm.farmName}, not for ${district}.`,
+                `இந்தக் கணிப்பு ${farm.farmName} வயலுக்கானது; ${district} மாவட்டத்துக்கு அல்ல.`,
+                "Your farm record",
+              ),
+              direct: true,
+            },
+          ]
+        : []),
+      ...(asked ? [dayWeather(w, asked)] : []),
       fact(
         `Modelled rain for ${w.period_start} to ${w.period_end}: ${w.rainfall_mm} mm in total. Reference water loss (ET0): ${w.reference_et_mm} mm.`,
         `${w.period_start} முதல் ${w.period_end} வரை கணிக்கப்பட்ட மொத்த மழை: ${w.rainfall_mm} மி.மீ. குறிப்பு நீர் இழப்பு (ET0): ${w.reference_et_mm} மி.மீ.`,
@@ -153,9 +277,30 @@ const tools = {
       ),
     );
   },
-  async water({ farm }) {
-    const w = await require("./cropIntelligence").assessCropWater(farm);
-    if (w.status !== "available") throw new Error("unavailable");
+  async water(ctx) {
+    const { farm } = ctx,
+      [w, season, { dates }] = await Promise.all([
+        require("./cropIntelligence").assessCropWater(farm),
+        currentSeason(ctx),
+        plantingRecords(ctx),
+      ]);
+    const last = (season?.events || [])
+        .filter((e) => !e.voidedAt && e.kind === "irrigation")
+        .sort((a, b) => b.date.localeCompare(a.date))[0],
+      irrigated = last ? [eventFact(last)] : [];
+    if (w.status !== "available") {
+      if (dates.length && !irrigated.length) throw new Error("unavailable");
+      return dates.length
+        ? irrigated
+        : [
+            fact(
+              "The crop's water need cannot be worked out without a planting date. Add it in crop planning. Until then, check soil moisture at root depth.",
+              "நடவுத் தேதி இல்லாமல் பயிரின் நீர்த் தேவையைக் கணக்கிட முடியாது. பயிர்த் திட்டத்தில் சேர்க்கவும். அதுவரை வேர் ஆழத்தில் மண் ஈரத்தைப் பார்க்கவும்.",
+              "Your farm record",
+            ),
+            ...irrigated,
+          ];
+    }
     return [
       fact(
         `Estimated crop water use for ${w.period_start} to ${w.period_end}: ${w.crop_et_mm} mm. Modelled rain: ${w.rainfall_mm} mm. Difference: ${w.rainfall_minus_crop_et_mm} mm. Soil storage and irrigation are not included.`,
@@ -164,7 +309,52 @@ const tools = {
         day(w.generated_at),
         w.source_url,
       ),
+      ...irrigated,
     ];
+  },
+  async stage(ctx) {
+    const { profile, dates } = await plantingRecords(ctx);
+    if (!dates.length)
+      return [
+        fact(
+          `No planting date is recorded for ${ctx.farm.cropType || "this field"}, so its stage is not known. Add the date in crop planning.`,
+          `${ctx.farm.cropType || "இந்த வயலுக்கு"} நடவுத் தேதி பதிவாகவில்லை; அதனால் பயிர் நிலை தெரியாது. பயிர்த் திட்டத்தில் தேதியைச் சேர்க்கவும்.`,
+          "Your farm record",
+        ),
+      ];
+    const rows = [];
+    if (new Set(dates.map((d) => d[2])).size > 1)
+      rows.push(
+        fact(
+          `Your records give different planting dates: ${dates.map((d) => `${d[2]} in the ${d[0]}`).join(", ")}. Correct the wrong one, because crop stage and water need depend on it.`,
+          `உங்கள் பதிவுகளில் நடவுத் தேதிகள் வேறுபடுகின்றன: ${dates.map((d) => `${d[1]}: ${d[2]}`).join(", ")}. பயிர் நிலையும் நீர்த் தேவையும் இதைச் சார்ந்தவை; தவறானதைத் திருத்தவும்.`,
+          "Your farm record",
+        ),
+      );
+    const [, , planted] = dates[0],
+      stage = profile && cropStageWindow(planted, profile.stageDurations, indianDate()),
+      tamil = {
+        Initial: "தொடக்க நிலை",
+        Development: "வளர்ச்சி நிலை",
+        "Mid-season": "நடுப்பருவ நிலை",
+        "Late-season": "இறுதிப் பருவ நிலை",
+      };
+    rows.push(
+      stage
+        ? fact(
+            `Day ${stage.days_after_planting} since planting on ${planted}: ${stage.stage.toLowerCase()} stage, until about ${stage.stage_end}. This is counted from your dates, not seen in the field.`,
+            `${planted} அன்று நட்டதிலிருந்து ${stage.days_after_planting} ஆம் நாள்: ${tamil[stage.stage]}, சுமார் ${stage.stage_end} வரை. இது உங்கள் தேதிகளிலிருந்து கணக்கிடப்பட்டது; வயலில் பார்த்தது அல்ல.`,
+            "Your farm record",
+            planted,
+          )
+        : fact(
+            `Planted on ${planted}, ${daysAgo(planted)} days ago. The crop's stage lengths are not recorded, or the recorded crop period is over.`,
+            `${planted} அன்று நடப்பட்டது; ${daysAgo(planted)} நாட்கள் ஆகின்றன. பயிர் நிலைகளின் காலம் பதிவாகவில்லை, அல்லது பதிவான பயிர்க் காலம் முடிந்துவிட்டது.`,
+            "Your farm record",
+            planted,
+          ),
+    );
+    return rows;
   },
   async soil({ farm }) {
     const e = await soilEvidence(farm),
@@ -192,11 +382,23 @@ const tools = {
         ),
       );
     }
+    const low = ph?.["Q0.05"],
+      high = ph?.["Q0.95"],
+      ranged = Number.isFinite(low) && Number.isFinite(high);
+    if (t && Number.isFinite(t.ph) && ranged && (t.ph < low || t.ph > high))
+      rows.push(
+        fact(
+          `Your soil test (pH ${t.ph}) and the soil map (pH ${fixed(low)} to ${fixed(high)}) disagree. Trust the soil test for this field.`,
+          `உங்கள் மண் பரிசோதனையும் (pH ${t.ph}) மண் வரைபடமும் (pH ${fixed(low)} முதல் ${fixed(high)}) வேறுபடுகின்றன. இந்த வயலுக்குப் பரிசோதனை முடிவையே நம்பவும்.`,
+          "Your soil report",
+          t.sampleDate,
+        ),
+      );
     if (ph)
       rows.push(
         fact(
-          `Map-estimated soil pH: ${fixed(ph.mean)}. This is not a laboratory result.`,
-          `வரைபட மதிப்பீட்டு மண் pH: ${fixed(ph.mean)}. இது ஆய்வக முடிவு அல்ல.`,
+          `Map-estimated soil pH: ${fixed(ph.mean)}${ranged ? `, likely between ${fixed(low)} and ${fixed(high)}` : ""}. The map uses 250 m squares, larger than most fields. This is not a laboratory result.${t ? "" : " Get a soil test before spending on fertiliser."}`,
+          `வரைபட மதிப்பீட்டு மண் pH: ${fixed(ph.mean)}${ranged ? `; ${fixed(low)} முதல் ${fixed(high)} வரை இருக்கலாம்` : ""}. வரைபடத்தின் கட்டம் 250 மீட்டர்; பெரும்பாலான வயல்களை விடப் பெரியது. இது ஆய்வக முடிவு அல்ல.${t ? "" : " உரத்துக்குச் செலவிடும் முன் மண் பரிசோதனை செய்யவும்."}`,
           "ISRIC SoilGrids",
           day(e.modeled.retrieved_at),
           e.modeled.source_url,
@@ -225,6 +427,20 @@ const tools = {
           s.startDate,
         ),
       );
+    const kind = askedWork(ctx.question || ""),
+      spent = (s.events || []).filter((e) => !e.voidedAt && e.amountPaise && e.kind === kind);
+    if (spent.length && !["sale", "harvest"].includes(kind))
+      rows.unshift(
+        fact(
+          `${s.name}: ${rupees(spent.reduce((n, e) => n + e.amountPaise, 0))} recorded for ${eventNames[kind][0]} in ${spent.length} entr${spent.length === 1 ? "y" : "ies"}.`,
+          `${s.name}: ${eventNames[kind][1]}க்குப் பதிவான செலவு ${rupees(spent.reduce((n, e) => n + e.amountPaise, 0))} (${spent.length} பதிவுகள்).`,
+          "Your farm accounts",
+          spent
+            .map((e) => e.date)
+            .sort()
+            .at(-1),
+        ),
+      );
     rows.push(
       a.netMarginPaise === null
         ? fact(
@@ -245,21 +461,19 @@ const tools = {
   async diary(ctx) {
     const s = await currentSeason(ctx);
     if (!s) return [];
-    return (s.events || [])
-      .filter((e) => !e.voidedAt)
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 5)
-      .map((e) => {
-        const n = eventNames[e.kind] || [e.kind, e.kind],
-          q = e.quantity ? ` ${e.quantity} ${e.unit || ""}` : "",
-          note = e.note ? ": " + clip(e.note) : "";
-        return fact(
-          `${e.date}, ${n[0]}${q}${note}`,
-          `${e.date}, ${n[1]}${q}${note}`,
+    const kind = askedWork(ctx.question || ""),
+      all = (s.events || []).filter((e) => !e.voidedAt).sort((a, b) => b.date.localeCompare(a.date)),
+      rows = kind ? all.filter((e) => e.kind === kind) : all;
+    if (kind && !rows.length)
+      return [
+        fact(
+          `No ${eventNames[kind][0]} is recorded in ${s.name}.`,
+          `${s.name} பருவத்தில் ${eventNames[kind][1]} பதிவு இல்லை.`,
           "Your farm diary",
-          e.date,
-        );
-      });
+          s.startDate,
+        ),
+      ];
+    return rows.slice(0, 5).map(eventFact);
   },
   async seasons({ farm }) {
     const { resourceIndicators } = require("./resourceIndicators"),
@@ -281,7 +495,7 @@ const tools = {
       ...own,
       fact(
         `${past.recorded_district} district harvested ${past.low} to ${past.high} kg per hectare${milled[0]} between ${first} and ${last}; the middle year was ${past.median}. This is a past record, not a forecast.`,
-        `${past.recorded_district} மாவட்டத்தில் ${first} முதல் ${last} வரை ஹெக்டேருக்கு ${past.low} முதல் ${past.high} கிலோ${milled[1]} விளைந்தது; நடு அளவு ${past.median}. இது கடந்தகாலப் பதிவு, கணிப்பு அல்ல.`,
+        `${tamilDistrict(past.recorded_district)} மாவட்டத்தில் ${first} முதல் ${last} வரை ஹெக்டேருக்கு ${past.low} முதல் ${past.high} கிலோ${milled[1]} விளைந்தது; நடு அளவு ${past.median}. இது கடந்தகாலப் பதிவு, கணிப்பு அல்ல.`,
         past.source,
         `${last}-12-31`,
         past.source_url,
@@ -366,49 +580,52 @@ const tools = {
       ),
     );
   },
-  async market({ farm, product }) {
-    if (product) return productPrices(product, farm?.district);
-    const crop = normalizeCrop(farm.cropType);
-    if (!crop) return [];
-    const names =
-      {
-        rice: "paddy|rice",
-        maize: "maize",
-        groundnut: "groundnut",
-        brinjal: "brinjal",
-        bajra: "bajra",
-        sorghum: "jowar|sorghum",
-        cotton: "cotton",
-      }[crop] || crop.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const Price = require("../models/CommodityPrice"),
-      match = { state: "Tamil Nadu", commodity: new RegExp("^(" + names + ")", "i") };
-    const local = farm.district
-      ? await Price.find({
-          ...match,
-          district: { $in: [farm.district, require("./marketNames").districtName(farm.district)] },
-        })
-          .sort({ observed_date: -1 })
-          .limit(3)
-          .lean()
-      : [];
-    const rows = local.length ? local : await Price.find(match).sort({ observed_date: -1 }).limit(3).lean();
-    return rows.map(priceFact);
+  async market({ farm, product, question = "", district = askedDistrict(question).district, day: on }) {
+    const named = product || (farm?.cropType && saleName(farm.cropType));
+    return named ? productPrices(named, farm?.district, district, on) : [];
   },
-  async suitability({ farm }) {
-    const [wet, dry] = await Promise.all(
-      [true, false].map((irrigated) => suitability(farm, { sowingMonth: month(), irrigated })),
-    );
+  async suitability({ farm, product, question = "" }) {
+    const sowingMonth = askedMonth(question) || month(),
+      [wet, dry] = await Promise.all(
+        [true, false].map((irrigated) => suitability(farm, { sowingMonth, irrigated })),
+      );
     if (wet.status !== "available" || dry.status !== "available") throw new Error("unavailable");
     const own = wet.crops.find((c) => c.key === normalizeCrop(farm.cropType)),
-      rain = (key) => dry.crops.find((c) => c.key === key).score;
-    return [...new Set([...wet.crops.slice(0, 3), ...(own ? [own] : [])])].map((c) =>
-      fact(
-        `${c.key}: match score if sown this month is ${c.score} of 100 with full irrigation and ${rain(c.key)} on rain alone. This compares climate and soil limits; it is not a yield forecast.`,
-        `${c.tamil}: இந்த மாதம் விதைத்தால் பொருத்த மதிப்பெண் 100க்கு முழுப் பாசனத்துடன் ${c.score}, மழையை மட்டும் நம்பினால் ${rain(c.key)}. இது காலநிலை, மண் ஒப்பீடு மட்டுமே; விளைச்சல் கணிப்பு அல்ல.`,
+      shown = product ? [own].filter(Boolean) : [...wet.crops.slice(0, 3), ...(own ? [own] : [])],
+      at = new Date(Date.UTC(2026, sowingMonth - 1, 1)),
+      name = (locale) => at.toLocaleString(locale, { month: "long", timeZone: "UTC" });
+    return [...new Set(shown)].map((c) => {
+      const cause = {
+          temperature: ["temperature", "வெப்பநிலை"],
+          rainfall: ["rainfall", "மழை"],
+          ph: ["soil pH", "மண் pH"],
+        },
+        limit = c.limiting.map((k) => cause[k]),
+        soil =
+          c.factors.ph.value == null
+            ? [" Soil pH is not known.", " மண் pH தெரியாது."]
+            : wet.soil_ph.basis === "modeled_estimate"
+              ? [" Soil pH is a map estimate.", " மண் pH வரைபட மதிப்பீடு."]
+              : ["", ""],
+        result =
+          c.verdict === "poor"
+            ? [
+                `a poor match, limited by ${limit.map((l) => l[0]).join(" and ")}`,
+                `பொருத்தம் குறைவு; கட்டுப்படுத்துவது ${limit.map((l) => l[1]).join(", ")}`,
+              ]
+            : c.verdict === "conditional"
+              ? [
+                  `possible only if you can give about ${c.water.gap_mm} mm of water beyond average rain (${c.water.rain_mm} mm); on rain alone it scores ${c.rain_only_score} of 100`,
+                  `சராசரி மழைக்கு (${c.water.rain_mm} மி.மீ.) மேல் சுமார் ${c.water.gap_mm} மி.மீ. நீர் தர முடிந்தால் மட்டுமே பொருந்தும்; மழையை மட்டும் நம்பினால் 100க்கு ${c.rain_only_score}`,
+                ]
+              : [`scores ${c.score} of 100`, `100க்கு ${c.score} மதிப்பெண்`];
+      return fact(
+        `${c.key}, sown in ${name("en-IN")}: ${result[0]}.${soil[0]} This compares climate and soil limits; it is not a yield forecast.`,
+        `${c.tamil}, ${name("ta-IN")} விதைப்பு: ${result[1]}.${soil[1]} இது காலநிலை, மண் ஒப்பீடு மட்டுமே; விளைச்சல் கணிப்பு அல்ல.`,
         "FAO EcoCrop + NASA POWER",
         wet.reference.retrieved_on || null,
-      ),
-    );
+      );
+    });
   },
   async pests({ farm }) {
     const data = require("../data/pests.json"),

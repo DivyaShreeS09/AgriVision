@@ -134,7 +134,7 @@ test("scope and tool names are fixed by the server", async () => {
   assert.equal(
     (
       await answer(
-        { question: "Is anyone buying?", language: "en", farm },
+        { question: "Where do I take my produce?", language: "en", farm },
         { ask: async () => ({ tools: ["market"] }), run },
       )
     ).mode,

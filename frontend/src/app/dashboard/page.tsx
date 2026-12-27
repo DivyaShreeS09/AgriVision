@@ -25,7 +25,7 @@ import { useExperience } from "@/components/providers/Experience";
 import { FieldReadings, FieldSnapshot, type Assessment } from "@/components/FieldSnapshot";
 import FieldPlate from "@/components/maps/FieldPlate";
 import FieldFindings, { useDay } from "@/components/FieldFindings";
-import { EvidenceDates, TodayChecks, WeekAhead } from "@/components/FieldToday";
+import { EvidenceDates, RecentRecords, TodayChecks, WeekAhead } from "@/components/FieldToday";
 import { useBrief } from "@/hooks/useBrief";
 
 type OrderRow = {
@@ -262,6 +262,7 @@ export default function Dashboard() {
                 loading={checking}
                 height="clamp(240px,34vh,340px)"
               />
+              {brief?.sources && <RecentRecords brief={brief} />}
               {!!brief?.tasks?.length && (
                 <section>
                   <h2>{text("Tasks from your group", "உங்கள் குழுவின் பணிகள்")}</h2>
@@ -338,17 +339,27 @@ export default function Dashboard() {
                 : text("Start with your field boundary", "உங்கள் வயல் எல்லையிலிருந்து தொடங்குங்கள்")}
             </h2>
 
-            <p className="mt-1 max-w-2xl text-muted-foreground">
-              {trader
-                ? text(
-                    "Explore reported market prices and manage your simulated orders.",
-                    "அறிக்கையிடப்பட்ட சந்தை விலைகளைப் பார்த்து மாதிரி ஆர்டர்களை நிர்வகிக்கவும்.",
-                  )
-                : text(
-                    "Monitor your registered fields, review scientific evidence and plan your next farm operations.",
-                    "பதிவு செய்யப்பட்ட வயல்களைக் கண்காணித்து அறிவியல் தரவுகளைப் பார்த்து அடுத்த பணிகளைத் திட்டமிடுங்கள்.",
+            {trader ? (
+              <p className="mt-1 max-w-2xl text-muted-foreground">
+                {text(
+                  "Explore reported market prices and manage your simulated orders.",
+                  "அறிக்கையிடப்பட்ட சந்தை விலைகளைப் பார்த்து மாதிரி ஆர்டர்களை நிர்வகிக்கவும்.",
+                )}
+              </p>
+            ) : (
+              <ol className="mt-2 max-w-2xl list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>{text("Draw your field on the map.", "வரைபடத்தில் உங்கள் வயலை வரையவும்.")}</li>
+                <li>
+                  {text("Enter the crop and its planting date.", "பயிரையும் அதன் நடவுத் தேதியையும் உள்ளிடவும்.")}
+                </li>
+                <li>
+                  {text(
+                    "Come back here each day for weather, prices and what to check.",
+                    "வானிலை, விலை, வயலில் பார்க்க வேண்டியவை ஆகியவற்றுக்குத் தினமும் இங்கு வரவும்.",
                   )}
-            </p>
+                </li>
+              </ol>
+            )}
           </div>
 
           <div>

@@ -1,5 +1,6 @@
 const history = require("../data/yield-history.json"),
   { normalizeCrop } = require("./cropWater"),
+  { requirement } = require("./cropSuitability"),
   { officialDistrict } = require("./marketNames");
 
 // Districts formed after 2015 have no record of their own, so their former district is shown by name.
@@ -14,7 +15,7 @@ const formerDistrict = {
 
 /** What a district actually harvested in past years. It is never a forecast for a field. */
 function yieldHistory(cropName, districtName) {
-  const crop = normalizeCrop(cropName),
+  const crop = requirement(cropName)?.key || normalizeCrop(cropName),
     district = officialDistrict(districtName),
     records = Object.hasOwn(history.crops, crop) ? history.crops[crop] : {},
     recorded = Object.hasOwn(records, district) ? district : formerDistrict[district];
