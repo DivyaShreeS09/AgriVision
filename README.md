@@ -392,10 +392,20 @@ flowchart TD
 - Stale-evidence detection.
 - Opt-in notifications.
 - Persistent decision history.
-- Optional local language-model assistance.
-- Deterministic fallback when model assistance is unavailable.
+- Questions in English, Tamil or a mix of both, read by a hosted language model.
+- Answers worded by code from records, with sums worked out by code.
+- Fixed-rule fallback, marked as limited mode, when the model is unavailable.
 
 The system preserves farmer decisions and associates recommendations with attributable evidence.
+
+### How Ask AgriVision answers
+
+1. The server removes phone numbers, email addresses, identity numbers, coordinates, the account name and the field name from the question where it recognises them.
+2. A language model, SEA-LION v4 on the free plan of Cloudflare Workers AI, turns the question into a structured request: topic, crop, district, dates and any sum. It receives the question, the one before it, the field's crop and district, and the date. It never receives farm records and never writes the answer.
+3. Code checks that request, looks up the records and works out any sum from the farmer's own numbers.
+4. Every statement is worded by code with its source and date. Pesticide doses, diagnoses, loan decisions, and price or yield predictions are declined with fixed text.
+
+Cloudflare states that it does not train on this content or keep it after the reply. Daily limits keep use inside the free allowance. When the allowance, a limit or the service runs out, fixed rules answer instead and the page says so.
 
 ![Ask AgriVision answering from field evidence](docs/screenshots/assistant.webp)
 
@@ -1029,6 +1039,11 @@ Important configuration variables include:
 | `OPEN_METEO_NONCOMMERCIAL` | Non-commercial weather-provider configuration |
 | `DATA_GOV_IN_API_KEY` | Optional authorized government data API |
 | `YIELD_MODEL_PATH` | Validated yield-model artifact |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Ask AgriVision's language model; without them the assistant runs in limited mode |
+| `GROQ_API_KEY` | Alternative model provider |
+| `ASSISTANT_PROVIDER` | Provider to use when more than one is configured |
+| `ASSISTANT_MODEL` | Model that reads assistant questions |
+| `ASSISTANT_DAILY_PER_USER`, `ASSISTANT_DAILY_TOTAL` | Daily limits on questions sent to the model |
 | `EMAIL_ENABLED` | Optional email service |
 | `RICE_RESEARCH_ENABLED` | Local research demonstration setting |
 

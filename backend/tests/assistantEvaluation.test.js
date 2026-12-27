@@ -123,7 +123,7 @@ test("unseen questions reach the right record, crop, day and district", async ()
       );
     const reply = await answer(
       { question, previous: want.previous, language: "en", farm },
-      { ask: async () => null, run, brief: null },
+      { ask: async () => ({ limited: "off" }), run, brief: null },
     );
     const call = calls.find((c) => c.name === tool);
     const got = {
@@ -179,7 +179,7 @@ test("a field's own district is searched before other districts are quoted", asy
   const ask = (district) =>
     answer(
       { question: "நெல் விலை", language: "ta", farm: { ...farm, district } },
-      { ask: async () => null, brief: async () => ({ items: [] }) },
+      { ask: async () => ({ limited: "off" }), brief: async () => ({ items: [] }) },
     );
   const reply = await ask("Chengalpattu");
   assert.equal(reply.facts.length, 1);

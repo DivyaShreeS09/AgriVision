@@ -29,6 +29,7 @@ type Answer = {
   draft: { kind: string; date: string; note: string } | null;
   farm: { id: string; name: string } | null;
   context?: string;
+  limited?: boolean;
 };
 type Turn = { id: string; question: string; answer?: Answer; error?: string };
 type Season = { _id: string; name: string; status: string; startDate: string };
@@ -160,7 +161,8 @@ export default function Assistant() {
   ];
   async function ask(value: string) {
     const q = value.trim();
-    if (q.length < 2 || busy) return;
+    // Without the field list, the answer would wrongly say that there is no field.
+    if (q.length < 2 || busy || farms.loading) return;
     const id = crypto.randomUUID(),
       last = turns.at(-1),
       previous = last?.answer?.context ?? last?.question;
@@ -240,6 +242,14 @@ export default function Assistant() {
                 <Message error={error} />
                 {a && (
                   <div className="space-y-3">
+                    {a.limited && (
+                      <p className="text-sm text-muted-foreground">
+                        {text(
+                          "Limited mode: the AI service that reads questions is not available now. Fixed rules matched this question, so it may be misunderstood. Short, direct questions work best.",
+                          "வரையறுக்கப்பட்ட நிலை: கேள்விகளைப் புரிந்துகொள்ளும் AI சேவை இப்போது கிடைக்கவில்லை. நிலையான விதிகளால் இக்கேள்வி பொருத்தப்பட்டது; தவறாகப் புரிந்துகொள்ளப்பட்டிருக்கலாம். சுருக்கமான, நேரடியான கேள்விகள் நல்லது.",
+                        )}
+                      </p>
+                    )}
                     {a.notice && <p className="vision-chat-notice">{a.notice}</p>}
                     {a.draft &&
                       (farm ? <Draft draft={a.draft} farmId={farm._id} /> : <p>{empty.needs_farm}</p>)}
@@ -342,12 +352,18 @@ export default function Assistant() {
             />
             <button
               className={actionClass}
-              disabled={busy || question.trim().length < 2}
+              disabled={busy || farms.loading || question.trim().length < 2}
               aria-label={text("Send question", "கேள்வியை அனுப்பவும்")}
             >
               <ArrowUp size={20} aria-hidden="true" />
             </button>
           </form>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {text(
+              "To understand it, your question is sent to an AI service with the question before it, your crop and district. Your records, field location and account name are not sent. Phone numbers and similar details are removed when recognised, so please do not type private details.",
+              "உங்கள் கேள்வியைப் புரிந்துகொள்ள, அதுவும் முந்தைய கேள்வியும் பயிர், மாவட்டத்துடன் ஒரு AI சேவைக்கு அனுப்பப்படும். உங்கள் பதிவுகள், வயலின் இருப்பிடம், கணக்குப் பெயர் அனுப்பப்படாது. தொலைபேசி எண் போன்ற விவரங்கள் கண்டறியப்பட்டால் நீக்கப்படும்; தனிப்பட்ட விவரங்களை எழுத வேண்டாம்.",
+            )}
+          </p>
         </div>
         <aside
           className="vision-assistant-context"

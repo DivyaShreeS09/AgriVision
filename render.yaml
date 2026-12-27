@@ -78,5 +78,9 @@ services:
         value: "false"
       - key: FARM_PLAN_OLLAMA_ENABLED
         value: "false"
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
       - key: RICE_RESEARCH_ENABLED
         value: "false"

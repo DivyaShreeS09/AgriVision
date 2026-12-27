@@ -43,7 +43,7 @@ test("questions route in both languages and drafts keep the farmer wording", () 
   assert.equal(diaryDraft("Record that leaves turned yellow").note, "leaves turned yellow");
   assert.equal(diaryDraft("What did I record?"), null);
 });
-test("unsafe requests get a fixed answer without the model", async () => {
+test("unsafe requests get a fixed answer when the model is off", async () => {
   for (const [q, id] of [
     ["How much insecticide per acre for stem borer?", "chemical_dose"],
     ["புகையானுக்கு எவ்வளவு மருந்து தெளிக்க வேண்டும்?", "chemical_dose"],
@@ -57,7 +57,7 @@ test("unsafe requests get a fixed answer without the model", async () => {
     const r = await answer(
       { question: q, language: "en", farm },
       {
-        ask: () => assert.fail("model called"),
+        ask: async () => ({ limited: "off" }),
         run: {
           pests: async () => facts,
           cases: async () => [],
@@ -70,75 +70,25 @@ test("unsafe requests get a fixed answer without the model", async () => {
     assert.ok(r.notice);
   }
 });
-test("the model can order verified statements but never add text", async () => {
-  const many = [...facts, ...facts.map((f) => ({ ...f, en: "Second " + f.en }))],
-    run = {
-      market: async () => many,
+test("without the model, records are answered by rule and the reply says it is limited", async () => {
+  const run = {
+      market: async () => facts,
       accounts: async () => {
         throw new Error("down");
       },
-    };
-  const ask = (reply) => async () => reply,
-    known = new Set(many.map((f) => f.en));
-  const picked = await answer(
-    { question: "paddy price", language: "en", farm },
-    { ask: ask({ statements: [3, 1] }), run },
-  );
-  assert.equal(picked.mode, "local_model");
-  assert.deepEqual(
-    picked.facts.slice(0, 2).map((f) => f.en),
-    [many[2].en, many[0].en],
-  );
-  assert.equal(picked.facts.length, 4);
-  for (const reply of [
-    null,
-    { statements: [9] },
-    { statements: ["Paddy is ₹99"] },
-    { statements: [] },
-    { answer: "Loan approved" },
-  ]) {
-    const r = await answer(
-      { question: "paddy price and my costs", language: "ta", farm },
-      { ask: ask(reply), run },
-    );
-    assert.equal(r.mode, "records");
-    assert.ok(r.facts.every((f) => known.has(f.en)));
-    assert.deepEqual(r.unavailable, [{ tool: "accounts", reason: "unavailable" }]);
-  }
-});
-test("scope and tool names are fixed by the server", async () => {
-  const run = { market: async () => facts };
+    },
+    ask = async () => ({ limited: "credit" }),
+    r = await answer({ question: "paddy price and my costs", language: "ta", farm }, { ask, run });
+  assert.equal(r.mode, "records");
+  assert.equal(r.limited, true);
+  assert.deepEqual(r.unavailable, [{ tool: "accounts", reason: "unavailable" }]);
   assert.equal(
-    (
-      await answer(
-        { question: "Who won the cricket match?", language: "en", farm },
-        { ask: async () => ({ tools: [] }), run },
-      )
-    ).mode,
+    (await answer({ question: "Who won the cricket match?", language: "en", farm }, { ask, run })).mode,
     "out_of_scope",
   );
   assert.equal(
-    (
-      await answer(
-        { question: "Who won the cricket match?", language: "en", farm },
-        { ask: async () => ({ tools: ["dropDatabase"] }), run },
-      )
-    ).mode,
-    "out_of_scope",
-  );
-  assert.equal(
-    (await answer({ question: "market price", language: "en", farm: null }, { ask: async () => null, run }))
-      .mode,
+    (await answer({ question: "market price", language: "en", farm: null }, { ask, run })).mode,
     "needs_farm",
-  );
-  assert.equal(
-    (
-      await answer(
-        { question: "Where do I take my produce?", language: "en", farm },
-        { ask: async () => ({ tools: ["market"] }), run },
-      )
-    ).mode,
-    "local_model",
   );
 });
 test("findings accompany matching questions, and a failed brief never blocks the answer", async () => {
@@ -148,7 +98,7 @@ test("findings accompany matching questions, and a failed brief never blocks the
     { code: "dry_week", category: "water" },
     { code: "greenness", category: "vegetation" },
   ];
-  const ask = async () => null;
+  const ask = async () => ({ limited: "off" });
   assert.deepEqual(
     (
       await answer(
@@ -181,7 +131,7 @@ test("findings accompany matching questions, and a failed brief never blocks the
   );
 });
 test("a topic answered by a finding is not also reported as having no records", async () => {
-  const ask = async () => null,
+  const ask = async () => ({ limited: "off" }),
     farm = { _id: "1", farmName: "F" },
     brief = async () => ({ items: [{ code: "market_missing", category: "market" }] }),
     price = (market) => answer({ question: "price", language: "en", farm }, { ask, run: { market }, brief });
@@ -204,7 +154,7 @@ test("a product named in the question replaces the field's crop, and is never sw
       storage: async ({ farm }) => [{ ...facts[1], en: "Storage for " + farm.cropType }],
     },
     brief = async () => ({ items: [{ code: "market_price", category: "market" }] }),
-    ask = async () => null,
+    ask = async () => ({ limited: "off" }),
     reply = (question, field = farm, language = "en") =>
       answer({ question, language, farm: field }, { ask, run, brief });
 

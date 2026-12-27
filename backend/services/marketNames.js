@@ -150,7 +150,10 @@ const tamilName = (value) =>
   products[productName(value)]?.find((word) => /\p{Script=Tamil}/u.test(word)) ?? String(value ?? "").trim();
 /** The spelling people know, for display and for matching a farm's own district. */
 const officialDistrict = (value) => districts[districtName(value)]?.[0] ?? String(value ?? "").trim();
+/** Whether this is a product the market reports know. */
+const isProduct = (value) => productIndex.has(key(value));
 module.exports = {
+  isProduct,
   districtWords,
   askedProducts,
   saleName,

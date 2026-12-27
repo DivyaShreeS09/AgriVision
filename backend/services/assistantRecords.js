@@ -33,13 +33,14 @@ const priceFact = (r) => {
             ` இதுவே கடைசி அறிக்கை; ${age} நாள் பழையது.`,
           ]
         : ["", ""];
-  return fact(
+  const stated = fact(
     `${place}: ${r.commodity} (${r.variety}) reported at ₹${fixed(r.modal_price / 100, 2)} per kg on ${r.observed_date}.${old[0]} This is a reported market price, not an offer.`,
     `${r.market}, ${tamilDistrict(r.district)}: ${tamilName(r.commodity)} (${r.variety}) ${r.observed_date} அன்று கிலோவுக்கு ₹${fixed(r.modal_price / 100, 2)}.${old[1]} இது அறிவிக்கப்பட்ட சந்தை விலை; வாங்கும் உறுதி அல்ல.`,
     r.source || "Reported mandi prices",
     r.observed_date,
     r.source_url,
   );
+  return { ...stated, price_per_kg: r.modal_price / 100 };
 };
 /** Newest Tamil Nadu reports of one named product: the district asked about, then the field's own. */
 async function productPrices(product, district, asked = null, on = null) {
@@ -758,4 +759,27 @@ const tools = {
   },
 };
 
-module.exports = { tools, fact, rupees };
+const guideNames = {
+  "black gram": "blackgram",
+  "green gram": "greengram",
+  bhindi: "okra",
+  "green chilli": "chilli",
+  "red gram/arhar/tur": "redgram",
+};
+/** The name the crop guides use for a market product. */
+const guideCrop = (product) => {
+  const name = product.toLowerCase().replace(/\(.*$/, "").trim();
+  return normalizeCrop(guideNames[name] || name);
+};
+module.exports = {
+  tools,
+  fact,
+  rupees,
+  eventFact,
+  eventNames,
+  seasonsOf,
+  plantingRecords,
+  intelligence,
+  fixed,
+  guideCrop,
+};

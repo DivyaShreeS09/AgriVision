@@ -41,17 +41,17 @@ router.post(
             .lean()
         : null;
       if (seasonId && !season) return res.status(404).json({ success: false, message: "Season not found" });
-      res
-        .set("Cache-Control", "private, no-store")
-        .json({
-          success: true,
-          data: await require("../services/assistant").answer({
-            ...input,
-            farm,
-            season,
-            userId: req.user.id,
-          }),
-        });
+      const account = await require("../models/User").findById(req.user.id).select("name").lean();
+      res.set("Cache-Control", "private, no-store").json({
+        success: true,
+        data: await require("../services/assistant").answer({
+          ...input,
+          farm,
+          season,
+          userId: req.user.id,
+          names: [account?.name, farm?.farmName],
+        }),
+      });
     } catch (e) {
       next(e);
     }
