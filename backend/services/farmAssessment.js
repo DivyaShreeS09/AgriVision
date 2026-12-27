@@ -103,7 +103,11 @@ function weatherAssessment(result, now = new Date()) {
     dates[0] === indianDate(now) &&
     Number.isFinite(retrieved) &&
     retrieved <= +now &&
-    +now - retrieved <= 30 * 60 * 1000;
+    // The backup provider asks for longer reuse and says how long its answer stays valid.
+    (+now - retrieved <= 30 * 60 * 1000 ||
+      (result.backup === true &&
+        +now <= Date.parse(result.valid_until) &&
+        +now - retrieved <= 7 * 3600 * 1000));
   const modeledTime = result.data?.current?.time;
   const currentInstant =
     typeof modeledTime === "string"
@@ -117,6 +121,8 @@ function weatherAssessment(result, now = new Date()) {
     +now - currentInstant <= 3600000
       ? result.data.current
       : null;
+  // The backup forecast has no reference water loss. It stays missing and is never estimated.
+  const withoutET = result.backup === true && Array.isArray(et) && et.every((v) => v === null);
   const complete =
     fresh &&
     consecutiveDates(dates, 7) &&
@@ -125,11 +131,11 @@ function weatherAssessment(result, now = new Date()) {
     rain.length === 7 &&
     et.length === 7 &&
     rain.every((v) => finite(v) && v >= 0) &&
-    et.every((v) => finite(v) && v >= 0);
+    (withoutET || et.every((v) => finite(v) && v >= 0));
 
   const rainfall = complete ? round(rain.reduce((a, b) => a + b, 0)) : null;
 
-  const referenceET = complete ? round(et.reduce((a, b) => a + b, 0)) : null;
+  const referenceET = complete && !withoutET ? round(et.reduce((a, b) => a + b, 0)) : null;
 
   const lows = daily.temperature_2m_min;
   const highs = daily.temperature_2m_max;
@@ -170,7 +176,8 @@ function weatherAssessment(result, now = new Date()) {
     period_end: dates.at(-1) || null,
     rainfall_mm: rainfall,
     reference_et_mm: referenceET,
-    reference_balance_mm: complete ? round(rainfall - referenceET) : null,
+    reference_balance_mm: referenceET === null ? null : round(rainfall - referenceET),
+    ...(result.backup === true ? { backup: true, first_day_from: result.first_day_from || null } : {}),
     limitations: result.limitations,
   };
 }
@@ -433,7 +440,7 @@ async function assessFarm(farm, dependencies = {}) {
   };
 
   const [rawWeather, soil, vegetation, market, yieldDomain, profile] = await Promise.all([
-    measure("Open-Meteo", () => request("/weather", coords)),
+    measure("Weather forecast", () => request("/weather", coords)),
     measure("ISRIC SoilGrids 2.0", async () => soilAssessment(await request("/soil", coords))),
     measure("Stored satellite observations", () => readVegetation(farm.id)),
     crop
@@ -607,7 +614,7 @@ async function assessFarm(farm, dependencies = {}) {
           readings: [],
           reason: "No verified plot assignment for field-level devices",
         };
-  if (weather.status === "available" && weather.forecast?.temperature_2m_min) {
+  if (weather.status === "available" && weather.forecast?.temperature_2m_min && !weather.first_day_from) {
     const lo = weather.forecast.temperature_2m_min[0],
       hi = weather.forecast.temperature_2m_max[0];
     const measured = fieldSensors.readings.find(

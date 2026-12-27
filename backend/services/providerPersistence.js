@@ -119,7 +119,7 @@ async function persistentRequest(path, body, fetcher) {
         ).catch(() => {});
       return savedFallback(row, result.reason_code) || result;
     }
-    void recordSourceState(source);
+    void recordSourceState(source, result.primary_issue);
     const serialized = JSON.stringify(result),
       bytes = Buffer.byteLength(serialized);
     if (bytes > 524288) return result;

@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+import met_norway
 from soil_texture import classify_texture
 
 
@@ -43,6 +44,8 @@ SOIL_VALUES = ("mean", "Q0.05", "Q0.95")
 SOIL_COVERAGE_SECONDS = 10
 LOOKBACK_DAYS = 14
 soil_last = float("-inf")
+forecast_paused_until = 0.0
+forecast_issue = None
 
 
 class ProviderUnavailable(Exception):
@@ -237,7 +240,29 @@ def era5_precipitation(latitude, longitude, start, end, *, reference=False):
 
 
 def weather(data, *, climate_archive=False):
+    """Open-Meteo first. A forecast it cannot supply comes from MET Norway until the pause is over."""
+    global forecast_paused_until, forecast_issue
     require_open_meteo_access()
+    if data.start_date is not None or not met_norway.contact():
+        return open_meteo(data, climate_archive=climate_archive)
+    try:
+        return open_meteo(data, backed_up=True)
+    except ProviderUnavailable as error:
+        if time.time() >= forecast_paused_until:
+            forecast_paused_until = time.time() + (900 if error.code == "provider_rate_limited" else 120)
+            forecast_issue = error.code
+        try:
+            return met_norway.forecast(data.latitude, data.longitude, forecast_issue)
+        except ProviderUnavailable:
+            raise error from None
+
+
+def forecast_pause():
+    if time.time() < forecast_paused_until:
+        raise ProviderUnavailable("The primary forecast is paused after a failure.", forecast_issue)
+
+
+def open_meteo(data, *, climate_archive=False, backed_up=False):
     historical = data.start_date is not None
     from datetime import timedelta
 
@@ -278,6 +303,8 @@ def weather(data, *, climate_archive=False):
         86400 if historical else 1800,
         provenance=True,
         cache_period="" if historical else local_now.date().isoformat(),
+        # With a backup ready, one short try is enough. A saved answer is still used during a pause.
+        **({"before_fetch": forecast_pause, "attempts": 1, "timeout": 8} if backed_up else {}),
     )
     validate_weather(result, daily_only=historical and climate_archive)
     periods = result["daily"]

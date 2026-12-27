@@ -24,4 +24,5 @@ router.post(
   c.placeBid,
 );
 router.post("/:id/cancel", authorize("farmer"), validId, validate(z.object({}).strict()), c.cancelAuction);
+router.post("/:id/archive", authorize("farmer"), validId, validate(z.object({}).strict()), c.archiveAuction);
 module.exports = router;

@@ -22,6 +22,8 @@ services:
         generateValue: true
       - key: OPEN_METEO_NONCOMMERCIAL
         value: "true"
+      - key: MET_NORWAY_CONTACT
+        value: https://agrivision-tn.vercel.app
       - key: COMMODITY_PROVIDER
         value: mandi
       - key: RICE_RESEARCH_ENABLED

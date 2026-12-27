@@ -10,6 +10,7 @@ Checked 27 December 2026. This lists what AgriVision ships or displays. It is no
 | Copernicus DEM GLO-30 | Ground height correction for radar | © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. |
 | USGS Landsat | Optical field measurements | Public domain; credit USGS. |
 | Open-Meteo / ECMWF | Modelled weather | Data CC BY 4.0. The free hosted service is for non-commercial use only. |
+| [MET Norway](https://api.met.no/doc/License) | Backup weather forecast | Based on data from MET Norway, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / NLOD 2.0. AgriVision converts units and calculates daily values. No endorsement is implied. |
 | NASA POWER | Climate averages | Open data; acknowledgement requested. |
 | ISRIC SoilGrids 2.0 | Modelled soil properties | CC BY 4.0. |
 | FAO EcoCrop | Crop climate and soil limits | FAO terms: attribution, non-commercial reuse. The 22 rows used came from the OpenCLIM copy on GitHub. |

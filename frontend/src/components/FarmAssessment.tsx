@@ -72,6 +72,7 @@ type Assessment = {
       reference_balance_mm?: number | null;
       period_start?: string;
       period_end?: string;
+      first_day_from?: string | null;
       current?: { temperature_2m?: number; relative_humidity_2m?: number; time?: string } | null;
       forecast?: {
         time?: string[];
@@ -363,7 +364,7 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
             <section className="space-y-3">
               <h3 className="font-semibold">{t("sciWaterOutlook")}</h3>
               <p className="text-sm">
-                {weather.period_start} to {weather.period_end}
+                {weather.first_day_from?.replace("T", " ") ?? weather.period_start} to {weather.period_end}
               </p>
 
               <div className="grid gap-3 sm:grid-cols-3">
@@ -375,8 +376,9 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
                   <div key={String(label)} className="agri-metric">
                     <p className="text-sm">{label}</p>
                     <p className="text-xl font-semibold">
-                      {formatNumber(value)}
-                      {typeof value === "number" ? " mm" : ""}
+                      {typeof value === "number"
+                        ? formatNumber(value) + " mm"
+                        : text("Not available", "கிடைக்கவில்லை")}
                     </p>
                   </div>
                 ))}
@@ -427,7 +429,12 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
                       <tbody>
                         {weather.forecast.time.map((date, i) => (
                           <tr key={date} className="border-t border-border">
-                            <th scope="row">{date}</th>
+                            <th scope="row">
+                              {date}
+                              {i === 0 && weather.first_day_from && (
+                                <> ({text("rest of today", "இன்று மீதி நேரம்")})</>
+                              )}
+                            </th>
                             <td>{formatNumber(weather.forecast?.temperature_2m_min?.[i])}</td>
                             <td>{formatNumber(weather.forecast?.temperature_2m_max?.[i])}</td>
                             <td>{formatNumber(weather.forecast?.precipitation_sum?.[i])}</td>

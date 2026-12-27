@@ -428,3 +428,43 @@ test("Unified assessment uses a matched crop profile and Indian calendar at midn
     ),
   );
 });
+
+test("The backup forecast is used for rain and leaves reference water loss missing", () => {
+  const { cropWaterAssessment } = require("../services/cropWater");
+  const time = [1, 2, 3, 4, 5, 6, 7].map((day) => `2026-12-0${day}`);
+  const at = new Date("2026-12-01T09:00:00Z");
+  const backup = {
+    status: "available",
+    backup: true,
+    source: "Backup",
+    period_kind: "forecast",
+    calendar_timezone: "Asia/Kolkata",
+    retrieved_at: "2026-12-01T07:00:00Z",
+    valid_until: "2026-12-01T10:15:00Z",
+    first_day_from: "2026-12-01T12:30",
+    data: {
+      daily: {
+        time,
+        precipitation_sum: Array(7).fill(2),
+        et0_fao_evapotranspiration: Array(7).fill(null),
+      },
+    },
+  };
+  const result = weatherAssessment(backup, at);
+  assert.equal(result.status, "available");
+  assert.equal(result.rainfall_mm, 14);
+  assert.equal(result.reference_et_mm, null);
+  assert.equal(result.reference_balance_mm, null);
+  assert.equal(result.first_day_from, "2026-12-01T12:30");
+  assert.equal(weatherAssessment({ ...backup, backup: undefined }, at).status, "partial");
+  assert.equal(weatherAssessment(backup, new Date("2026-12-01T10:16:00Z")).status, "partial");
+  const water = cropWaterAssessment({
+    crop: "Rice",
+    plantingDate: "2026-11-20",
+    stageDurations: [20, 30, 40, 30],
+    floodedRiceReference: true,
+    daily: backup.data.daily,
+  });
+  assert.equal(water.status, "unavailable");
+  assert.match(water.reason, /reference water loss/);
+});

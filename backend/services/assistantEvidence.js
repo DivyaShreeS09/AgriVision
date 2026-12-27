@@ -46,6 +46,8 @@ async function weather({ farm, row }) {
         rain: fixed(w.forecast.precipitation_sum[i]),
         low: w.forecast.temperature_2m_min?.[i] ?? null,
         high: w.forecast.temperature_2m_max?.[i] ?? null,
+        partial: i === 0 && w.first_day_from ? w.first_day_from.slice(11) : null,
+        sparse: wind.length < 20 && !(i === 0 && w.first_day_from),
         wind: wind.length ? Math.round(Math.max(...wind)) : null,
         humidity: humid.length ? [Math.round(Math.min(...humid)), Math.round(Math.max(...humid))] : null,
       };
@@ -59,13 +61,24 @@ async function weather({ farm, row }) {
       extra = [];
     if (d.low != null) extra.push([`${d.low} to ${d.high} °C`, `வெப்பநிலை ${d.low} முதல் ${d.high} °C`]);
     if (row.measure === "wind" && d.wind != null)
-      extra.push([`strongest wind about ${d.wind} km/h`, `அதிகபட்சக் காற்று மணிக்குச் சுமார் ${d.wind} கி.மீ.`]);
+      extra.push(
+        d.sparse
+          ? [
+              `strongest wind about ${d.wind} km/h at the six-hourly forecast times`,
+              `ஆறு மணி நேர இடைவெளிக் கணிப்புகளில் அதிகபட்சக் காற்று மணிக்குச் சுமார் ${d.wind} கி.மீ.`,
+            ]
+          : [`strongest wind about ${d.wind} km/h`, `அதிகபட்சக் காற்று மணிக்குச் சுமார் ${d.wind} கி.மீ.`],
+      );
     if (row.measure === "humidity" && d.humidity)
       extra.push([
         `humidity ${d.humidity[0]} to ${d.humidity[1]}%`,
         `காற்றின் ஈரப்பதம் ${d.humidity[0]} முதல் ${d.humidity[1]}%`,
       ]);
-    const at = d.date === today ? [`Today (${d.date})`, `இன்று (${d.date})`] : [d.date, d.date];
+    const at = d.partial
+      ? [`Rest of today (${d.date}, from ${d.partial})`, `இன்று மீதமுள்ள நேரம் (${d.date}, ${d.partial} முதல்)`]
+      : d.date === today
+        ? [`Today (${d.date})`, `இன்று (${d.date})`]
+        : [d.date, d.date];
     return say(
       `${at[0]}: ${wet ? `rain is forecast, about ${d.rain} mm` : `little or no rain is forecast (${d.rain} mm)`}; ${extra.map((x) => x[0]).join("; ")}.${tail[0]}`,
       `${at[1]}: ${wet ? `மழை கணிக்கப்பட்டுள்ளது, சுமார் ${d.rain} மி.மீ.` : `மழை இல்லை அல்லது மிகக் குறைவு (${d.rain} மி.மீ.)`}; ${extra.map((x) => x[1]).join("; ")}.${tail[1]}`,
@@ -97,7 +110,8 @@ async function weather({ farm, row }) {
   const asked = all.filter((d) => d.date >= from && d.date <= to);
   if (!asked.length) return rows;
   const best = (key, sign) => asked.reduce((a, b) => (sign * b[key] > sign * a[key] ? b : a)),
-    span = [`${asked[0].date} to ${asked.at(-1).date}`, `${asked[0].date} முதல் ${asked.at(-1).date} வரை`],
+    begins = asked[0].partial ? `${asked[0].date} ${asked[0].partial}` : asked[0].date,
+    span = [`${begins} to ${asked.at(-1).date}`, `${begins} முதல் ${asked.at(-1).date} வரை`],
     known = asked.every((d) => d.low != null);
   if (row.measure === "wettest_day") {
     const d = best("rain", 1);

@@ -88,6 +88,8 @@ function summarizeSignals({ weather, market, cropWater }, now) {
   const today = indianDate(now);
   if (
     weather?.status === "available" &&
+    // Two providers differ by model, so a switch between them is not a change in the weather.
+    !weather.backup &&
     weather.forecast?.time?.[0] === today &&
     +now - Date.parse(weather.retrieved_at) >= 0 &&
     +now - Date.parse(weather.retrieved_at) <= 1800000

@@ -39,6 +39,7 @@ try {
         INTELLIGENCE_API_KEY: key,
         AGRIVISION_ENV: environment,
         OPEN_METEO_NONCOMMERCIAL: weather,
+        MET_NORWAY_CONTACT: process.env.MET_NORWAY_CONTACT || stored.MET_NORWAY_CONTACT || "",
         COMMODITY_PROVIDER: process.env.COMMODITY_PROVIDER || "mandi",
       },
     },

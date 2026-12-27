@@ -26,7 +26,13 @@ export function WeekAhead({ days, source, at }: { days: BriefDay[]; source?: str
           const Icon = icon(d.rain_mm);
           return (
             <li key={d.date}>
-              <span>{i ? day(d.date, true) : text("Today", "இன்று")}</span>
+              <span>
+                {i
+                  ? day(d.date, true)
+                  : d.partial
+                    ? text("Rest of today", "இன்று மீதி நேரம்")
+                    : text("Today", "இன்று")}
+              </span>
               <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
               {d.high_c != null && (
                 <strong>

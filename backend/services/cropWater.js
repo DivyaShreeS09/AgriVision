@@ -128,6 +128,11 @@ function cropWaterAssessment({ crop, plantingDate, stageDurations, floodedRiceRe
   )
     return unavailable("Complete weather series required.");
 
+  if (referenceET.every((v) => v === null))
+    return unavailable(
+      "This forecast does not report reference water loss, so crop water use is not calculated.",
+    );
+
   let previous = null;
   const rows = [];
 

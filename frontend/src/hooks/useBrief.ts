@@ -33,7 +33,14 @@ export type BriefImage = {
   indices: Record<string, { mean?: number | null; valid_pixels: number; valid_coverage: number }>;
   urls: { RGB: string | null; NDVI: string | null };
 };
-export type BriefDay = { date: string; rain_mm: number; high_c: number | null; low_c: number | null };
+export type BriefDay = {
+  date: string;
+  rain_mm: number;
+  high_c: number | null;
+  low_c: number | null;
+  /** The backup forecast covers only the hours left today. */
+  partial?: boolean;
+};
 type Source = {
   status?: string;
   reason?: string;

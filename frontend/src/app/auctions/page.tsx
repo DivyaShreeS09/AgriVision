@@ -247,6 +247,29 @@ export default function Auctions() {
                       {t("cancelAuction")}
                     </button>
                   )}
+                  {a.archivedAt ? (
+                    <p className="text-sm text-muted-foreground">
+                      {text("Archived. Hidden from other people.", "காப்பகத்தில் உள்ளது. மற்றவர்களுக்குத் தெரியாது.")}
+                    </p>
+                  ) : (
+                    profile.data?.id === a.farmerId?._id &&
+                    a.status === "completed" && (
+                      <button
+                        className={quietActionClass}
+                        disabled={busy}
+                        onClick={async () => {
+                          try {
+                            await backendApi.post("/auctions/" + a._id + "/archive", {});
+                            auctions.reload();
+                          } catch (err) {
+                            setError(errorMessage(err));
+                          }
+                        }}
+                      >
+                        {text("Archive auction", "ஏலத்தைக் காப்பகப்படுத்தவும்")}
+                      </button>
+                    )
+                  )}
                 </div>
               </section>
             ))}

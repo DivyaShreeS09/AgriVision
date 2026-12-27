@@ -48,6 +48,8 @@ const AuctionSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  // Set by the seller to take a finished auction off the public list. Its record and bids are kept.
+  archivedAt: { type: Date, default: null },
   createdAt: {
     type: Date,
     default: Date.now,

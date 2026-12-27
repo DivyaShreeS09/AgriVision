@@ -347,6 +347,7 @@ async function farmBrief(
           rain_mm: forecast.precipitation_sum[i],
           high_c: forecast.temperature_2m_max?.[i] ?? null,
           low_c: forecast.temperature_2m_min?.[i] ?? null,
+          ...(!i && assessment.sources.weather.first_day_from ? { partial: true } : {}),
         }))
       : [],
   };

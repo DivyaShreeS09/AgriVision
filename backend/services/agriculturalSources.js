@@ -3,9 +3,10 @@ const sources = Object.freeze([
   {
     id: "open-meteo",
     paths: ["/weather", "/crop-weather-history", "/climate-comparison", "/rainfall-context"],
-    publisher: "Open-Meteo / ECMWF",
+    publisher: "Open-Meteo / ECMWF; forecasts fall back to MET Norway",
     url: "https://open-meteo.com/en/docs",
-    license: "CC BY 4.0 data; free hosted API noncommercial restrictions apply",
+    license:
+      "CC BY 4.0 data; free hosted API noncommercial restrictions apply. MET Norway: CC BY 4.0 / NLOD 2.0",
     coverage: "Coordinate model grid; estimates, not field measurements",
     units: "Weather adapter validates daily units",
     ttl: 900,

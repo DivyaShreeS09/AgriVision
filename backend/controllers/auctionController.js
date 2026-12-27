@@ -37,7 +37,11 @@ exports.getAllAuctions = async (req, res, next) => {
   try {
     await advance();
     const { page, limit } = req.validated.query;
-    const data = await Auction.find({ status: { $in: ["upcoming", "active", "completed"] } })
+    // An archived auction stays visible to its seller and its highest bidder only.
+    const data = await Auction.find({
+      status: { $in: ["upcoming", "active", "completed"] },
+      $or: [{ archivedAt: null }, { farmerId: req.user.id }, { highestBidderId: req.user.id }],
+    })
       .populate("farmerId", "name")
       .populate("highestBidderId", "name")
       .sort({ _id: -1 })
@@ -65,12 +69,10 @@ exports.placeBid = async (req, res, next) => {
       { $set: { status: "active", currentHighestBid: bidAmount, highestBidderId: req.user._id } },
     );
     if (!previous)
-      return res
-        .status(409)
-        .json({
-          success: false,
-          message: "Bid conflicts with auction time, ownership, state or current highest bid",
-        });
+      return res.status(409).json({
+        success: false,
+        message: "Bid conflicts with auction time, ownership, state or current highest bid",
+      });
     const data = await Auction.findById(req.params.id);
     // Broadcast only public listing fields; no bidder identity.
     req.io
@@ -108,6 +110,23 @@ exports.cancelAuction = async (req, res, next) => {
       return res
         .status(409)
         .json({ success: false, message: "Only an owner may cancel an unbid open auction" });
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+exports.archiveAuction = async (req, res, next) => {
+  try {
+    await advance();
+    const data = await Auction.findOneAndUpdate(
+      { _id: req.params.id, farmerId: req.user.id, status: "completed", archivedAt: null },
+      { $set: { archivedAt: new Date() } },
+      { returnDocument: "after" },
+    );
+    if (!data)
+      return res
+        .status(409)
+        .json({ success: false, message: "Only an owner may archive a completed auction" });
     res.json({ success: true, data });
   } catch (error) {
     next(error);

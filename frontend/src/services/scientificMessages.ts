@@ -60,6 +60,12 @@ const scientificMessages: Record<string, string> = {
   "Confirm the four reference growth-stage durations.": "நான்கு வளர்ச்சி நிலைகளின் கால அளவுகளை உறுதிப்படுத்தவும்.",
   "Unsupported crop duration.": "ஆதரிக்கப்படாத பயிர் கால அளவு.",
   "Complete weather series required.": "முழுமையான வானிலைத் தரவுத் தொடர் தேவை.",
+  "This forecast does not report reference water loss, so crop water use is not calculated.":
+    "இந்த முன்னறிவிப்பில் குறிப்பு நீர் இழப்பு இல்லை. எனவே பயிர் நீர்த் தேவை கணக்கிடப்படவில்லை.",
+  "Based on data from MET Norway (CC BY 4.0), backup forecast":
+    "MET Norway தரவை அடிப்படையாகக் கொண்டது (CC BY 4.0), மாற்று முன்னறிவிப்பு",
+  "Backup grid model forecast, not a farm weather station. Today may cover only the hours still ahead. Later days use six-hour steps; a six-hour rain total that crosses midnight is divided by time. Reference water loss (ET0) and soil moisture are not supplied.":
+    "இது மாற்றுக் கட்டப் பகுதி மாதிரி முன்னறிவிப்பு; வயல் வானிலை நிலைய அளவீடு அல்ல. இன்றைய கணிப்பு மீதமுள்ள நேரத்தை மட்டும் குறிக்கலாம். பிந்தைய நாட்கள் ஆறு மணி நேர இடைவெளிகளைப் பயன்படுத்துகின்றன; நள்ளிரவைத் தாண்டும் மழை அளவு நேரத்திற்கேற்பப் பிரிக்கப்படுகிறது. குறிப்பு நீர் இழப்பும் (ET0) மண் ஈரப்பதமும் வழங்கப்படவில்லை.",
   "Invalid weather date.": "தவறான வானிலைத் தேதி.",
   "Weather dates are missing or duplicated.": "வானிலைத் தேதிகள் விடுபட்டுள்ளன அல்லது மீண்டும் இடம்பெற்றுள்ளன.",
   "Missing or invalid weather measurements.": "வானிலை அளவீடுகள் விடுபட்டுள்ளன அல்லது தவறாக உள்ளன.",

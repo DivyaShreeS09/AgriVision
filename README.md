@@ -776,6 +776,7 @@ flowchart TB
 | [Copernicus Sentinel](https://dataspace.copernicus.eu/) | Multispectral and radar satellite observations |
 | [USGS Landsat](https://www.usgs.gov/landsat-missions) | Historical satellite imagery |
 | [Open-Meteo](https://open-meteo.com/) | Weather forecasts and historical climate data |
+| [MET Norway](https://api.met.no/) | Backup weather forecast when Open-Meteo is unavailable. Based on data from MET Norway, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); daily values are calculated by AgriVision |
 | [ISRIC SoilGrids](https://soilgrids.org/) | Modeled soil properties |
 | [AGMARKNET](https://agmarknet.gov.in/) | Agricultural market reports |
 | [India Mandi API](https://api.dharun.dev/) | Third-party distribution of reported market prices |
@@ -1037,6 +1038,7 @@ Important configuration variables include:
 | `APP_ORIGINS` | Additional permitted origins |
 | `COMMODITY_PROVIDER` | Commodity data provider |
 | `OPEN_METEO_NONCOMMERCIAL` | Non-commercial weather-provider configuration |
+| `MET_NORWAY_CONTACT` | Public site address sent to MET Norway as identification; enables the backup forecast |
 | `DATA_GOV_IN_API_KEY` | Optional authorized government data API |
 | `YIELD_MODEL_PATH` | Validated yield-model artifact |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Ask AgriVision's language model; without them the assistant runs in limited mode |

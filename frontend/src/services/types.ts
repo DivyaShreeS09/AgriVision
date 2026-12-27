@@ -40,6 +40,7 @@ export interface Auction {
   currentHighestBid: number;
   startTime: string;
   endTime: string;
+  archivedAt?: string | null;
   status: string;
 }
 export interface Room {

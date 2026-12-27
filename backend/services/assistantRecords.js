@@ -177,6 +177,7 @@ const currentSeason = async (ctx) => ctx.season || (await seasonsOf(ctx.farm, 1)
 /** One day of the forecast. A day outside it is said to be outside, never filled in from another day. */
 function dayWeather(w, date) {
   const i = w.forecast.time.indexOf(date),
+    from = i === 0 && w.first_day_from ? w.first_day_from.slice(11) : null,
     when = date === indianDate() ? ["Today", "இன்று"] : ["On", "அன்று"],
     say = (en, ta) => ({ ...fact(en, ta, w.source, w.retrieved_at, w.source_url), direct: true });
   if (i < 0)
@@ -200,8 +201,8 @@ function dayWeather(w, date) {
             `மழை இல்லை அல்லது மிகக் குறைவு (${rain} மி.மீ.).${heat[1]} வேர் ஆழத்தில் மண் ஈரத்தைப் பார்க்கவும்.`,
           ];
   return say(
-    `${when[0] === "Today" ? `Today, ${date}` : `On ${date}`}, ${wet[0]} This is a forecast for the area, not a field measurement.`,
-    `${when[0] === "Today" ? `இன்று (${date})` : `${date} அன்று`} ${wet[1]} இது பகுதிக்கான கணிப்பு; வயல் அளவீடு அல்ல.`,
+    `${from ? `For the rest of today, ${date} from ${from}` : when[0] === "Today" ? `Today, ${date}` : `On ${date}`}, ${wet[0]} This is a forecast for the area, not a field measurement.`,
+    `${from ? `இன்று மீதமுள்ள நேரத்தில் (${date}, ${from} முதல்)` : when[0] === "Today" ? `இன்று (${date})` : `${date} அன்று`} ${wet[1]} இது பகுதிக்கான கணிப்பு; வயல் அளவீடு அல்ல.`,
   );
 }
 const tools = {
@@ -247,8 +248,8 @@ const tools = {
           ]
         : []),
       fact(
-        `Modelled rain for ${w.period_start} to ${w.period_end}: ${w.rainfall_mm} mm in total. Reference water loss (ET0): ${w.reference_et_mm} mm.`,
-        `${w.period_start} முதல் ${w.period_end} வரை கணிக்கப்பட்ட மொத்த மழை: ${w.rainfall_mm} மி.மீ. குறிப்பு நீர் இழப்பு (ET0): ${w.reference_et_mm} மி.மீ.`,
+        `Modelled rain for ${w.period_start} to ${w.period_end}: ${w.rainfall_mm} mm in total. ${w.reference_et_mm == null ? "This backup forecast does not report reference water loss (ET0)." : `Reference water loss (ET0): ${w.reference_et_mm} mm.`}`,
+        `${w.period_start} முதல் ${w.period_end} வரை கணிக்கப்பட்ட மொத்த மழை: ${w.rainfall_mm} மி.மீ. ${w.reference_et_mm == null ? "இந்த மாற்று முன்னறிவிப்பில் குறிப்பு நீர் இழப்பு (ET0) இல்லை." : `குறிப்பு நீர் இழப்பு (ET0): ${w.reference_et_mm} மி.மீ.`}`,
         w.source,
         w.retrieved_at,
         w.source_url,

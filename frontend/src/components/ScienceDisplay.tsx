@@ -58,10 +58,10 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
     );
 
   const weatherSummary =
-    data.status === "available" && validDates && validSevenDays(rain) && validSevenDays(et)
+    data.status === "available" && validDates && validSevenDays(rain)
       ? {
           rain: rain.reduce((a, b) => a + b, 0),
-          et: et.reduce((a, b) => a + b, 0),
+          et: validSevenDays(et) ? et.reduce((a, b) => a + b, 0) : null,
         }
       : null;
 
@@ -100,6 +100,11 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
         </p>
       )}
       {data.limitations && <p className="text-sm">{tr(data.limitations)}</p>}
+      {typeof data.first_day_from === "string" && (
+        <p className="text-sm">
+          {text("Today is covered from", "இன்றைய கணிப்பு தொடங்கும் நேரம்")} {data.first_day_from.slice(11)} IST.
+        </p>
+      )}
       {data.model === "ERA5" && <StationValidationNote />}
       {rainfallWindows.length > 0 && (
         <section className="space-y-2">
@@ -213,12 +218,14 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
               [language === "ta" ? "குறிப்பு நீர் இழப்பு" : "Reference water loss", weatherSummary.et],
               [
                 language === "ta" ? "நீர் சமநிலை" : "Reference water balance",
-                weatherSummary.rain - weatherSummary.et,
+                weatherSummary.et === null ? null : weatherSummary.rain - weatherSummary.et,
               ],
             ].map(([name, value]) => (
               <article key={String(name)} className="agri-metric">
                 <p className="text-sm text-muted-foreground">{name}</p>
-                <p className="text-2xl font-bold">{number(value, 1)} mm</p>
+                <p className="text-2xl font-bold">
+                  {value === null ? t("sciNotReported") : `${number(value, 1)} mm`}
+                </p>
               </article>
             ))}
           </div>
@@ -227,7 +234,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
               {language === "ta" ? "வயலில் சரிபார்க்கவும்" : "What this means for your field"}
             </h4>
             <p className="mt-2">
-              {weatherSummary.rain < weatherSummary.et
+              {weatherSummary.et !== null && weatherSummary.rain < weatherSummary.et
                 ? language === "ta"
                   ? "எதிர்பார்க்கப்படும் மழை குறிப்பு நீர் இழப்பை விட குறைவாக உள்ளது. மண்ணின் ஈரப்பதத்தையும் பாசனப் பதிவுகளையும் சரிபார்க்கவும்."
                   : "Expected rainfall is below reference water loss. Check actual field moisture and irrigation records."
