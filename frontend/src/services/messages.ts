@@ -193,6 +193,10 @@ const messages = {
   ],
   requestFailed: ["Request failed. Please try again.", "கோரிக்கை நிறைவேறவில்லை. மீண்டும் முயலுங்கள்."],
   unavailable: ["Service unavailable. Please try again.", "சேவை கிடைக்கவில்லை. மீண்டும் முயலுங்கள்."],
+  emailOff: [
+    "Email is switched off on this site, so no reset link was sent. Your password has not changed.",
+    "இந்தத் தளத்தில் மின்னஞ்சல் சேவை நிறுத்தப்பட்டுள்ளது; மீட்டமைப்பு இணைப்பு அனுப்பப்படவில்லை. உங்கள் கடவுச்சொல் மாறவில்லை.",
+  ],
   throttled: [
     "Too many requests. Try again later.",
     "அதிகமான கோரிக்கைகள் வந்துள்ளன. சிறிது நேரம் கழித்து முயலுங்கள்.",

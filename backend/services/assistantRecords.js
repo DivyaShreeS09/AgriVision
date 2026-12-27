@@ -1,7 +1,14 @@
 // Record lookups for the assistant. Each one returns dated statements with their source.
 const { indianDate } = require("./localDates"),
   { normalizeCrop, cropStageWindow } = require("./cropWater");
-const { askedDay, askedMonth, askedDistrict, askedWork, tamilDistrict } = require("./questionDetails");
+const {
+  askedDay,
+  askedMonth,
+  askedDistrict,
+  askedWork,
+  spentOn,
+  tamilDistrict,
+} = require("./questionDetails");
 const { saleName, tamilName, districtName, officialDistrict } = require("./marketNames");
 const { coordinatesOf, soilEvidence, suitability } = require("./planning");
 const month = () => Number(indianDate().slice(5, 7));
@@ -150,9 +157,17 @@ async function plantingRecords(ctx) {
     ].filter(Boolean),
   };
 }
+const ratingNames = {
+  low: ["low", "குறைவு"],
+  medium: ["medium", "நடுத்தரம்"],
+  high: ["high", "அதிகம்"],
+};
 const eventFact = (e) => {
   const n = eventNames[e.kind] || [e.kind, e.kind],
-    q = e.quantity ? ` ${e.quantity} ${e.unit || ""}` : "",
+    q =
+      (e.quantity ? ` ${e.quantity} ${e.unit || ""}` : "") +
+      (e.amountPaise ? ` ${rupees(e.amountPaise)}` : "") +
+      (e.category ? ` (${clip(e.category, 40)})` : ""),
     note = e.note ? ": " + clip(e.note) : "";
   return fact(`${e.date}, ${n[0]}${q}${note}`, `${e.date}, ${n[1]}${q}${note}`, "Your farm diary", e.date);
 };
@@ -217,6 +232,19 @@ const tools = {
           ]
         : []),
       ...(asked ? [dayWeather(w, asked)] : []),
+      ...(/\bwind|spray|humid|காற்று|தெளிக்க|ஈரப்பதம்/i.test(question)
+        ? [
+            {
+              ...fact(
+                "Wind and humidity are not in this daily summary. See them under Monitoring, Weather and soil, and check the wind before spraying.",
+                "இந்த நாள் சுருக்கத்தில் காற்றும் ஈரப்பதமும் இல்லை. கண்காணிப்புப் பக்கத்தின் வானிலை, மண் பகுதியில் பார்க்கவும்; தெளிக்கும் முன் காற்றைச் சரிபார்க்கவும்.",
+                w.source,
+                w.retrieved_at,
+              ),
+              direct: true,
+            },
+          ]
+        : []),
       fact(
         `Modelled rain for ${w.period_start} to ${w.period_end}: ${w.rainfall_mm} mm in total. Reference water loss (ET0): ${w.reference_et_mm} mm.`,
         `${w.period_start} முதல் ${w.period_end} வரை கணிக்கப்பட்ட மொத்த மழை: ${w.rainfall_mm} மி.மீ. குறிப்பு நீர் இழப்பு (ET0): ${w.reference_et_mm} மி.மீ.`,
@@ -362,21 +390,25 @@ const tools = {
       ph = e.modeled?.properties?.find((p) => p.property === "phh2o" && Number.isFinite(p.mean)),
       rows = [];
     if (t) {
-      const parts = [
-        ["pH", t.ph, ""],
-        ["OC", t.organicCarbonPct, "%"],
-        ["N", t.nitrogenKgHa, " kg/ha"],
-        ["P", t.phosphorusKgHa, " kg/ha"],
-        ["K", t.potassiumKgHa, " kg/ha"],
-        ["EC", t.ecDsM, " dS/m"],
-      ]
-        .filter((p) => Number.isFinite(p[1]))
-        .map(([n, v, u]) => `${n} ${v}${u}`)
-        .join(", ");
+      const parts = (language) =>
+        [
+          ["pH", "ph", ""],
+          ["OC", "organicCarbonPct", "%"],
+          ["N", "nitrogenKgHa", " kg/ha"],
+          ["P", "phosphorusKgHa", " kg/ha"],
+          ["K", "potassiumKgHa", " kg/ha"],
+          ["EC", "ecDsM", " dS/m"],
+        ]
+          .filter(([, field]) => Number.isFinite(t[field]))
+          .map(([n, field, u]) => {
+            const rating = ratingNames[t.ratings?.[field]]?.[language];
+            return `${n} ${t[field]}${u}${rating ? ` (${rating})` : ""}`;
+          })
+          .join(", ");
       rows.push(
         fact(
-          `Soil test of ${t.sampleDate} from ${clip(t.laboratory, 60)}: ${parts}.`,
-          `${t.sampleDate} மண் பரிசோதனை (${clip(t.laboratory, 60)}): ${parts}.`,
+          `Soil test of ${t.sampleDate} from ${clip(t.laboratory, 60)}: ${parts(0)}.`,
+          `${t.sampleDate} மண் பரிசோதனை (${clip(t.laboratory, 60)}): ${parts(1)}.`,
           "Your soil report",
           t.sampleDate,
         ),
@@ -397,8 +429,8 @@ const tools = {
     if (ph)
       rows.push(
         fact(
-          `Map-estimated soil pH: ${fixed(ph.mean)}${ranged ? `, likely between ${fixed(low)} and ${fixed(high)}` : ""}. The map uses 250 m squares, larger than most fields. This is not a laboratory result.${t ? "" : " Get a soil test before spending on fertiliser."}`,
-          `வரைபட மதிப்பீட்டு மண் pH: ${fixed(ph.mean)}${ranged ? `; ${fixed(low)} முதல் ${fixed(high)} வரை இருக்கலாம்` : ""}. வரைபடத்தின் கட்டம் 250 மீட்டர்; பெரும்பாலான வயல்களை விடப் பெரியது. இது ஆய்வக முடிவு அல்ல.${t ? "" : " உரத்துக்குச் செலவிடும் முன் மண் பரிசோதனை செய்யவும்."}`,
+          `Map-estimated soil pH: ${fixed(ph.mean)}${ranged ? `, likely between ${fixed(low)} and ${fixed(high)}` : ""}. The map uses 250 m squares, larger than most fields. This is not a laboratory result.${t ? " For this field, trust your soil test over the map." : " Get a soil test before spending on fertiliser."}`,
+          `வரைபட மதிப்பீட்டு மண் pH: ${fixed(ph.mean)}${ranged ? `; ${fixed(low)} முதல் ${fixed(high)} வரை இருக்கலாம்` : ""}. வரைபடத்தின் கட்டம் 250 மீட்டர்; பெரும்பாலான வயல்களை விடப் பெரியது. இது ஆய்வக முடிவு அல்ல.${t ? " இந்த வயலுக்கு வரைபடத்தை விட உங்கள் மண் பரிசோதனையையே நம்பவும்." : " உரத்துக்குச் செலவிடும் முன் மண் பரிசோதனை செய்யவும்."}`,
           "ISRIC SoilGrids",
           day(e.modeled.retrieved_at),
           e.modeled.source_url,
@@ -428,7 +460,7 @@ const tools = {
         ),
       );
     const kind = askedWork(ctx.question || ""),
-      spent = (s.events || []).filter((e) => !e.voidedAt && e.amountPaise && e.kind === kind);
+      spent = kind ? (s.events || []).filter((e) => !e.voidedAt && e.amountPaise && spentOn(kind, e)) : [];
     if (spent.length && !["sale", "harvest"].includes(kind))
       rows.unshift(
         fact(

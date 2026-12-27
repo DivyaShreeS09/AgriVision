@@ -37,6 +37,8 @@ function askedDay(question, today = indianDate()) {
   if (/tomorrow|நாளை/i.test(question)) return addDays(today, 1);
   if (/yesterday|நேற்று/i.test(question)) return addDays(today, -1);
   if (/\btoday\b|\btonight\b|right now|இன்று|இன்றைய|இன்றிரவு/i.test(question)) return today;
+  if (/new year|புத்தாண்டு/i.test(question))
+    return `${Number(today.slice(0, 4)) + (today.slice(5) === "01-01" ? 0 : 1)}-01-01`;
   const month = named(question, months);
   const date =
     month >= 0 &&
@@ -68,7 +70,6 @@ const tamilDistricts = {
   செங்கல்பட்டு: "Chengalpattu",
   சென்னை: "Chennai",
   கோயம்புத்தூர்: "Coimbatore",
-  கோவை: "Coimbatore",
   கடலூர்: "Cuddalore",
   தர்மபுரி: "Dharmapuri",
   திண்டுக்கல்: "Dindigul",
@@ -95,7 +96,6 @@ const tamilDistricts = {
   தூத்துக்குடி: "Thoothukudi",
   திருச்சி: "Tiruchirappalli",
   திருநெல்வேலி: "Tirunelveli",
-  நெல்லை: "Tirunelveli",
   திருப்பத்தூர்: "Tirupathur",
   திருப்பூர்: "Tiruppur",
   திருவள்ளூர்: "Tiruvallur",
@@ -110,7 +110,7 @@ const tamilDistrict = (name) =>
   Object.keys(tamilDistricts).find((word) => tamilDistricts[word] === officialDistrict(name)) ??
   officialDistrict(name);
 // Tamil case endings change the last letter: சேலம் → சேலத்தில், ஈரோடு → ஈரோட்டில்.
-const stem = (word) => word.replace(/(ம்|டு|ர்|ல்|ு)$/u, "");
+const stem = (word) => (/ம்$/u.test(word) ? word.replace(/ம்$/u, "(?:ம்|த்)") : word.replace(/(டு|ர்|ல்|ு)$/u, ""));
 const districtPatterns = [
   ...[...districtWords]
     .filter((word) => !["tamil", "nadu"].includes(word))
@@ -118,6 +118,9 @@ const districtPatterns = [
       new RegExp(`\\b${word}\\b`, "i"),
       officialDistrict(word.replace(/\b\w/g, (letter) => letter.toUpperCase())),
     ]),
+  // Short names that are also everyday words count only with a place ending: நெல்லை is also "the paddy".
+  [/(?<![\p{L}\p{M}])நெல்லை(யில்|க்கு| மாவட்ட)[\p{L}\p{M}]*/u, "Tirunelveli"],
+  [/(?<![\p{L}\p{M}])கோவை(?!க்காய்)[\p{L}\p{M}]*/u, "Coimbatore"],
   ...Object.entries(tamilDistricts).map(([word, name]) => [
     new RegExp(`(?<![\\p{L}\\p{M}])${stem(word)}[\\p{L}\\p{M}]*`, "u"),
     officialDistrict(name),
@@ -130,8 +133,8 @@ function askedDistrict(question) {
   return { district: null, rest: question };
 }
 const work = {
-  irrigation: /irrigat|water(ed|ing)|பாசன|நீர் பாய்ச்ச|தண்ணீர் (விட்ட|பாய்ச்ச)/i,
-  input: /fertili[sz]|urea|manure|spray|உரம்|உரமிட்ட|தெளித்த|மருந்து/i,
+  irrigation: /irrigat|water(ed|ing)|பாசன|நீர் பாய்ச்ச|தண்ணீர் (விட்ட|பாய்ச்ச)|தண்ணீர்.{0,12}பாய்ச்சி/i,
+  input: /fertili[sz]|urea|\bdap\b|potash|manure|spray|seeds?\b|உரம்|உரத்|உரமிட்ட|யூரியா|தெளித்த|மருந்து|விதைக்கு/i,
   harvest: /harvest|அறுவடை/i,
   sale: /\bs(old|ale|ell)\b|விற்ற|விற்பனை/i,
   labour: /labou?r|wages|workers|கூலி|ஆட்கள்/i,
@@ -140,4 +143,7 @@ const work = {
   transport: /transport|போக்குவரத்து/i,
 };
 const askedWork = (question) => Object.keys(work).find((kind) => work[kind].test(question)) || null;
-module.exports = { tamilDistrict, askedDay, askedMonth, askedDistrict, askedWork };
+/** Whether an expense belongs to a kind of work. Farmers type the category themselves, in either language. */
+const spentOn = (kind, event) =>
+  event.kind === "expense" && work[kind].test(`${event.category || ""} ${event.note || ""}`);
+module.exports = { spentOn, tamilDistrict, askedDay, askedMonth, askedDistrict, askedWork };

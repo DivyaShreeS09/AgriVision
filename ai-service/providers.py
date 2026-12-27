@@ -8,7 +8,7 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime, timedelta, timezone
-from http.client import HTTPException
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -38,6 +38,9 @@ ALLOWED = {
 }
 SOIL_LOCK = threading.Lock()
 SOIL_SPACING = 13
+SOIL_PROPERTIES = {"phh2o": "-", "soc": "g/kg", "sand": "%", "silt": "%", "clay": "%"}
+SOIL_VALUES = ("mean", "Q0.05", "Q0.95")
+SOIL_COVERAGE_SECONDS = 10
 LOOKBACK_DAYS = 14
 soil_last = float("-inf")
 
@@ -46,6 +49,25 @@ class ProviderUnavailable(Exception):
     def __init__(self, message, code="provider_unavailable"):
         super().__init__(message)
         self.code = code
+
+
+def _get_json(url, body, timeout):
+    req = Request(
+        url,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "User-Agent": "AgriVision-local/1.0",
+        },
+    )
+    with OPENER.open(req, timeout=timeout) as response:
+        if urlparse(response.url).hostname not in ALLOWED:
+            raise ProviderUnavailable("Unexpected provider redirect")
+        raw = response.read(8_000_001)
+        if len(raw) > 8_000_000:
+            raise ProviderUnavailable("Provider response exceeds budget")
+        return json.loads(raw)
 
 
 def fetch_json(
@@ -60,7 +82,9 @@ def fetch_json(
     cache_period="",
     stale_seconds=0,
     validate=None,
+    first=None,
 ):
+    """`first` may return the same payload from a quicker service, or None to use the URL."""
     if urlparse(url).scheme != "https" or urlparse(url).hostname not in ALLOWED:
         raise ValueError("Untrusted provider URL")
     # Hash keys; never persist API key URLs.
@@ -88,7 +112,8 @@ def fetch_json(
                 ).fetchone()
                 if row:
                     previous = json.loads(row[0])
-    if before_fetch:
+    quick = first() if first else None
+    if before_fetch and quick is None:
         try:
             before_fetch()
         except ProviderUnavailable as error:
@@ -101,22 +126,7 @@ def fetch_json(
             raise
     for attempt in range(attempts):
         try:
-            req = Request(
-                url,
-                data=json.dumps(body).encode() if body is not None else None,
-                headers={
-                    "Accept": "application/json",
-                    "Content-Type": "application/json",
-                    "User-Agent": "AgriVision-local/1.0",
-                },
-            )
-            with OPENER.open(req, timeout=timeout) as response:
-                if urlparse(response.url).hostname not in ALLOWED:
-                    raise ProviderUnavailable("Unexpected provider redirect")
-                raw = response.read(8_000_001)
-                if len(raw) > 8_000_000:
-                    raise ProviderUnavailable("Provider response exceeds budget")
-                data = json.loads(raw)
+            data = quick if quick is not None else _get_json(url, body, timeout)
             if validate is not None:
                 validate(data)
             retrieved = time.time()
@@ -348,10 +358,78 @@ def parse_soil(result):
     return output
 
 
+def soil_coverage(longitude, latitude):
+    """The same 250 m SoilGrids square from ISRIC's coverage service, which answers sooner than its point service."""
+    import rasterio
+    from pyproj import Transformer
+
+    grid = Transformer.from_crs(
+        "EPSG:4326", "+proj=igh +lat_0=0 +lon_0=0 +datum=WGS84 +units=m +no_defs", always_xy=True
+    )
+    left, bottom = [int(v // 250 * 250) for v in grid.transform(longitude, latitude)]
+    crs = "http://www.opengis.net/def/crs/EPSG/0/152160"
+
+    def layer(name):
+        connection = HTTPSConnection("maps.isric.org", timeout=6)
+        try:
+            values = {}
+            for value in SOIL_VALUES:
+                query = [
+                    ("map", f"/map/{name}.map"),
+                    ("SERVICE", "WCS"),
+                    ("VERSION", "2.0.1"),
+                    ("REQUEST", "GetCoverage"),
+                    ("COVERAGEID", f"{name}_0-5cm_{value}"),
+                    ("FORMAT", "image/tiff"),
+                    ("SUBSET", f"X({left},{left + 250})"),
+                    ("SUBSET", f"Y({bottom},{bottom + 250})"),
+                    ("SUBSETTINGCRS", crs),
+                    ("OUTPUTCRS", crs),
+                ]
+                connection.request(
+                    "GET", "/mapserv?" + urlencode(query), headers={"User-Agent": "AgriVision-local/1.0"}
+                )
+                response = connection.getresponse()
+                raw = response.read(1_000_001)
+                if response.status != 200 or len(raw) > 1_000_000:
+                    raise ValueError("Unexpected soil coverage response")
+                with rasterio.MemoryFile(raw) as memory, memory.open() as image:
+                    if image.shape != (1, 1):
+                        raise ValueError("Unexpected soil coverage size")
+                    values[value] = int(image.read(1)[0, 0])
+            return name, values
+        finally:
+            connection.close()
+
+    pool = ThreadPoolExecutor(max_workers=len(SOIL_PROPERTIES))
+    try:
+        found = dict(pool.map(layer, SOIL_PROPERTIES, timeout=SOIL_COVERAGE_SECONDS))
+    except (OSError, HTTPException, ValueError):
+        return None
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    # Soil never has pH 0: the map stores 0 where it has no estimate, such as towns and water.
+    mapped = found["phh2o"]["mean"] > 0
+    return {
+        "properties": {
+            "layers": [
+                {
+                    "name": name,
+                    "unit_measure": {"d_factor": 10, "target_units": unit},
+                    "depths": [
+                        {"label": "0-5cm", "values": found[name] if mapped else dict.fromkeys(SOIL_VALUES)}
+                    ],
+                }
+                for name, unit in SOIL_PROPERTIES.items()
+            ]
+        }
+    }
+
+
 def soil(data):
     params = [("lon", data.longitude), ("lat", data.latitude), ("depth", "0-5cm")]
-    params += [("property", p) for p in ["phh2o", "soc", "sand", "silt", "clay"]]
-    params += [("value", v) for v in ["mean", "Q0.05", "Q0.95"]]
+    params += [("property", p) for p in SOIL_PROPERTIES]
+    params += [("value", v) for v in SOIL_VALUES]
 
     def limit_soil_fetch():
         # ISRIC allows five requests a minute. A second field waits its turn instead of being refused.
@@ -382,10 +460,11 @@ def soil(data):
         stale_seconds=60 * 86400,
         validate=validate_soil,
         cache_period="soil-validated-v1",
+        first=lambda: soil_coverage(data.longitude, data.latitude),
     )
     properties = parse_soil(result)
     reported = [p for p in properties if p.get("mean") is not None]
-    expected = {"phh2o", "soc", "sand", "silt", "clay"}
+    expected = set(SOIL_PROPERTIES)
     present = {p["property"] for p in reported}
     status = "available" if expected.issubset(present) else "partial" if reported else "unavailable"
     reason = None if status == "available" else "Some or all requested soil estimates are missing"

@@ -231,7 +231,17 @@ function briefItems(assessment, { state = null } = {}) {
       stage.planting_date,
     );
   else if (!assessment.uncertainty?.crop_context_withheld)
-    add("planting_missing", "crop", "info", {}, "Your farm record");
+    add(
+      "planting_missing",
+      "crop",
+      "info",
+      // A diary date is known; only the length of each stage still has to be confirmed.
+      {
+        planted:
+          (assessment.lifecycle || []).find((s) => s.status === "open" && s.planted_on)?.planted_on || null,
+      },
+      "Your farm record",
+    );
   // The field says rice; the price is for the unmilled grain it sells.
   const paddy = saleName(assessment.farm?.crop) !== productName(assessment.farm?.crop);
   const prices = best(market.comparable_groups);

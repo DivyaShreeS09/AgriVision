@@ -108,6 +108,14 @@ test("Authentication integration workflow", async (t) => {
       assert.equal(result.status, 401);
     });
 
+    await t.test("Password recovery says email is off for every address", async () => {
+      for (const email of ["nobody@example.test", "someone.else@example.test"]) {
+        const result = await request("/forgot-password", "POST", { email });
+        assert.equal(result.status, 503);
+        assert.deepEqual(result.data, { success: false, message: "Email delivery unavailable" });
+      }
+    });
+
     await t.test("Reject invalid JWT", async () => {
       const result = await request("/me", "GET", undefined, "agrivision_session=invalid-token");
 

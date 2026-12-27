@@ -104,7 +104,11 @@ export default function AccountRecovery({ mode }: { mode: Mode }) {
               ? "invalidInput"
               : "invalidRecovery"
             : !status || status >= 500
-              ? "unavailable"
+              ? mode === "forgot" &&
+                isAxiosError(err) &&
+                err.response?.data?.message === "Email delivery unavailable"
+                ? "emailOff"
+                : "unavailable"
               : "requestFailed",
       );
     } finally {

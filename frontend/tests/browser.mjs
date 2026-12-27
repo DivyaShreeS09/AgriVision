@@ -899,7 +899,7 @@ async function test() {
     await page.getByRole("button", { name: "சரிபார்ப்பு மின்னஞ்சலை மீண்டும் அனுப்பவும்" }).press("Enter");
     await page
       .getByRole("alert")
-      .getByText("மின்னஞ்சல் அனுப்பும் சேவை தற்போது கிடைக்கவில்லை. பின்னர் மீண்டும் முயலவும்.")
+      .getByText("இந்தத் தளத்தில் மின்னஞ்சல் சேவை நிறுத்தப்பட்டுள்ளது; செய்தி அனுப்பப்படவில்லை. உங்கள் கணக்கு வழக்கம்போல் இயங்கும்.")
       .waitFor();
     await page.unroute(resend);
     await page.getByLabel("காட்சி மொழி").selectOption("en");

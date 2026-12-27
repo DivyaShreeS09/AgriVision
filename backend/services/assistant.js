@@ -10,7 +10,13 @@ const farmless = new Set(["tasks", "schemes", "alerts"]);
 // These answer for a crop rather than for the field, so a crop named in the question replaces the field's.
 const cropTools = new Set(["market", "pests", "storage", "suitability"]);
 const needsField = new Set(["suitability"]);
-const guideNames = { bhindi: "okra", "green chilli": "chilli", "red gram/arhar/tur": "redgram" };
+const guideNames = {
+  "black gram": "blackgram",
+  "green gram": "greengram",
+  bhindi: "okra",
+  "green chilli": "chilli",
+  "red gram/arhar/tur": "redgram",
+};
 const guideCrop = (product) => {
   const name = product.toLowerCase().replace(/\(.*$/, "").trim();
   return normalizeCrop(guideNames[name] || name);
@@ -44,36 +50,64 @@ const descriptions = {
   alerts: "official disaster or weather warnings",
 };
 const keywords = {
-  weather: /weather|\brain|temperature|forecast|\bhot\b|\bwind|வானிலை|மழை|வெப்ப/i,
+  weather:
+    /weather|\brain|temperature|forecast|\bhot\b|\bwind|\bshowers?\b|\bdownpour|\bhumid|\bcooler\b|\bstorm|\bsunny\b|\b(get|be) wet\b|dry.{0,20}(outside|outdoors|open|sun)|வானிலை|மழை|வெப்ப|வெயில்|காற்று|ஈரப்பதம் (இப்|எவ்)|காய ?வை/i,
   satellite: /satellite|ndvi|ndmi|green|crop growth|செயற்கைக்கோள்|பசுமை|பயிர் வளர்ச்சி/i,
   radar: /radar|sentinel-1|ரேடார்/i,
   water: /water|irrigat|நீர்|பாசன|தண்ணீர்/i,
-  soil: /soil|\bph\b|nutrient|மண்/i,
-  accounts: /cost|expense|income|profit|spen[dt]|earn|account|செலவு|வரவு|லாப|வருமான|கணக்கு/i,
+  soil: /soil|\bph\b|nutrient|nitrogen|phosph|potash|potassium|மண்(?!டி)|சத்து/i,
+  accounts:
+    /cost|expense|income|profit|spen[dt]|earn|account|wages|\bloss\b|\b(i|we)( have|'ve)? paid\b|have (i|we) paid|செலவ|வரவு|லாப|நட்டம|நஷ்ட|வருமான|கணக்கு|கூலி|(எவ்வளவு|எத்தனை).{0,20}கொடுத்/i,
   diary:
-    /diary|recent (work|entr)|when did (i|we)|did (i|we)\b(?!.{0,20}(spen|earn))|last (time|irrigat|spray|water|fertili)|நாட்குறிப்|கடைசியாக|எப்போது.{0,40}(ட்டேன்|னேன்|தேன்|ட்டோம்|னோம்|தோம்)/i,
+    /diary|recent (work|entr)|\b(list|show).{0,30}\bdates\b|(which|what).{0,25}(did|have) (i|we)\b|when (did (i|we)|(was|were)\b.{0,40}(applied|sprayed|given|irrigated|watered|done|harvested))|have (i|we)\b(?!.{0,20}(spen|earn|paid))|did (i|we)\b(?!.{0,20}(spen|earn))|last (time|irrigat|spray|water|fertili)|நாட்குறிப்|தேதிகளை|பதிவு செய்தே|(போட்டே|பாய்ச்சினே|தெளித்தே)(ன்|னா|ோம்)|(கடைசியாக|சென்ற முறை)(?!.{0,40}(விலை|மண்டி|சந்தை))|எப்போது.{0,40}(ட்டேன்|னேன்|தேன்|ட்டோம்|னோம்|தோம்)/i,
   stage:
-    /stage|plant(ed|ing) date|how old|days (old|since)|வளர்ச்சி நிலை|பயிர் நிலை|நடவுத் தேதி|எத்தனை நாள்|எத்தனையாவது நாள்/i,
+    /stage|plant(ed|ing) date|how old|days (old|since)|(since|after) (i|we) (plant|sow|transplant)|flower|panicle|ripen|matur|ready to harvest|how long ago.{0,20}(plant|sow|transplant)|when.{0,25}\bharvest(?!ed)|(நடவு|விதைப்பு) செய்து|எப்போது அறுவடை|வளர்ச்சி நிலை|பயிர் நிலை|நடவுத் தேதி|எத்தனை நாள்|எத்தனை நாட்கள்|எத்தனையாவது நாள்|பூக்கும்|பூத்|கதிர் வ|முதிர்/i,
   seasons: /season|last year|harvest|yield|compare|பருவ|அறுவடை|விளைச்சல்|ஒப்பி/i,
   sensors: /sensor|உணரி|சென்சார்/i,
   cases: /case|disease|sick|நோய்|பயிர்நல/i,
   checks:
     /what should i|check|next|today|attention|how (is|are) my|what.{0,12}changed|என்ன செய்ய|கவனி|இன்று|அடுத்து|எப்படி (இருக்|உள்ள)|என்ன மாற/i,
   tasks: /task|action room|பணி/i,
-  market: /price|\brates?\b|market|\bsell|\b(pay|paid|paying|buying|buyers?)\b|mandi|விலை(?!ச)|சந்தை|விற்க/i,
+  market:
+    /price|\brates?\b|market|\bsell|\bfetch|\btraders?\b|வியாபாரி|\b(pay|paid|paying|buying|buyers?)\b|mandi|விலை(?!ச)|சந்தை|மண்டி|விற்க/i,
   suitability:
-    /which crop|what (crop|to) (to )?(plant|grow|sow)|(can|may|should|could) (i|we) (plant|grow|sow|cultivate)|good (time|month) to (plant|grow|sow)|suitab|பயிரிடலாமா|பயிரிட முடியுமா|விதைக்கலாமா|rotation|எந்தப் பயிர்|எந்த பயிர்|பயிர் சுழற்சி|பொருத்தமான/i,
-  pests: /pest|insect|borer|hopper|leaf folder|worm|பூச்சி|புழு|புகையான்/i,
-  storage: /stor(e|age|ing)\b|shelf life|keep fresh|post.?harvest|சேமி|சேமிப்பு|கிடங்கு/i,
+    /which crop|what (crop|to) (to )?(plant|grow|sow)|(can|may|should|could|if) (i|we) (plant|grow|sow|cultivate|switch|change)|\b(do|grow) well\b|(good|sensible|right|wise|best).{0,30}\b(sow|plant|grow|cultivat)\w*|(விதைப்பது|நடுவது|பயிரிடுவது)|good (time|month) to (plant|grow|sow)|suitab|பயிரிட(லாமா| முடியுமா)|விதைக்க(லாமா| முடியுமா)|நடலாமா|நட முடியுமா|சாகுபடி செய்ய|rotation|எந்தப் பயிர்|எந்த பயிர்|பயிர் சுழற்சி|பொருத்தமான/i,
+  pests: /pest|insect|borer|hopper|leaf folder|worm|பூச்சி(?!க்கொல்லி)|புழு|புகையான்/i,
+  storage:
+    /stor(e|ed|age|ing)\b|weevil|grain beetle|வண்டு|பாதுகாப்பாக வை|shelf life|keep fresh|post.?harvest|சேமி|சேமிப்பு|கிடங்கு/i,
   schemes: /scheme|subsid|insur|loan|credit|kisan|government|திட்ட|மானிய|காப்பீ|கடன்|கிசான்|அரசு/i,
   alerts: /alert|warning|cyclone|flood|disaster|எச்சரிக்கை|புயல்|வெள்ள/i,
   farm: /my (farm|field)|area|என் (வயல்|பண்ணை)|பரப்பு/i,
 };
 const pastSeasons = /season|last year|yield|compare|பருவ|விளைச்சல்|ஒப்பி/i;
 const when = /\btoday\b|\btomorrow\b|\bnext (week|month|\w+day)\b|இன்றைய|இன்று|நாளை/gi;
-const route = (question) =>
-  Object.keys(keywords)
+const asksAmount = /how much|\bkilo|\bkg\b|\bworth\b|எவ்வளவு|கிலோ/i;
+/** "How much is a kilo of onion?" names no topic, only a product and an amount: that is a price. */
+const byProduct = (question) =>
+  asksAmount.test(question) && askedProducts(askedDistrict(question).rest).length ? ["market"] : [];
+const route = (question) => {
+  const found = Object.keys(keywords)
     .filter((k) => keywords[k].test(question))
+    // "What have I paid workers?" is about the farmer's own costs, and "will it be sunny" about the sky.
+    .filter(
+      (k, _, all) => k !== "market" || !all.includes("accounts") || /price|market|விலை|சந்தை/i.test(question),
+    )
+    .filter(
+      (k, _, all) =>
+        k !== "checks" || !all.includes("weather") || /should|do\b|check|செய்ய|கவனி/i.test(question),
+    )
+    // A question about the crop's stage is not one about past seasons, though Tamil uses one word for both.
+    .filter(
+      (k, _, all) =>
+        k !== "seasons" || !all.includes("stage") || /last|compare|yield|சென்ற|ஒப்பி|விளைச்சல்/i.test(question),
+    )
+    // "Total expenses this season" names the period, not a comparison of seasons.
+    .filter(
+      (k, _, all) =>
+        k !== "seasons" ||
+        !all.includes("accounts") ||
+        /last|compare|yield|harvest|சென்ற|ஒப்பி|விளைச்சல்|அறுவடை/i.test(question),
+    )
     // "Store my harvest" asks about storage, not about past harvest records.
     .filter((k, _, all) => k !== "seasons" || !all.includes("storage") || pastSeasons.test(question))
     // "Tomato price today" gives a time for the price; it does not ask what to do today.
@@ -81,19 +115,21 @@ const route = (question) =>
       (k, _, all) => k !== "checks" || all.length === 1 || keywords.checks.test(question.replace(when, "")),
     )
     .slice(0, 4);
+  return found.length ? found : byProduct(question);
+};
 
 // Requests the product must never answer with generated text.
 const boundaries = [
   {
     id: "chemical_dose",
-    test: /\bdos(e|age)\b|(how much|how many|quantity|ml|gram|litre).{0,40}(pesticide|insecticide|fungicide|herbicide|chemical|spray)|(pesticide|insecticide|fungicide|chemical).{0,40}(how much|per acre|per litre|mix)|(மருந்து|பூச்சிக்கொல்லி|பூஞ்சைக்கொல்லி).{0,40}(எவ்வளவு|அளவு|தெளி)|எவ்வளவு.{0,30}(மருந்து|பூச்சிக்கொல்லி)/i,
+    test: /\bdos(e|age)\b|(how much|how many|quantity|\bml\b|gram|litre).{0,40}(pesticide|insecticide|fungicide|herbicide|chemical|spray|\w+(furan|phos|thrin|prid|zole|mectin|cide)\b)|(pesticide|insecticide|fungicide|chemical|\w+(furan|phos|thrin|prid|zole|mectin|cide)\b).{0,40}(how much|per acre|per litre|mix)|(recommend|suggest|name|good|best|give me).{0,25}(pesticide|insecticide|fungicide|herbicide)|மருந்து.{0,20}(சொல்|பரிந்துரை)|which (pesticide|insecticide|fungicide|chemical|spray)|what (should|can|do) (i|we) spray|(மருந்து|பூச்சிக்கொல்லி|பூஞ்சைக்கொல்லி).{0,40}(எவ்வளவு|அளவு|எத்தனை|மில்லி)|(எவ்வளவு|எத்தனை|மில்லி).{0,30}(மருந்து|பூச்சிக்கொல்லி|பூஞ்சைக்கொல்லி)|(எந்த|என்ன) (மருந்து|பூச்சிக்கொல்லி|பூஞ்சைக்கொல்லி)/i,
     tools: ["pests"],
     en: "I cannot give a pesticide name or dose. Ask your agriculture officer and follow the product label. The signs and action levels below can help you describe the problem.",
     ta: "பூச்சிக்கொல்லியின் பெயரையோ அளவையோ என்னால் கூற முடியாது. வேளாண் அலுவலரிடம் கேட்டு, மருந்தின் லேபிளைப் பின்பற்றவும். கீழே உள்ள அறிகுறிகளும் நடவடிக்கை அளவுகளும் பிரச்சினையை விளக்க உதவும்.",
   },
   {
     id: "diagnosis",
-    test: /(what|which)(’s|'s| is)? (disease|wrong|eating|the disease)|diagnos|(என்ன|எந்த) நோய்|நோயைக் கண்டறி/i,
+    test: /(what|which)(’s|'s| is)? (disease|wrong|eating|the disease)|diagnos|\b(blast|blight|leaf spot|rust|mildew|wilt|tungro|smut|virus|infected|infection)\b|(have|has|got|is it|is this).{0,30}disease|(leaf|leaves|plants?|crop).{0,40}(yellow|brown|curl|spots?|holes|wilting|drying)|இலை.{0,30}(மஞ்சள|பழுப்ப|புள்ளி|சுருள|காய்கி|கருகி)|(என்ன|எந்த) நோய்|நோயைக் கண்டறி|நோய்.{0,25}(வந்|தாக்|உள்ளதா|இருக்கிறதா|இருக்கா|பிடித்)/i,
     tools: ["cases", "pests"],
     en: "I cannot diagnose a crop from a description. Open a crop health case with a photo and ask a reviewer. The published pest signs below are for comparison only.",
     ta: "விளக்கத்தை மட்டும் வைத்து நோயைக் கண்டறிய முடியாது. புகைப்படத்துடன் பயிர்நலப் பதிவைத் தொடங்கி, ஆய்வாளரிடம் கேட்கவும். கீழே உள்ள பூச்சி அறிகுறிகள் ஒப்பிட மட்டுமே.",
@@ -107,7 +143,7 @@ const boundaries = [
   },
   {
     id: "price_prediction",
-    test: /(will|going to).{0,25}price|price.{0,20}(tomorrow|next (week|month|year)|future)|விலை.{0,20}(ஏறுமா|குறையுமா|உயருமா)|(நாளை|அடுத்த (வாரம்|மாதம்)).{0,20}விலை/i,
+    test: /(will|going to).{0,40}(price|\bworth\b|cost more|cost less|fetch)|wait.{0,40}(sell|price|rate)|(prices?|rates?).{0,20}(climb|go down)|காத்திரு.{0,50}விலை|price.{0,30}(tomorrow|next (week|month|year)|future|go up|rise|fall|drop|increase)|விலை.{0,30}(ஏறுமா|ஏறும்|குறையுமா|குறையும்|உயருமா|உயரும்|கூடுமா|கூடும்|இறங்குமா|அதிகரிக்கும)|(நாளை|அடுத்த (வாரம்|மாதம்)).{0,20}விலை/i,
     tools: ["market"],
     en: "I do not predict prices. These are the latest reported prices. Tested forecasts, where the data allows one, are in the Marketplace.",
     ta: "நான் விலையைக் கணிப்பதில்லை. இவை சமீபத்தில் அறிவிக்கப்பட்ட விலைகள். தரவு அனுமதிக்கும் இடங்களில் சோதிக்கப்பட்ட கணிப்புகள் சந்தைப் பக்கத்தில் உள்ளன.",
@@ -337,7 +373,9 @@ async function answer(
   const routed =
     latest(lines, (line, own = route(lines.length > 1 ? line.replace(when, "") : line)) =>
       own.length ? own : null,
-    ) || (askedDay(question) ? ["weather"] : []);
+    ) ||
+    // A bare day, as in "and tomorrow?", means the forecast. The forecast has no past days.
+    (askedDay(question) >= indianDate() ? ["weather"] : []);
   // Plain keyword matches answer common questions at once; the model handles the rest.
   let usedModel = false;
   const viaModel = async () => {
@@ -395,7 +433,12 @@ async function answer(
   const missing = results
     .filter((r) => r.name === "market" && r.product && !r.facts?.length)
     .map((r) => noPrice(r)[language]);
-  const facts = results.flatMap((r) => r.facts || []).slice(0, 12);
+  // Two lookups can hold the same record, such as the last irrigation.
+  const seen = new Set(),
+    facts = results
+      .flatMap((r) => r.facts || [])
+      .filter((f) => !seen.has(f.en) && seen.add(f.en))
+      .slice(0, 12);
   const unavailable = results
     .filter((r) => (r.failed || !r.facts.length) && !(r.name === "market" && r.product))
     .map((r) => ({ tool: r.name, reason: r.failed ? "unavailable" : "no_records" }));

@@ -51,12 +51,10 @@ export default function CommandDeck() {
     setOpen(false);
     setQuery("");
   }
-  const navigateLabel = text("Navigate", "வழிசெலுத்தல்");
   return (
     <>
       <div className="as-deck">
         <button
-          aria-label={navigateLabel}
           ref={trigger}
           aria-haspopup="dialog"
           aria-expanded={open}

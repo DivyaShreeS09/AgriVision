@@ -20,7 +20,8 @@ export function WeekAhead({ days, source, at }: { days: BriefDay[]; source?: str
       className="field-week"
       aria-label={text("Weather for the next seven days", "அடுத்த ஏழு நாட்களின் வானிலை")}
     >
-      <ol>
+      {/* The strip scrolls sideways on a phone, so the keyboard must be able to reach it. */}
+      <ol tabIndex={0} aria-label={text("Daily forecast", "தினசரி முன்னறிவிப்பு")}>
         {days.map((d, i) => {
           const Icon = icon(d.rain_mm);
           return (

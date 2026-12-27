@@ -515,6 +515,14 @@ async function assessFarm(farm, dependencies = {}) {
         crops: season.crops,
         mode: season.mode,
         updated_at: season.updatedAt,
+        planted_on:
+          season.events
+            .filter((e) => !e.voidedAt && ["planting", "transplanting"].includes(e.kind))
+            .map((e) => e.date)
+            .sort()
+            .at(-1) ||
+          season.crops.find((c) => c.plantingDate)?.plantingDate ||
+          null,
         summary: require("./farmLedger").summary(season),
         recent_records: season.events
           .filter((e) => !e.voidedAt)

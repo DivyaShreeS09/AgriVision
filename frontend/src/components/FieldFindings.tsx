@@ -320,6 +320,23 @@ function word(
         ),
       };
     case "planting_missing":
+      if (v.planted)
+        return {
+          title: text("Confirm your crop's stages", "பயிர் நிலைகளை உறுதிசெய்யவும்"),
+          meaning: text(
+            `Planting is recorded on ${day(v.planted)}. The length of each stage is still needed for the crop stage and weekly water need.`,
+            `${day(v.planted)} அன்று நடவு பதிவாகியுள்ளது. பயிர் நிலையையும் வாராந்திர நீர்த் தேவையையும் கணக்கிட ஒவ்வொரு நிலையின் காலமும் தேவை.`,
+          ),
+          why: text(
+            "The same weather means different things for a seedling and a ripening crop.",
+            "ஒரே வானிலை நாற்றுக்கும் முற்றும் பயிருக்கும் வெவ்வேறு பொருள் தரும்.",
+          ),
+          limits: "",
+          check: text(
+            "Open field monitoring, choose crop planning and confirm the stage lengths.",
+            "வயல் கண்காணிப்பைத் திறந்து, பயிர்த் திட்டமிடலில் நிலைகளின் காலத்தை உறுதிசெய்யவும்.",
+          ),
+        };
       return {
         title: text("Add your planting date", "நடவுத் தேதியைச் சேர்க்கவும்"),
         meaning: text(

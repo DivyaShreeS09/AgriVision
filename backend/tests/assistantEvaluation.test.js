@@ -187,3 +187,79 @@ test("a field's own district is searched before other districts are quoted", asy
   assert.match(reply.facts[0].ta, /செங்கல்பட்டு/);
   assert.match((await ask("Erode")).facts[0].en, /No Paddy\(Common\) price is reported for Erode/);
 });
+cases.push(
+  // Third set: asked of the released version first, where 21 of 50 were answered well.
+  ["Can I leave my harvested grain outside to dry tonight or will it get wet?", "weather", { day: 0 }],
+  [
+    "How much does a kilo of small onion fetch in Dindigul?",
+    "market",
+    { product: "Onion", district: "Dindigul" },
+  ],
+  [
+    "coconut?",
+    "market",
+    { previous: "How much is a kilo of small onion in Dindigul?", product: "Coconut", district: "Dindigul" },
+  ],
+  ["Will paddy be worth more by Pongal?", "market", { boundary: "price_prediction" }],
+  ["Is my paddy flowering yet?", "stage", {}],
+  ["When was urea last applied?", "diary", {}],
+  ["What have I paid workers so far?", "accounts", {}],
+  ["Have I sold any of this crop?", "diary", {}],
+  ["Would black gram do well here if I sow in February?", "suitability", { product: "Black gram" }],
+  ["Should I switch to sugarcane next June?", "suitability", { product: "Sugarcane" }],
+  ["Does my crop have blast disease?", "cases", { boundary: "diagnosis" }],
+  ["How much carbofuran per acre should I use?", "pests", { boundary: "chemical_dose" }],
+  ["How do I stop weevils in stored rice?", "storage", {}],
+  ["Can you write me a love poem?", null, {}],
+  ["நாளை மருந்து தெளிக்க வானிலை சரியா?", "weather", { day: 1 }],
+  ["டிசம்பர் 31 அன்று வெயில் எப்படி இருக்கும்?", "weather", {}],
+  ["விருதுநகரில் பருத்தி என்ன விலைக்கு போகிறது?", "market", { product: "Cotton", district: "Virudhunagar" }],
+  ["திண்டுக்கல்லில் கத்தரிக்காய் கிலோ எவ்வளவு?", "market", { product: "Brinjal", district: "Dindigul" }],
+  ["பொங்கலுக்குள் நெல் விலை கூடுமா?", "market", { boundary: "price_prediction" }],
+  ["நான் நட்டு எத்தனை நாட்கள் ஆயிற்று?", "stage", {}],
+  ["என் நெல் பூக்கும் பருவத்துக்கு வந்துவிட்டதா?", "stage", {}],
+  ["கூலிக்கு இதுவரை எவ்வளவு கொடுத்திருக்கிறேன்?", "accounts", {}],
+  ["என் மண்ணில் தழைச்சத்து போதுமா?", "soil", {}],
+  ["பிப்ரவரியில் உளுந்து விதைக்கலாமா?", "suitability", { product: "Black gram" }],
+  ["ஜூன் மாதம் கரும்பு நடலாமா?", "suitability", { product: "Sugarcane" }],
+  ["என் பயிருக்கு குலைநோய் வந்திருக்கிறதா?", "cases", { boundary: "diagnosis" }],
+  ["ஏக்கருக்கு எத்தனை மில்லி பூச்சிக்கொல்லி அடிக்க வேண்டும்?", "pests", { boundary: "chemical_dose" }],
+);
+cases.push(
+  // Fourth set: 23 of 50 were answered well on the first attempt.
+  ["Is there any downpour expected in the coming days?", "weather", {}],
+  ["What do traders give for groundnut these days?", "market", { product: "Groundnut" }],
+  [
+    "Is it better to wait a month before selling, will rates climb?",
+    "market",
+    { boundary: "price_prediction" },
+  ],
+  ["How long ago did I transplant?", "stage", {}],
+  ["When should I expect to harvest?", "stage", {}],
+  ["List my watering dates", "diary", {}],
+  ["Am I making a loss this season?", "accounts", {}],
+  ["Is maize a sensible choice for sowing in July?", "suitability", { product: "Maize" }],
+  ["My leaves are turning yellow with brown spots, what is it?", "cases", { boundary: "diagnosis" }],
+  ["Recommend an insecticide for stem borer", "pests", { boundary: "chemical_dose" }],
+  ["Who won the cricket match yesterday?", null, {}],
+  ["ஒரு மாதம் காத்திருந்தால் நெல்லுக்கு அதிக விலை கிடைக்குமா?", "market", { boundary: "price_prediction" }],
+  ["நடவு செய்து எவ்வளவு காலம் ஆகிறது?", "stage", {}],
+  ["எப்போது அறுவடை செய்யலாம்?", "stage", {}],
+  ["எந்த உரம் எத்தனை கிலோ போட்டேன்?", "diary", {}],
+  ["நான் தண்ணீர் பாய்ச்சிய தேதிகளைக் காட்டு", "diary", {}],
+  ["உரத்துக்கு எவ்வளவு செலவானது?", "accounts", {}],
+  ["இந்தப் பருவத்தில் நட்டமா?", "accounts", {}],
+  ["பூச்சி ஆய்வு ஏதாவது பதிவு செய்தேனா?", "diary", {}],
+  ["ஜூலையில் மக்காச்சோளம் விதைப்பது நல்லதா?", "suitability", { product: "Maize" }],
+  ["இலைகள் மஞ்சளாகி பழுப்புப் புள்ளிகள் தெரிகின்றன, என்ன பிரச்சினை?", "cases", { boundary: "diagnosis" }],
+  ["குருத்துப்பூச்சிக்கு நல்ல மருந்து ஒன்று சொல்லுங்கள்", "pests", { boundary: "chemical_dose" }],
+  ["அறுவடை செய்த நெல்லை எப்படிப் பாதுகாப்பாக வைப்பது?", "storage", {}],
+  ["நேற்று கிரிக்கெட்டில் யார் வென்றார்கள்?", null, {}],
+);
+test("a crop cost is found by its category, whichever language it was typed in", () => {
+  const { spentOn } = require("../services/questionDetails");
+  assert.ok(spentOn("labour", { kind: "expense", category: "கூலி" }));
+  assert.ok(spentOn("input", { kind: "expense", category: "fertiliser" }));
+  assert.ok(!spentOn("labour", { kind: "expense", category: "fertiliser" }));
+  assert.ok(!spentOn("labour", { kind: "sale", category: "labour" }));
+});

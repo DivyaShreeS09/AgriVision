@@ -193,8 +193,8 @@ export default function Settings() {
         if (!isAxiosError(err) || err.response?.status !== 503) throw err;
         setError(
           text(
-            "Email delivery is currently unavailable. Try again later.",
-            "மின்னஞ்சல் அனுப்பும் சேவை தற்போது கிடைக்கவில்லை. பின்னர் மீண்டும் முயலவும்.",
+            "Email is switched off on this site, so no message was sent. Your account still works.",
+            "இந்தத் தளத்தில் மின்னஞ்சல் சேவை நிறுத்தப்பட்டுள்ளது; செய்தி அனுப்பப்படவில்லை. உங்கள் கணக்கு வழக்கம்போல் இயங்கும்.",
           ),
         );
       }
@@ -395,8 +395,8 @@ export default function Settings() {
                     </span>
                     <span className="block text-sm text-muted-foreground mt-1">
                       {text(
-                        "Receive updates after email verification and SMTP configuration.",
-                        "மின்னஞ்சல் சரிபார்ப்பு மற்றும் SMTP அமைப்புக்குப் பின் புதுப்பிப்புகளைப் பெறலாம்.",
+                        "Sent only if your email is verified and this site has email switched on.",
+                        "மின்னஞ்சல் சரிபார்க்கப்பட்டு, இந்தத் தளத்தில் மின்னஞ்சல் சேவை இயங்கினால் மட்டுமே அனுப்பப்படும்.",
                       )}
                     </span>
                   </span>

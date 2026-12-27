@@ -7,7 +7,16 @@ from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
 
-from providers import SOIL_SPACING, ProviderUnavailable, era5_daily, fetch_json, soil, weather
+from providers import (
+    SOIL_SPACING,
+    ProviderUnavailable,
+    era5_daily,
+    fetch_json,
+    parse_soil,
+    soil,
+    soil_coverage,
+    weather,
+)
 from schemas import WeatherRequest
 
 
@@ -33,6 +42,57 @@ class ProviderFreshnessTests(unittest.TestCase):
                 queue.append(raised.exception.code)
         self.assertEqual([call.args[0] for call in clock.sleep.call_args_list], [0.0, SOIL_SPACING])
         self.assertEqual(queue[2], "provider_rate_limited")
+
+    def test_soil_coverage_reads_one_map_square_and_keeps_missing_values_missing(self):
+        from urllib.parse import unquote_plus
+
+        import numpy as np
+        import rasterio
+
+        stored, asked = {}, []
+
+        class Service:
+            def __init__(self, host, timeout):
+                self.host = host
+
+            def request(self, _method, path, headers):
+                query = unquote_plus(path)
+                asked.append(query)
+                name = query.split("COVERAGEID=")[1].split("&")[0]
+                with rasterio.MemoryFile() as memory:
+                    with memory.open(driver="GTiff", width=1, height=1, count=1, dtype="int16") as image:
+                        image.write(np.array([[[stored.get(name, 0)]]], dtype="int16"))
+                    self.body = memory.read()
+
+            def getresponse(self):
+                return MagicMock(status=200, read=lambda _limit: self.body)
+
+            def close(self):
+                pass
+
+        with patch("providers.HTTPSConnection", Service):
+            town = parse_soil(soil_coverage(77.02, 11.01))
+            stored.update({"phh2o_0-5cm_mean": 70, "phh2o_0-5cm_Q0.05": 50, "clay_0-5cm_mean": 306})
+            field = {row["property"]: row for row in parse_soil(soil_coverage(79.1, 12.6))}
+        self.assertTrue(all(row[key] is None for row in town for key in ("mean", "Q0.05", "Q0.95")))
+        self.assertEqual((field["phh2o"]["mean"], field["phh2o"]["Q0.05"]), (7.0, 5.0))
+        self.assertEqual((field["clay"]["mean"], field["clay"]["unit"]), (30.6, "%"))
+        self.assertEqual(len(asked), 30)
+        self.assertRegex(asked[0], r"SUBSET=X\(\d+,\d+\)&SUBSET=Y\(\d+,\d+\)")
+
+    def test_soil_uses_the_point_service_when_the_coverage_service_fails(self):
+        refused = MagicMock()
+        refused.return_value.request.side_effect = ConnectionRefusedError
+        with patch("providers.HTTPSConnection", refused):
+            self.assertIsNone(soil_coverage(79.1, 12.6))
+        url = "https://rest.isric.org/example"
+        with patch("providers._get_json", return_value={"from": "point"}) as point:
+            waited = MagicMock()
+            self.assertEqual(fetch_json(url, 0, first=lambda: None, before_fetch=waited), {"from": "point"})
+            waited.assert_called_once()
+            self.assertEqual(fetch_json(url, 0, first=lambda: {"from": "map"}, before_fetch=waited), {"from": "map"})
+            waited.assert_called_once()
+            point.assert_called_once()
 
     def test_historical_crop_archive_explicitly_checks_indian_time_and_units(self):
         from datetime import date

@@ -1,6 +1,7 @@
 "use client";
 import FarmAccounts from "@/components/FarmAccounts";
 import SeasonalBudget from "@/components/SeasonalBudget";
+import DataTableRegion from "@/components/ui/DataTableRegion";
 import WorkspaceLinks from "@/components/ui/WorkspaceLinks";
 import { useLanguage } from "@/components/providers/Language";
 import { useState } from "react";
@@ -256,7 +257,7 @@ export default function Loans() {
               "இப்பயிற்சியில் மொத்தத் தவணைத் தொகை செலவுகளைக் கழிப்பதற்கு முந்தைய கற்பனை வருவாயுடன் ஒப்பிடப்படுகிறது. எதிர்மறை இருப்பு என்றால் அந்த வருவாய் தவணைத் தொகைக்குப் போதாது. இது கடன் முடிவையோ கடனைத் திருப்பிச் செலுத்தத் தவறும் வாய்ப்பையோ காட்டாது.",
             )}
           </p>
-          <div className="overflow-x-auto">
+          <DataTableRegion label={text("Fictional repayment comparison", "கற்பனைத் தவணை ஒப்பீடு")}>
             <table className="w-full text-left">
               <thead>
                 <tr>
@@ -298,7 +299,7 @@ export default function Loans() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </DataTableRegion>
         </Panel>
         <Panel>
           <h2 className="text-xl font-semibold">

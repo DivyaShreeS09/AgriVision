@@ -250,6 +250,11 @@ def process_item(request):
             GDAL_NUM_THREADS="1",
             AWS_NO_SIGN_REQUEST="YES",
             CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF",
+            # Fewer round trips to storage on another continent: no HEAD, and headers read in one request.
+            CPL_VSIL_CURL_USE_HEAD="NO",
+            GDAL_INGESTED_BYTES_AT_OPEN="65536",
+            GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
+            GDAL_HTTP_VERSION="2",
         ):
             try:
                 source = rasterio.open(href)
@@ -278,13 +283,23 @@ def process_item(request):
                     raise ProviderUnavailable("Explicit surface reflectance scale/offset missing")
                 return reflectance(raw, scale, offset, src.nodata)
 
-    # The quality mask decides which pixels count, so a field under full cloud needs no band downloads.
-    qa = read_band("qa")
-    clear = np.isfinite(qa) & clear_pixels(np.nan_to_num(qa).astype(np.uint16), request.sensor)
     names = [name for name in BANDS[request.sensor] if name != "qa"]
-    if np.any(clear & footprint):
-        with ThreadPoolExecutor(max_workers=len(names)) as pool:
-            arrays = dict(zip(names, pool.map(read_band, names)))
+    pool = ThreadPoolExecutor(max_workers=len(names) + 1)
+    try:
+        qa_read = pool.submit(read_band, "qa")
+        # The quality mask decides which pixels count. Bands start with it unless the scene is mostly cloud,
+        # where the field is often covered and the bands would be downloaded for nothing.
+        mostly_cloud = (item["properties"].get("eo:cloud_cover") or 0) >= 60
+        band_reads = {} if mostly_cloud else {name: pool.submit(read_band, name) for name in names}
+        qa = qa_read.result()
+        clear = np.isfinite(qa) & clear_pixels(np.nan_to_num(qa).astype(np.uint16), request.sensor)
+        usable = np.any(clear & footprint)
+        if usable and not band_reads:
+            band_reads = {name: pool.submit(read_band, name) for name in names}
+        arrays = {name: read.result() for name, read in band_reads.items()} if usable else {}
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    if usable:
         if "saturation" in arrays:
             clear &= arrays.pop("saturation") == 0
     else:

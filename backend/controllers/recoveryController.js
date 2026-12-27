@@ -127,6 +127,10 @@ exports.forgotPassword = async (req, res) => {
     });
   }
 
+  // The same for every address, so it says nothing about who has an account.
+  if (process.env.EMAIL_ENABLED !== "true")
+    return res.status(503).json({ success: false, message: "Email delivery unavailable" });
+
   let queued;
   try {
     queued = await issuePasswordReset(parsed.data.email);

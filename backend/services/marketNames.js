@@ -48,6 +48,14 @@ const products = {
   Garlic: ["பூண்டு"],
   Lemon: ["lemons", "எலுமிச்சை"],
   Papaya: ["papayas", "பப்பாளி"],
+  // Asked about by name, though this feed seldom or never reports them.
+  Rice: ["அரிசி"],
+  Cotton: ["பருத்தி"],
+  "Black gram": ["blackgram", "urad", "ulundu", "உளுந்து"],
+  "Green gram": ["greengram", "moong", "பாசிப்பயறு", "பச்சைப்பயறு"],
+  Sesame: ["gingelly", "til", "ellu", "எள்"],
+  Sunflower: ["சூரியகாந்தி"],
+  Sugarcane: ["sugar cane", "karumbu", "கரும்பு"],
 };
 // Feed spelling: official spelling first, then other common ones.
 const districts = {
@@ -86,16 +94,9 @@ const productIndex = index(products),
 /** A field registered as rice sells unmilled paddy. A price search for rice still means milled rice. */
 const saleName = (crop) =>
   /^(rice|அரிசி)$/i.test(String(crop ?? "").trim()) ? "Paddy(Common)" : productName(crop);
-// Milled rice and cotton are asked about by name but have no other spelling in the feed.
-const askable = [
-  ...Object.entries(products).flatMap(([name, others]) =>
-    [name, ...others].map((word) => ({ name, word: key(word) })),
-  ),
-  { name: "Rice", word: "rice" },
-  { name: "Rice", word: "அரிசி" },
-  { name: "Cotton", word: "cotton" },
-  { name: "Cotton", word: "பருத்தி" },
-].sort((a, b) => b.word.length - a.word.length);
+const askable = Object.entries(products)
+  .flatMap(([name, others]) => [name, ...others].map((word) => ({ name, word: key(word) })))
+  .sort((a, b) => b.word.length - a.word.length);
 const notProducts = new Set(
   (
     "a an any all the this that these those my our your his her their its it i me we you is are was be do does can " +
@@ -120,7 +121,7 @@ function askedProducts(question) {
   const found = new Set();
   for (const { name, word } of askable) {
     const tamil = /\p{Script=Tamil}/u.test(word),
-      stem = word.replace(/ம்$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      stem = word.replace(/(ம்|ு)$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
       // Tamil adds case endings to the word; very short names must match whole.
       pattern = tamil && word.length > 2 ? ` ${stem}[\\p{L}\\p{M}]*(?= )` : ` ${stem}(?= )`,
       next = rest.replace(new RegExp(pattern, "gu"), " ");

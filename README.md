@@ -593,7 +593,7 @@ Insights can be converted into structured activities, supporting the transition 
 - Consent-based farm-plan email.
 - Durable email recovery queue.
 
-Email delivery requires an appropriately configured transport. Local Mailpit support is provided for development and testing.
+Email delivery requires an appropriately configured transport. The live site has no email sender yet, so password recovery there says that email is switched off. Local Mailpit support is provided for development and testing.
 
 ![Official alerts and government schemes](docs/screenshots/alerts-schemes.webp)
 
