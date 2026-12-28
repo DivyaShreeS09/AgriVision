@@ -2,6 +2,7 @@
 import { useLanguage } from "@/components/providers/Language";
 
 import { useApi } from "@/hooks/useApi";
+import { translateScientific } from "@/services/scientificMessages";
 import { Panel, Message, quietActionClass } from "@/components/ui/Workspace";
 
 type CropActivity = {
@@ -36,7 +37,14 @@ const format = (value: number) =>
   }).format(value);
 
 export default function MarketplaceIntelligence() {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
+  const labels = {
+    available: text("Available stock", "இருப்பு"),
+    reserved: text("Reserved", "முன்பதிவு"),
+    dispatched: text("Dispatched", "அனுப்பப்பட்டது"),
+    received: text("Received", "பெறப்பட்டது"),
+    cancelled: text("Cancelled", "ரத்தானது"),
+  };
   const activity = useApi<Activity>("/marketplace/activity");
   const data = activity.data;
   const rows = data?.crops || [];
@@ -77,8 +85,10 @@ export default function MarketplaceIntelligence() {
       {data && (
         <>
           <p className="text-sm text-muted-foreground">
-            {text("Simulated reservations created within the last", "கடந்த காலத்தில் உருவான மாதிரி முன்பதிவுகள்")}{" "}
-            {data.period_days} days.
+            {text(
+              `Simulated reservations from the last ${data.period_days} days.`,
+              `கடந்த ${data.period_days} நாட்களின் மாதிரி முன்பதிவுகள்.`,
+            )}
           </p>
 
           {data.truncated && (
@@ -100,32 +110,27 @@ export default function MarketplaceIntelligence() {
           ) : (
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                {[
-                  ["Available stock", totals.available],
-                  ["Reserved", totals.reserved],
-                  ["Dispatched", totals.dispatched],
-                  ["Received", totals.received],
-                  ["Cancelled", totals.cancelled],
-                ].map(([label, value]) => (
-                  <article key={String(label)} className="rounded-xl border border-border p-4">
-                    <p className="text-sm">{label}</p>
-                    <p className="text-2xl font-bold">{format(Number(value))} kg</p>
+                {(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
+                  <article key={key} className="rounded-xl border border-border p-4">
+                    <p className="text-sm">{labels[key]}</p>
+                    <p className="text-2xl font-bold">{format(totals[key])} kg</p>
                   </article>
                 ))}
               </div>
 
-              <div className="overflow-x-auto">
+              <div
+                className="overflow-x-auto"
+                role="region"
+                aria-label={text("Activity by crop", "பயிர் வாரியான செயல்பாடு")}
+                tabIndex={0}
+              >
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-border">
                       {[
-                        "Crop",
-                        "Available",
-                        "Reserved",
-                        "Dispatched",
-                        "Received",
-                        "Cancelled",
-                        "Cancellation share",
+                        text("Crop", "பயிர்"),
+                        ...Object.values(labels),
+                        text("Cancellation share", "ரத்து பங்கு"),
                       ].map((label) => (
                         <th key={label} scope="col" className="p-3">
                           {label}
@@ -152,7 +157,7 @@ export default function MarketplaceIntelligence() {
                         ))}
                         <td className="p-3">
                           {row.cancellation_share === null
-                            ? "Not available"
+                            ? text("Not available", "கிடைக்கவில்லை")
                             : format(row.cancellation_share * 100) + "%"}
                         </td>
                       </tr>
@@ -165,7 +170,9 @@ export default function MarketplaceIntelligence() {
 
           <section className="rounded-xl border border-border p-4">
             <h3 className="font-semibold">{text("Regional market demand", "வட்டாரச் சந்தைத் தேவை")}</h3>
-            <p className="mt-2 text-sm">{data.regional_demand.reason || data.regional_demand.status}</p>
+            <p className="mt-2 text-sm">
+              {translateScientific(language, data.regional_demand.reason || data.regional_demand.status)}
+            </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {text(
                 "Wholesale prices and simulated reservations do not measure regional trading demand.",
@@ -180,7 +187,7 @@ export default function MarketplaceIntelligence() {
             </summary>
             <ul className="mt-3 list-disc space-y-2 pl-5">
               {data.limitations.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{translateScientific(language, item)}</li>
               ))}
             </ul>
           </details>

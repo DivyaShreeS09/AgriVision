@@ -111,15 +111,15 @@ function Forecast() {
   const format = useDates();
   const total = (key: "rain" | "et0") => forecast.days.reduce((sum, day) => sum + day[key], 0).toFixed(0);
   const most = Math.max(...forecast.days.map((day) => Math.max(day.rain, day.et0)));
-  const issued = format(forecast.issued, { dateStyle: "long", timeStyle: "short" });
+  const retrieved = format(forecast.retrieved, { dateStyle: "long", timeStyle: "short" });
   return (
     <>
       <h4>{text(`${forecast.place[0]}, seven-day forecast`, `${forecast.place[1]}, ஏழு நாள் முன்னறிவிப்பு`)}</h4>
       <p>
         <strong className={s.stamp}>{text("Saved example", "சேமித்த எடுத்துக்காட்டு")}</strong>{" "}
         {text(
-          `Issued ${issued}. The app fetches a current forecast for your own field.`,
-          `வெளியான நேரம் ${issued}. உங்கள் வயலுக்கான நடப்பு முன்னறிவிப்பைச் செயலி பெறும்.`,
+          `Retrieved ${retrieved}. The app fetches a current forecast for your own field.`,
+          `பெறப்பட்ட நேரம் ${retrieved}. உங்கள் வயலுக்கான நடப்பு முன்னறிவிப்பைச் செயலி பெறும்.`,
         )}
       </p>
       <table className={s.conditionTable}>
@@ -178,6 +178,8 @@ function Markets() {
     currency: "INR",
     maximumFractionDigits: 0,
   });
+  // Every crop compares three markets of one kind for the same month.
+  const uzhavar = markets.crops[crop].markets[0].type === "uzhavar";
   const quintals = amount(quantity);
   const rows = markets.crops[crop].markets.map((market, index) => {
     const travel = amount(transport[index]);
@@ -282,8 +284,8 @@ function Markets() {
       </p>
       <p className={s.fine}>
         {text(
-          `Median reported price, ${format(markets.month + "-15", { month: "long", year: "numeric" })}. This archive ends on 28 September 2026 and does not record grade. The app also checks for newer reports.`,
-          `${format(markets.month + "-15", { month: "long", year: "numeric" })} மாத அறிக்கை விலைகளின் இடைநிலை. இந்தத் தொகுப்பு 28 செப்டம்பர் 2026 உடன் முடிகிறது; தரம் பதிவாகவில்லை. புதிய அறிக்கைகளையும் செயலி தேடும்.`,
+          `Median reported price, ${format(markets.month + "-15", { month: "long", year: "numeric" })}. ${uzhavar ? "All three are farmers' markets (Uzhavar Sandhai)." : "All three are regulated markets."} This archive ends on 28 September 2026 and does not record grade. The app also checks for newer reports.`,
+          `${format(markets.month + "-15", { month: "long", year: "numeric" })} மாத அறிக்கை விலைகளின் இடைநிலை. ${uzhavar ? "மூன்றும் உழவர் சந்தைகள்." : "மூன்றும் ஒழுங்குமுறை விற்பனைக் கூடங்கள்."} இந்தத் தொகுப்பு 28 செப்டம்பர் 2026 உடன் முடிகிறது; தரம் பதிவாகவில்லை. புதிய அறிக்கைகளையும் செயலி தேடும்.`,
         )}{" "}
         <a href="https://www.data.gov.in/godl">{text("Government open data", "அரசு திறந்த தரவு")}</a>
       </p>

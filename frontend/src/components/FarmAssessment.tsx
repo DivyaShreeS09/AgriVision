@@ -416,7 +416,12 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
                   <summary className="cursor-pointer">
                     {text("Daily weather forecast", "தினசரி வானிலை முன்னறிவிப்பு")}
                   </summary>
-                  <div className="overflow-x-auto">
+                  <div
+                    className="overflow-x-auto"
+                    role="region"
+                    aria-label={text("Daily weather forecast", "தினசரி வானிலை முன்னறிவிப்பு")}
+                    tabIndex={0}
+                  >
                     <table className="w-full text-left text-sm">
                       <thead>
                         <tr>
@@ -518,7 +523,13 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
               )}
 
               {market.comparable_groups.map((group, index) => (
-                <div key={index} className="overflow-x-auto">
+                <div
+                  key={index}
+                  className="overflow-x-auto"
+                  role="region"
+                  aria-label={`${group[0]?.variety} | ${group[0]?.grade}`}
+                  tabIndex={0}
+                >
                   <h4 className="font-medium py-2">
                     {group[0]?.variety} | {group[0]?.grade}
                   </h4>

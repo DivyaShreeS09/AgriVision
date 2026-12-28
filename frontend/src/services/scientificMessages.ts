@@ -1,4 +1,16 @@
 const scientificMessages: Record<string, string> = {
+  "Your farm record": "உங்கள் வயல் பதிவு",
+  "Verified regional trading quantities are required.": "சரிபார்க்கப்பட்ட வட்டார வர்த்தக அளவுகள் தேவை.",
+  "Activity describes simulated AgriVision orders only.": "இது AgriVision மாதிரி ஆர்டர்களை மட்டுமே காட்டுகிறது.",
+  "Available inventory is a current snapshot.": "இருப்பு என்பது தற்போதைய நிலை மட்டுமே.",
+  "Order quantities are grouped by current fulfillment status.":
+    "ஆர்டர் அளவுகள் தற்போதைய நிறைவேற்ற நிலையின்படி தொகுக்கப்பட்டுள்ளன.",
+  "Only reservations created in the last 30 days are included.":
+    "கடந்த 30 நாட்களில் உருவான முன்பதிவுகள் மட்டுமே சேர்க்கப்பட்டுள்ளன.",
+  "Cancellation share is measured by quantity, not order count.":
+    "ரத்து பங்கு அளவின்படி கணக்கிடப்படுகிறது; ஆர்டர் எண்ணிக்கையின்படி அல்ல.",
+  "These records do not establish regional demand or revenue.":
+    "இந்தப் பதிவுகள் வட்டாரத் தேவையையோ வருவாயையோ உறுதிப்படுத்தாது.",
   "The price series contains invalid, duplicate or future reports.":
     "விலைத் தொடரில் செல்லாத, நகலான அல்லது எதிர்காலத் தேதியிட்ட அறிக்கைகள் உள்ளன.",
   Initial: "ஆரம்ப நிலை",

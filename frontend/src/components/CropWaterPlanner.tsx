@@ -361,7 +361,12 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
                         )}
               </p>
 
-              <div className="overflow-x-auto">
+              <div
+                className="overflow-x-auto"
+                role="region"
+                aria-label={text("Crop water table", "பயிர் நீர் அட்டவணை")}
+                tabIndex={0}
+              >
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr>

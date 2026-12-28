@@ -212,7 +212,12 @@ export default function CropPhotoCheck({ farmId }: { farmId: string }) {
                 CC BY 4.0
               </a>
             </p>
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto"
+              role="region"
+              aria-label={text("Holdout results", "சோதனை முடிவுகள்")}
+              tabIndex={0}
+            >
               <table className="text-left text-sm">
                 <caption>
                   {text("Holdout confusion matrix, including abstentions", "விலகல்களுடன் சோதனைக் குழப்ப அணி")}

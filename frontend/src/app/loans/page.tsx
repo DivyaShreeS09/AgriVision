@@ -220,7 +220,12 @@ export default function Loans() {
               <summary>
                 {text("View fictional installment schedule", "கற்பனைத் தவணை அட்டவணையைப் பார்க்கவும்")}
               </summary>
-              <div className="max-h-72 overflow-auto">
+              <div
+                className="max-h-72 overflow-auto"
+                role="region"
+                aria-label={text("Fictional installment schedule", "கற்பனைத் தவணை அட்டவணை")}
+                tabIndex={0}
+              >
                 <table className="w-full text-left">
                   <thead>
                     <tr>

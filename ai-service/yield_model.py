@@ -187,7 +187,7 @@ def domain():
         model = json.loads(path.read_text(encoding="utf-8"))
         if (
             model["schema"] != 1
-            or model.get("production_release") is False
+            or model.get("production_release") is not True
             or not model["source"].startswith("https://")
         ):
             raise ValueError("Unsupported artifact")
@@ -221,7 +221,7 @@ def predict(data):
         value = model["district_yield_kg_ha"].get(key)
         if (
             model["schema"] != 1
-            or model.get("production_release") is False
+            or model.get("production_release") is not True
             or data.year != model["last_year"] + 1
             or value is None
             or not np.isfinite(value)

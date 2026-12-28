@@ -40,4 +40,6 @@ jobs:
         working-directory: frontend
       - run: node tests/translation-audit.mjs
         working-directory: frontend
+      - run: node --test tests/zones.test.mjs
+        working-directory: frontend
       - run: npm run build --prefix frontend

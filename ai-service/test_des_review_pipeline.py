@@ -187,6 +187,13 @@ class DesReviewPipelineTests(unittest.TestCase):
         )
         with TemporaryDirectory() as directory:
             path = Path(directory) / "candidate.json"
+            # A freshly trained file carries no release mark, so a missing mark must refuse as well.
+            for mark in (False, None, "yes"):
+                with self.subTest(mark=mark), patch("yield_model.artifact_path", return_value=path):
+                    path.write_text(json.dumps({**model, "production_release": mark}), encoding="utf-8")
+                    self.assertEqual(domain()["status"], "unavailable")
+                    self.assertEqual(predict(request)["status"], "unavailable")
+            del model["production_release"]
             path.write_text(json.dumps(model), encoding="utf-8")
             with patch("yield_model.artifact_path", return_value=path):
                 self.assertEqual(domain()["status"], "unavailable")

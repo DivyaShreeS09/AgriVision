@@ -66,7 +66,12 @@ export default function WeatherHourTable({
           <option key={date}>{date}</option>
         ))}
       </select>
-      <div className="mt-3 overflow-x-auto">
+      <div
+        className="mt-3 overflow-x-auto"
+        role="region"
+        aria-label={text("Modeled hourly weather", "மாதிரி மணிநேர வானிலை")}
+        tabIndex={0}
+      >
         <table className="w-full text-left text-sm [&_th]:p-2 [&_td]:p-2 [&_tr]:border-b [&_tr]:border-border">
           <caption className="text-left font-semibold">
             {text("Modeled hourly weather", "மாதிரி மணிநேர வானிலை")} · {day} · {calendar}

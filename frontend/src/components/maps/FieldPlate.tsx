@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "@/components/providers/Language";
 import type { Farm } from "@/services/types";
 import type { BriefImage } from "@/hooks/useBrief";
+import { zoneReading } from "./zoneReading";
 
 const FarmMap = dynamic(() => import("./FarmMap"), { ssr: false });
 const sensors: Record<string, string> = { "sentinel-2": "Sentinel-2", landsat: "Landsat 8/9" };
@@ -25,6 +26,8 @@ export default function FieldPlate({
   const [layer, setLayer] = useState<"NDVI" | "RGB" | "NDVI_ZONES">("NDVI");
   const shown = image && failed !== image.id && image.urls[layer] ? image : null,
     box = shown?.bounds;
+  // Ranked patches are drawn only where the field really differs. Otherwise the plain greenness map stays.
+  const drawn = layer === "NDVI_ZONES" && shown && zoneReading(shown).kind !== "ranked" ? "NDVI" : layer;
   const date = image?.acquired_at.slice(0, 10);
   return (
     <figure className="vision-plate-map">
@@ -37,13 +40,13 @@ export default function FieldPlate({
         overlay={
           shown && box
             ? {
-                url: shown.urls[layer]!,
+                url: (shown.urls[drawn] ?? shown.urls[layer])!,
                 bounds: [
                   [box[1], box[0]],
                   [box[3], box[2]],
                 ],
-                opacity: layer === "RGB" ? 1 : 0.88,
-                label: layer + " " + shown.acquired_at,
+                opacity: drawn === "RGB" ? 1 : 0.88,
+                label: drawn + " " + shown.acquired_at,
                 onError: () => setFailed(shown.id),
               }
             : undefined
@@ -71,20 +74,8 @@ export default function FieldPlate({
                 </button>
               )}
             </span>
-            {layer === "NDVI_ZONES" && (
-              <span className="vision-zone-key">
-                <span data-zone="low">{text("Least green third", "குறைந்த பசுமை")}</span>
-                <span data-zone="middle">{text("Middle", "நடு அளவு")}</span>
-                <span data-zone="high">{text("Greenest third", "அதிக பசுமை")}</span>
-                <span>
-                  {text(
-                    "Compared only within this image. Walk to the red areas first; a third is always red, even in an even field.",
-                    "இந்தப் படத்திற்குள் மட்டுமே ஒப்பீடு. முதலில் சிவப்புப் பகுதிகளைப் பாருங்கள்; சீரான வயலிலும் மூன்றில் ஒரு பங்கு சிவப்பாகவே இருக்கும்.",
-                  )}
-                </span>
-              </span>
-            )}
-            {layer === "NDVI" && (
+            {layer === "NDVI_ZONES" && <ZoneNote image={shown} />}
+            {drawn === "NDVI" && (
               <span className="vision-raster-legend">
                 <span
                   style={{
@@ -120,5 +111,59 @@ export default function FieldPlate({
         )}
       </figcaption>
     </figure>
+  );
+}
+
+/** What the ranked patches mean for this image: the range measured, what was hidden, and what they cannot show. */
+function ZoneNote({ image }: { image: BriefImage }) {
+  const { text } = useLanguage();
+  const reading = zoneReading(image);
+  if (reading.kind === "unknown")
+    return (
+      <span>
+        {text(
+          "This image has no within-field figures, so no part is ranked.",
+          "இந்தப் படத்தில் வயலுக்குள்ளான அளவுகள் இல்லை; எந்தப் பகுதியும் வரிசைப்படுத்தப்படவில்லை.",
+        )}
+      </span>
+    );
+  const [low, high, red] = [reading.low, reading.high, reading.red].map((value) => value.toFixed(2)),
+    hidden = Math.round((1 - (image.indices.NDVI?.valid_coverage ?? 0)) * 100);
+  if (reading.kind !== "ranked")
+    return (
+      <span>
+        {reading.kind === "even"
+          ? text(
+              `Greenness is even here: most of the field reads ${low} to ${high}. No part stands out in this image, so the greenness map is shown.`,
+              `இங்கு பசுமை சீராக உள்ளது: வயலின் பெரும்பகுதி ${low} முதல் ${high} வரை. இந்தப் படத்தில் எந்தப் பகுதியும் தனித்துத் தெரியவில்லை; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
+            )
+          : text(
+              `Only ${image.indices.NDVI.valid_pixels} clear pixels cover this field. That is too few to compare its parts, so the greenness map is shown.`,
+              `இந்த வயலில் ${image.indices.NDVI.valid_pixels} தெளிவான படப்புள்ளிகள் மட்டுமே உள்ளன. பகுதிகளை ஒப்பிட இது போதாது; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
+            )}
+      </span>
+    );
+  return (
+    <span className="vision-zone-key">
+      <span data-zone="low">{text("Lowest third here", "இங்கு குறைந்த பங்கு")}</span>
+      <span data-zone="middle">{text("Middle", "நடு அளவு")}</span>
+      <span data-zone="high">{text("Highest third here", "இங்கு அதிக பங்கு")}</span>
+      <span>
+        {text(
+          `Red means lower than the rest of this field, not unhealthy. Here red reads ${red} or less, and most of the field reads ${low} to ${high}. Use it to choose where to walk first.`,
+          `சிவப்பு என்பது இந்த வயலின் மற்ற பகுதிகளை விடக் குறைவு என்று மட்டுமே பொருள்; பயிர் நலமில்லை என்று அல்ல. இங்கு சிவப்பின் அளவு ${red} அல்லது குறைவு; வயலின் பெரும்பகுதி ${low} முதல் ${high} வரை. முதலில் எங்கு நடந்து பார்ப்பது என்று தேர்ந்தெடுக்க இதைப் பயன்படுத்துங்கள்.`,
+        )}
+        {hidden > 0 &&
+          " " +
+            text(
+              `${hidden}% of the field was hidden and is not ranked.`,
+              `வயலின் ${hidden}% மறைந்திருந்தது; அது வரிசைப்படுத்தப்படவில்லை.`,
+            )}{" "}
+        {text(
+          `This is one date. Pixels are ${image.resolution_m} m wide, so edges mix with neighbouring land. Compare another date before you act.`,
+          `இது ஒரு நாளின் படம். ஒரு படப்புள்ளி ${image.resolution_m} மீ அகலம்; ஓரங்களில் பக்கத்து நிலமும் கலந்திருக்கும். முடிவெடுக்கும் முன் வேறொரு தேதியுடன் ஒப்பிடுங்கள்.`,
+        )}
+      </span>
+    </span>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/Language";
+import { translateScientific } from "@/services/scientificMessages";
 
 type Property = Record<string, unknown>;
 
@@ -15,7 +16,7 @@ export default function SoilIntelligence({
   texture: Record<string, unknown>;
   resolution: unknown;
 }) {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
 
   const find = (name: string) => properties.find((p) => p.property === name && p.depth === "0-5cm");
 
@@ -70,7 +71,7 @@ export default function SoilIntelligence({
           </p>
           <p className="mt-2 text-2xl font-bold capitalize">
             {texture.status === "available" && typeof texture.class === "string"
-              ? texture.class
+              ? translateScientific(language, texture.class.toLowerCase())
               : text("Not reported", "தரவு இல்லை")}
           </p>
         </article>

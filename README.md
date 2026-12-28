@@ -195,7 +195,7 @@ flowchart LR
 - Georeferenced map overlays.
 - Date-based satellite filtering.
 - Side-by-side acquisition comparison.
-- A "Where to look" layer that marks the least green third of one image for inspection.
+- A "Where to look" layer that ranks the parts of one field in one image. It gives the measured NDVI range, says that a lower rank is not a sign of poor health, and ranks nothing when the field is even or too few pixels are clear.
 - Independent map zoom controls.
 - Paginated historical observations.
 - Persistent satellite collection checkpoints.
