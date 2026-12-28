@@ -9,6 +9,7 @@ export function useApi<T>(path: string | null) {
     data: T | null;
     loading: boolean;
     error: string;
+    status?: number;
     nextCursor?: string | null;
   }>({ path: null, data: null, loading: !!path, error: "" });
   const [version, setVersion] = useState(0);
@@ -48,6 +49,7 @@ export function useApi<T>(path: string | null) {
           nextCursor: kept?.nextCursor,
           loading: false,
           error: errorMessage(error),
+          status: failureStatus(error),
         });
       }
     }
@@ -58,7 +60,9 @@ export function useApi<T>(path: string | null) {
   const { path: loadedPath, ...view } = state;
   return {
     ...view,
-    ...(loadedPath !== path ? { data: null, loading: !!path, error: "", nextCursor: null } : {}),
+    ...(loadedPath !== path
+      ? { data: null, loading: !!path, error: "", status: undefined, nextCursor: null }
+      : {}),
     reload,
   };
 }

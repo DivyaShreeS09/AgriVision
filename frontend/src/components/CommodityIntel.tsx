@@ -685,7 +685,11 @@ export default function CommodityIntel() {
               {forecast.absolute_error_p90 !== undefined && (
                 <p>
                   {text("90th percentile absolute error: INR", "முழுமைப் பிழையின் 90 ஆம் சதவீதப் புள்ளி: ரூ.")}{" "}
-                  {currency.format(forecast.absolute_error_p90)}/quintal.
+                  {currency.format(forecast.absolute_error_p90)}/quintal.{" "}
+                  {text(
+                    "This describes past tests. It is not a price range for this date.",
+                    "இது முந்தைய சோதனைகளை விவரிக்கிறது. இந்தத் தேதிக்கான விலை வரம்பு அல்ல.",
+                  )}
                 </p>
               )}
               <p>

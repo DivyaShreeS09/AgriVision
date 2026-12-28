@@ -1,0 +1,95 @@
+{
+  "month": "2026-09",
+  "crops": [
+    {
+      "id": "tomato",
+      "name": ["Tomato", "தக்காளி"],
+      "markets": [
+        {
+          "name": ["Krishnagiri", "கிருஷ்ணகிரி"],
+          "district": ["Krishnagiri", "கிருஷ்ணகிரி"],
+          "type": "uzhavar",
+          "price": 2200,
+          "days": 28,
+          "last": "2026-09-28"
+        },
+        {
+          "name": ["Kumbakonam", "கும்பகோணம்"],
+          "district": ["Thanjavur", "தஞ்சாவூர்"],
+          "type": "uzhavar",
+          "price": 3050,
+          "days": 28,
+          "last": "2026-09-28"
+        },
+        {
+          "name": ["Sankarapuram", "சங்கராபுரம்"],
+          "district": ["Kallakurichi", "கள்ளக்குறிச்சி"],
+          "type": "uzhavar",
+          "price": 2500,
+          "days": 28,
+          "last": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "paddy-common",
+      "name": ["Paddy (Common)", "நெல் (சாதாரண ரகம்)"],
+      "markets": [
+        {
+          "name": ["Ammoor", "அம்மூர்"],
+          "district": ["Vellore", "வேலூர்"],
+          "type": "regulated",
+          "price": 2809.25,
+          "days": 14,
+          "last": "2026-09-28"
+        },
+        {
+          "name": ["Madurai", "மதுரை"],
+          "district": ["Madurai", "மதுரை"],
+          "type": "regulated",
+          "price": 3800,
+          "days": 16,
+          "last": "2026-09-25"
+        },
+        {
+          "name": ["Ulundurpettai", "உளுந்தூர்பேட்டை"],
+          "district": ["Villupuram", "விழுப்புரம்"],
+          "type": "regulated",
+          "price": 2625,
+          "days": 12,
+          "last": "2026-09-24"
+        }
+      ]
+    },
+    {
+      "id": "onion",
+      "name": ["Onion", "வெங்காயம்"],
+      "markets": [
+        {
+          "name": ["Cuddalore", "கடலூர்"],
+          "district": ["Cuddalore", "கடலூர்"],
+          "type": "uzhavar",
+          "price": 6500,
+          "days": 28,
+          "last": "2026-09-28"
+        },
+        {
+          "name": ["Rasipuram", "இராசிபுரம்"],
+          "district": ["Namakkal", "நாமக்கல்"],
+          "type": "uzhavar",
+          "price": 6250,
+          "days": 28,
+          "last": "2026-09-28"
+        },
+        {
+          "name": ["Mettur", "மேட்டூர்"],
+          "district": ["Salem", "சேலம்"],
+          "type": "uzhavar",
+          "price": 6250,
+          "days": 28,
+          "last": "2026-09-28"
+        }
+      ]
+    }
+  ]
+}

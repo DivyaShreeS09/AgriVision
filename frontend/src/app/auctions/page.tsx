@@ -5,7 +5,8 @@ import type { FormEvent } from "react";
 import { io } from "socket.io-client";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
-import type { Farm, Auction, Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
+import type { Farm, Auction } from "@/services/types";
 import {
   Workspace,
   Panel,
@@ -18,7 +19,7 @@ export default function Auctions() {
   const { t, text } = useLanguage();
   const auctions = useApi<Auction[]>("/auctions/all"),
     farms = useApi<Farm[]>("/farms"),
-    profile = useApi<Profile>("/users/me");
+    profile = useSession();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [connected, setConnected] = useState(false);

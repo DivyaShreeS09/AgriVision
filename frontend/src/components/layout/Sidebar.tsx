@@ -10,6 +10,7 @@ import {
   HandCoins,
   BarChart3,
   Settings,
+  LogIn,
   LogOut,
   Info,
   X,
@@ -22,6 +23,9 @@ import { motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { backendApi } from "@/services/api";
 import { useLanguage } from "@/components/providers/Language";
+import { useSession } from "@/components/providers/Session";
+import { mayOpen } from "@/services/access";
+import ExploreDemo from "@/components/ExploreDemo";
 import Brand from "@/components/ui/Brand";
 import ExperienceControl from "@/components/providers/Experience";
 
@@ -59,7 +63,7 @@ export default function Sidebar() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const { data: user, reload } = useSession();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,50 +106,7 @@ export default function Sidebar() {
     menuButton.current?.focus();
   }
 
-  useEffect(() => {
-    const fetchRole = async () => {
-      try {
-        const { data } = await backendApi.get("/users/me");
-        if (data.success) {
-          setUserRole(data.data.role);
-        }
-      } catch {
-        console.error("Sidebar role fetch failed");
-      }
-    };
-    fetchRole();
-  }, []);
-
-  const filteredNavItems = navItems.filter((item) => {
-    if (!userRole) return item.name === "Dashboard";
-
-    if (userRole === "admin" || userRole === "superadmin") return true;
-
-    if (userRole === "banker") {
-      return ["Dashboard", "Monitoring", "Loans", "Action Room"].includes(item.name);
-    }
-
-    if (userRole === "trader") {
-      return ["Dashboard", "Marketplace", "Auctions", "Action Room"].includes(item.name);
-    }
-
-    if (userRole === "farmer") {
-      return [
-        "Dashboard",
-        "Ask AgriVision",
-        "My Farms",
-        "Monitoring",
-        "Crop planning",
-        "Alerts and schemes",
-        "Marketplace",
-        "Auctions",
-        "Loans",
-        "Action Room",
-      ].includes(item.name);
-    }
-
-    return true;
-  });
+  const filteredNavItems = navItems.filter((item) => mayOpen(user, item.href));
 
   const sidebarContent = (
     <div className="vision-sidebar flex flex-col h-full overflow-y-auto overscroll-contain">
@@ -211,29 +172,48 @@ export default function Sidebar() {
           </p>
         )}
         <div>
-          <Link
-            href="/settings"
-            onClick={() => setIsOpen(false)}
-            aria-current={pathname === "/settings" ? "page" : undefined}
-            className="vision-nav-link"
-          >
-            <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
-            {text("Settings", "அமைப்புகள்")}
-          </Link>
-          <button
-            onClick={async () => {
-              try {
-                await backendApi.post("/users/logout");
-                router.replace("/login");
-              } catch {
-                setLogoutError(true);
-              }
-            }}
-            className="vision-nav-link w-full"
-          >
-            <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
-            {text("Sign Out", "வெளியேறு")}
-          </button>
+          {user && mayOpen(user, "/settings") && (
+            <Link
+              href="/settings"
+              onClick={() => setIsOpen(false)}
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              className="vision-nav-link"
+            >
+              <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
+              {text("Settings", "அமைப்புகள்")}
+            </Link>
+          )}
+          {user ? (
+            <button
+              onClick={async () => {
+                try {
+                  await backendApi.post("/users/logout");
+                  router.replace("/login");
+                } catch {
+                  setLogoutError(true);
+                }
+              }}
+              className="vision-nav-link w-full"
+            >
+              <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+              {user.demo ? text("Leave demo", "மாதிரியை முடிக்கவும்") : text("Sign Out", "வெளியேறு")}
+            </button>
+          ) : (
+            <>
+              <Link
+                href={pathname === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`}
+                className="vision-nav-link"
+              >
+                <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
+                {text("Sign in", "உள்நுழைக")}
+              </Link>
+              <ExploreDemo
+                className="vision-nav-link w-full"
+                to={pathname === "/dashboard" || pathname === "/settings" ? "/dashboard" : pathname}
+                onOpened={reload}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>

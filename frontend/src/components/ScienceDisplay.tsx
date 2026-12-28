@@ -522,7 +522,11 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
           </ul>
           <p>
             {text("90th percentile of evaluation errors", "மதிப்பீட்டுப் பிழைகளின் 90வது சதவீதப் புள்ளி")}:{" "}
-            {number(obj(data.uncertainty).empirical_target_absolute_error_p90, 3)} NDVI.
+            {number(obj(data.uncertainty).empirical_target_absolute_error_p90, 3)} NDVI.{" "}
+            {text(
+              "This describes past tests. It is not a confidence range for these days.",
+              "இது முந்தைய சோதனைகளை விவரிக்கிறது. இந்த நாட்களுக்கான நம்பக வரம்பு அல்ல.",
+            )}
           </p>
         </div>
       )}

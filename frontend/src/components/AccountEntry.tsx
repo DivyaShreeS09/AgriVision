@@ -10,6 +10,8 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import LanguageControl, { useLanguage } from "@/components/providers/Language";
 import { actionClass, fieldClass } from "@/components/ui/Workspace";
 import { backendApi } from "@/services/api";
+import { returnPath } from "@/services/access";
+import ExploreDemo from "@/components/ExploreDemo";
 import type { MessageKey } from "@/services/messages";
 import Brand, { BrandLogo } from "@/components/ui/Brand";
 import PasswordField from "@/components/ui/PasswordField";
@@ -56,7 +58,7 @@ function Topics() {
 
 export default function AccountEntry({ register = false }: { register?: boolean }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, text } = useLanguage();
   const [error, setError] = useState<MessageKey>();
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -75,7 +77,7 @@ export default function AccountEntry({ register = false }: { register?: boolean 
         ...(register ? { name: fields.get("name"), role: fields.get("role") } : {}),
       };
       await backendApi.post(register ? "/users/register" : "/users/login", payload);
-      router.replace("/dashboard");
+      router.replace(returnPath(window.location.search));
     } catch (err) {
       const status = isAxiosError(err) ? err.response?.status : undefined;
       setError(
@@ -180,10 +182,28 @@ export default function AccountEntry({ register = false }: { register?: boolean 
           </form>
           <p className="mt-6 border-t border-border pt-4 text-sm">
             {t(register ? "loginPrompt" : "registerPrompt")}{" "}
-            <Link className="font-semibold text-primary underline" href={register ? "/login" : "/register"}>
+            <Link
+              className="font-semibold text-primary underline"
+              href={register ? "/login" : "/register"}
+              onClick={(event) => {
+                // Keeps the page the visitor came for.
+                if (!window.location.search) return;
+                event.preventDefault();
+                router.push((register ? "/login" : "/register") + window.location.search);
+              }}
+            >
               {t(register ? "signIn" : "createAccount")}
             </Link>
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <ExploreDemo />
+            <p className="text-muted-foreground">
+              {text(
+                "A sample farm, read-only. No account needed.",
+                "மாதிரி வயல், பார்வைக்கு மட்டும். கணக்கு தேவையில்லை.",
+              )}
+            </p>
+          </div>
         </section>
         <aside
           className="vision-account-context hidden lg:flex lg:flex-col lg:justify-end"

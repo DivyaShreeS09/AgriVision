@@ -197,8 +197,8 @@ export default function Assistant() {
     <Workspace
       title={text("Ask about your farm", "உங்கள் பண்ணையைப் பற்றிக் கேளுங்கள்")}
       description={text(
-        "Answers come from your records and named sources. Nothing is guessed, and nothing is saved without your confirmation.",
-        "பதில்கள் உங்கள் பதிவுகளிலிருந்தும் பெயர் குறிப்பிட்ட மூலங்களிலிருந்தும் வருகின்றன. எதுவும் ஊகிக்கப்படாது; உங்கள் உறுதியின்றி எதுவும் சேமிக்கப்படாது.",
+        "Answers use your records and named sources. It can misread a question, so check the field, date and source shown. Nothing is saved without your confirmation.",
+        "பதில்கள் உங்கள் பதிவுகளையும் பெயர் குறிப்பிட்ட மூலங்களையும் பயன்படுத்துகின்றன. கேள்வி தவறாகப் புரிந்துகொள்ளப்படலாம்; காட்டப்படும் வயல், தேதி, மூலத்தைச் சரிபாருங்கள். உங்கள் உறுதியின்றி எதுவும் சேமிக்கப்படாது.",
       )}
     >
       <Message error={farms.error} loading={farms.loading} />

@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { isAxiosError } from "axios";
+import { usePathname } from "next/navigation";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
-import type { Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
 import ThemeToggle from "./ThemeToggle";
 import LanguageControl, { useLanguage } from "@/components/providers/Language";
 import CommandDeck from "./CommandDeck";
 import { translateNotification } from "@/services/messages";
+import { Message } from "@/components/ui/Workspace";
 import { Bell } from "lucide-react";
 
 type Notification = {
@@ -24,7 +24,6 @@ type Notification = {
 
 export default function Navbar() {
   const { text, t, language } = useLanguage();
-  const router = useRouter();
   const pathname = usePathname();
 
   const pageTitles: Record<string, string> = {
@@ -40,29 +39,18 @@ export default function Navbar() {
     "/loans": text("Finance education", "நிதிக் கல்வி"),
     "/settings": text("Settings", "அமைப்புகள்"),
   };
-  const profile = useApi<Profile>("/users/me");
-  const [items, setItems] = useState<Notification[] | null>(null);
+  const { data: user } = useSession();
+  const notices = useApi<Notification[]>(user ? "/notifications" : null);
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function openNotifications() {
-    setBusy(true);
-    setError("");
-    try {
-      const { data } = await backendApi.get<{ data: Notification[] }>("/notifications");
-      setItems(data.data);
-    } catch (err) {
-      if (isAxiosError(err) && err.response?.status === 401) router.replace("/login");
-      else setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const items = notices.data ?? [];
+  const unread = items.filter((item) => !item.isRead).length;
 
   async function markRead() {
     try {
       await backendApi.put("/notifications/read");
-      setItems((previous) => previous?.map((item) => ({ ...item, isRead: true })) ?? null);
+      setError("");
+      notices.reload();
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -78,33 +66,50 @@ export default function Navbar() {
       <CommandDeck />
       <LanguageControl />
       <ThemeToggle />
-      <button
-        type="button"
-        aria-label={text("Notifications", "அறிவிப்புகள்")}
-        className="vision-notifications vision-tool"
-        aria-expanded={items !== null}
-        disabled={busy}
-        onClick={() => (items ? setItems(null) : void openNotifications())}
-      >
-        <Bell size={18} aria-hidden="true" />
-        <span>{busy ? text("Loading…", "ஏற்றுகிறது…") : text("Notifications", "அறிவிப்புகள்")}</span>
-      </button>
-      <Link href={profile.data ? "/settings" : "/login"} className="vision-tool">
-        <span className="block max-w-28 truncate">{profile.data?.name ?? text("Sign in", "உள்நுழைக")}</span>
-      </Link>
-      {error && (
-        <p role="alert" className="vision-notice-panel absolute top-17 right-4 p-4">
-          {error}
-        </p>
+      {user && (
+        <button
+          type="button"
+          aria-label={
+            unread
+              ? text(`Notifications, ${unread} unread`, `அறிவிப்புகள், படிக்காதவை ${unread}`)
+              : text("Notifications", "அறிவிப்புகள்")
+          }
+          className="vision-notifications vision-tool"
+          aria-expanded={open}
+          onClick={() => {
+            if (!open) notices.reload();
+            setOpen(!open);
+          }}
+        >
+          <Bell size={18} aria-hidden="true" />
+          <span>{text("Notifications", "அறிவிப்புகள்")}</span>
+          {unread > 0 && <b aria-hidden="true">{unread}</b>}
+        </button>
       )}
-      {items && (
+      <Link href={!user ? "/login" : user.demo ? "/register" : "/settings"} className="vision-tool">
+        <span className="block max-w-28 truncate">
+          {!user
+            ? text("Sign in", "உள்நுழைக")
+            : user.demo
+              ? text("Create account", "கணக்கை உருவாக்கவும்")
+              : user.name}
+        </span>
+      </Link>
+      {open && user && (
         <section
           aria-label={text("Notifications", "அறிவிப்புகள்")}
           className="vision-notice-panel absolute right-3 top-17 max-h-[70vh] w-[min(25rem,92vw)] overflow-auto p-5 space-y-3"
         >
-          {items.length === 0 ? (
-            <p>{text("No notifications yet.", "இதுவரை அறிவிப்புகள் இல்லை.")}</p>
-          ) : (
+          <Message error={error || notices.error} loading={notices.loading} />
+          {notices.data && !items.length && (
+            <p>
+              {text(
+                "No notifications yet. Farm plan changes and official warnings for your district appear here.",
+                "இதுவரை அறிவிப்புகள் இல்லை. வயல் திட்ட மாற்றங்களும் உங்கள் மாவட்ட அதிகாரப்பூர்வ எச்சரிக்கைகளும் இங்கே வரும்.",
+              )}
+            </p>
+          )}
+          {unread > 0 && !user.demo && (
             <button className="underline" onClick={markRead}>
               {text("Mark all as read", "அனைத்தையும் படித்ததாகக் குறிக்கவும்")}
             </button>
@@ -134,12 +139,12 @@ export default function Navbar() {
                     : translateNotification(language, item.message)}
                 </p>
                 {item.type === "OFFICIAL_ALERT" && (
-                  <Link href="/support#alerts" onClick={() => setItems(null)} className="underline">
+                  <Link href="/support#alerts" onClick={() => setOpen(false)} className="underline">
                     {text("Read the official alert", "அதிகாரப்பூர்வ எச்சரிக்கையைப் படிக்கவும்")}
                   </Link>
                 )}
                 {farmLink && item.link && (
-                  <Link href={item.link} onClick={() => setItems(null)} className="underline">
+                  <Link href={item.link} onClick={() => setOpen(false)} className="underline">
                     {text("Open farm monitoring", "வயல் கண்காணிப்பைத் திறக்கவும்")}
                   </Link>
                 )}

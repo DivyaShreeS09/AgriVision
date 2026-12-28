@@ -1,6 +1,7 @@
 // The farmer's daily brief: every source answers within a short budget or is reported as still loading,
 // and each finding states what was seen, on which date, and what to check in the field.
 const { assessFarm } = require("./farmAssessment");
+const { soilTests, TEST_VALID_DAYS } = require("./planning");
 const { intelligence } = require("./intelligenceService");
 const { refreshLatestImage } = require("./latestImage");
 const { indianDate } = require("./localDates");
@@ -83,7 +84,7 @@ function elsewhere(market, state, district) {
   };
 }
 
-function briefItems(assessment, { state = null } = {}) {
+function briefItems(assessment, { state = null, test = null } = {}) {
   const { weather = {}, vegetation = {}, market = {}, soil = {} } = assessment.sources || {},
     items = [];
   const add = (code, category, tone, values, source, date) =>
@@ -293,7 +294,17 @@ function briefItems(assessment, { state = null } = {}) {
     );
   }
   const ph = soil.properties?.find((row) => row.property === "phh2o" && finite(row.mean));
-  if (ph)
+  // A laboratory result for this field outranks a 250 m map estimate.
+  if (test)
+    add(
+      "soil_test",
+      "soil",
+      "info",
+      { ph: test.ph, laboratory: test.laboratory || null },
+      null,
+      test.sampleDate,
+    );
+  else if (ph)
     add(
       "soil_estimate",
       "soil",
@@ -315,6 +326,7 @@ async function farmBrief(
     look = refreshLatestImage,
     assess = assessFarm,
     memory = recent,
+    tests = soilTests,
   } = {},
 ) {
   // Plain records carry only _id; saved images are looked up by id.
@@ -335,10 +347,13 @@ async function farmBrief(
   const old = !seen || Date.parse(indianDate()) - Date.parse(seen) > 4 * 86400000;
   if (old && look(farm)) pending.add("satellite");
   const forecast = assessment.sources.weather?.forecast;
+  const test = (await tests(farm._id)).find(
+    (row) => !row.voidedAt && finite(row.ph) && row.age_days <= TEST_VALID_DAYS,
+  );
   return {
     ...assessment,
     pending: [...pending],
-    items: briefItems(assessment, { state }).filter(
+    items: briefItems(assessment, { state, test }).filter(
       (item) => !(item.code === "soil_missing" && pending.has("soil")),
     ),
     days: forecast

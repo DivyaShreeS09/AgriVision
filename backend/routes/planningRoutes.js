@@ -11,8 +11,33 @@ const { normalizeCrop } = require("../services/cropWater"),
   { storageGuide } = require("../services/storageGuide"),
   { yieldHistory } = require("../services/yieldHistory"),
   planning = require("../services/planning");
-router.use(protect);
 router.get("/schemes", (_req, res) => res.json({ success: true, data: schemes }));
+router.get(
+  "/alerts",
+  validate(z.object({ farmId: id.optional() }).strict(), "query"),
+  // State-wide alerts are public. Naming a field needs its owner.
+  (req, res, next) => (req.validated.query.farmId ? protect(req, res, next) : next()),
+  async (req, res, next) => {
+    try {
+      const farm = req.validated.query.farmId
+        ? await Farm.findOne({ _id: req.validated.query.farmId, farmerId: req.user.id })
+            .select("district")
+            .lean()
+        : null;
+      if (req.validated.query.farmId && !farm) return res.status(404).json({ message: "Field not found" });
+      res.json({
+        success: true,
+        data: {
+          district: farm?.district || null,
+          ...(await require("../services/officialAlerts").officialAlerts(farm?.district)),
+        },
+      });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+router.use(protect);
 router.get(
   "/yield-history",
   validate(
@@ -40,29 +65,6 @@ router.get("/pests", cropQuery, (req, res) => {
     },
   });
 });
-router.get(
-  "/alerts",
-  validate(z.object({ farmId: id.optional() }).strict(), "query"),
-  async (req, res, next) => {
-    try {
-      const farm = req.validated.query.farmId
-        ? await Farm.findOne({ _id: req.validated.query.farmId, farmerId: req.user.id })
-            .select("district")
-            .lean()
-        : null;
-      if (req.validated.query.farmId && !farm) return res.status(404).json({ message: "Field not found" });
-      res.json({
-        success: true,
-        data: {
-          district: farm?.district || null,
-          ...(await require("../services/officialAlerts").officialAlerts(farm?.district)),
-        },
-      });
-    } catch (e) {
-      next(e);
-    }
-  },
-);
 router.use("/farms/:farmId", authorize("farmer"), async (req, res, next) => {
   if (!id.safeParse(req.params.farmId).success)
     return res.status(400).json({ message: "Invalid field identifier" });

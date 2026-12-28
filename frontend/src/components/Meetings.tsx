@@ -4,7 +4,7 @@ import { backendApi, errorMessage } from "@/services/api";
 import { useApi } from "@/hooks/useApi";
 import { CalendarDays } from "lucide-react";
 import { useLanguage } from "@/components/providers/Language";
-import type { Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
 import { Panel, Message, fieldClass, actionClass } from "@/components/ui/Workspace";
 
 type Member = { _id: string; name: string };
@@ -26,7 +26,7 @@ export function ParticipantTasks({
   onChange: () => void;
 }) {
   const { text } = useLanguage();
-  const profile = useApi<Profile>("/users/me");
+  const profile = useSession();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const record = details.meeting || details.room;
@@ -201,7 +201,7 @@ export function ParticipantTasks({
 export default function Meetings() {
   const { text } = useLanguage();
   const meetings = useApi<EventRow[]>("/meetings/all");
-  const profile = useApi<Profile>("/users/me");
+  const profile = useSession();
   const [details, setDetails] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

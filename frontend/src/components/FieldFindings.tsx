@@ -444,7 +444,7 @@ function word(
           (v.texture
             ? text(
                 `, ${String(v.texture).toLowerCase()}`,
-                `, ${translateScientific(language, String(v.texture))}`,
+                `, ${translateScientific(language, String(v.texture).toLowerCase())}`,
               )
             : "") +
           ".",
@@ -459,6 +459,30 @@ function word(
         check: text(
           "Get a soil test before spending on fertiliser, and add the result in crop planning.",
           "உரத்துக்குச் செலவிடும் முன் மண் பரிசோதனை செய்து, முடிவைப் பயிர்த் திட்டத்தில் சேர்க்கவும்.",
+        ),
+      };
+    }
+    case "soil_test": {
+      const ph = Number(v.ph);
+      return {
+        title: text(`Your soil test: pH ${n(ph, 1)}`, `உங்கள் மண் பரிசோதனை: pH ${n(ph, 1)}`),
+        meaning:
+          ph < 6
+            ? text("That is on the acid side.", "இது அமிலத் தன்மை கொண்டது.")
+            : ph > 7.8
+              ? text("That is on the alkaline side.", "இது காரத் தன்மை கொண்டது.")
+              : text("That is near neutral.", "இது நடுநிலைக்கு அருகில் உள்ளது."),
+        why: text(
+          "Soil pH affects which nutrients the crop can take up.",
+          "பயிர் எந்தச் சத்துகளை எடுக்க முடியும் என்பதை மண்ணின் pH பாதிக்கிறது.",
+        ),
+        limits: text(
+          "This is the laboratory result you entered. It describes the sampled spot on the sampling date.",
+          "இது நீங்கள் பதிவு செய்த ஆய்வக முடிவு. மாதிரி எடுத்த இடத்தையும் நாளையும் மட்டுமே குறிக்கிறது.",
+        ),
+        check: text(
+          "Open crop planning to see the fertiliser guidance based on this test.",
+          "இந்தப் பரிசோதனையின் அடிப்படையிலான உர வழிகாட்டலைப் பயிர்த் திட்டத்தில் பாருங்கள்.",
         ),
       };
     }

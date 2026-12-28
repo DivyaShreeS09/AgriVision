@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-export async function sessionTwoAcceptance(page, origin, root, mongo) {
+export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlobalQuota) {
   assert.match(new URL(mongo).pathname, /^\/agrivision_test_[a-f0-9]{16}$/);
   const require = createRequire(path.join(root, "backend", "package.json")),
     mongoose = require("mongoose");
@@ -330,17 +330,15 @@ export async function sessionTwoAcceptance(page, origin, root, mongo) {
         generatedAt: new Date(),
       })[0],
       revision = createHash("sha256").update(randomUUID()).digest("hex");
-    await db
-      .collection("farmtwins")
-      .insertOne({
-        _id: new mongoose.Types.ObjectId(farm._id),
-        monitoring: false,
-        notes: [],
-        history: [],
-        timeline: [],
-        outcomes: [],
-        plan: { revision, publishedAt: new Date(), actions: [action] },
-      });
+    await db.collection("farmtwins").insertOne({
+      _id: new mongoose.Types.ObjectId(farm._id),
+      monitoring: false,
+      notes: [],
+      history: [],
+      timeline: [],
+      outcomes: [],
+      plan: { revision, publishedAt: new Date(), actions: [action] },
+    });
     const harvest = await api(base + "/events", {
       requestId: randomUUID(),
       kind: "harvest",
@@ -391,6 +389,8 @@ export async function sessionTwoAcceptance(page, origin, root, mongo) {
       ).response.status(),
       200,
     );
+    // Every account in this suite shares one IP and its global quota.
+    await waitForGlobalQuota(await page.request.get(origin + "/api/notifications"), 60);
     await page.reload();
     await page.getByRole("button", { name: "Satellite intelligence", exact: true }).click();
     await page.getByRole("button", { name: "Open satellite imagery", exact: true }).click();

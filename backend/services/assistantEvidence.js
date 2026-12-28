@@ -164,8 +164,8 @@ async function weather({ farm, row }) {
       total = fixed(asked.reduce((n, d) => n + d.rain, 0));
     rows.push(
       say(
-        `From ${span[0]}, ${total} mm of rain is forecast in total${wet.length ? `, with rain on ${wet.map((d) => `${d.date} (${d.rain} mm)`).join(", ")}` : " and no rainy day"}.${note[0]}`,
-        `${span[1]} மொத்தம் ${total} மி.மீ. மழை கணிக்கப்பட்டுள்ளது${wet.length ? `; மழை நாட்கள்: ${wet.map((d) => `${d.date} (${d.rain} மி.மீ.)`).join(", ")}` : "; மழை நாள் எதுவும் இல்லை"}.${note[1]}`,
+        `From ${span[0]}, ${total} mm of rain is forecast in total${wet.length ? `, with rain on ${wet.map((d) => `${d.date} (${d.rain} mm)`).join(", ")}` : ` and no rainy day. The most is ${best("rain", 1).rain} mm on ${best("rain", 1).date}`}.${note[0]}`,
+        `${span[1]} மொத்தம் ${total} மி.மீ. மழை கணிக்கப்பட்டுள்ளது${wet.length ? `; மழை நாட்கள்: ${wet.map((d) => `${d.date} (${d.rain} மி.மீ.)`).join(", ")}` : `; மழை நாள் எதுவும் இல்லை. அதிகபட்சம் ${best("rain", 1).date} அன்று ${best("rain", 1).rain} மி.மீ.`}${wet.length ? "." : ""}${note[1]}`,
       ),
     );
   }
@@ -222,6 +222,7 @@ async function chosenSeasons({ farm, season, row }, has = null) {
 }
 // Farmers name products and costs in either language, so the common ones are matched in both.
 const itemWords = {
+  dress: /top.?dress|urea|மேலுரம்|யூரியா/i,
   urea: /urea|யூரியா/i,
   dap: /\bdap\b|டிஏபி|டி\.ஏ\.பி/i,
   potash: /potash|\bmop\b|\bkcl\b|potassium|பொட்டாஷ்|சாம்பல் ?சத்து/i,
@@ -255,7 +256,7 @@ async function diary(ctx) {
     wanted = (e) =>
       (!kinds || kinds.includes(e.kind)) && (!item || item.test(entryText(e))) && within(row)(e),
     loose = (e) => item && item.test(entryText(e)) && within(row)(e);
-  const seasons = await chosenSeasons(ctx, row.from ? wanted : null);
+  const seasons = await chosenSeasons(ctx, wanted);
   if (!seasons.length) return [];
   let rows = seasons
     .flatMap(live)
@@ -385,7 +386,13 @@ async function accounts(ctx) {
     if (row.measure === "profit") return [profitFact(s, a), ...evidence];
     if (row.item) {
       const match = itemPattern(row.item),
-        mine = costs.filter((e) => match.test(entryText(e)));
+        mine = costs.filter((e) => match.test(entryText(e))),
+        // Urea is often entered only as "fertiliser", so the wider cost is shown beside the gap.
+        wider =
+          !mine.length && match !== itemWords.fertili && itemWords.fertili.test(row.item)
+            ? costs.filter((e) => itemWords.fertili.test(entryText(e)))
+            : [],
+        paid = rupees(wider.reduce((n, e) => n + e.amountPaise, 0));
       return [
         mine.length
           ? say(
@@ -394,6 +401,15 @@ async function accounts(ctx) {
               mine[0].date,
             )
           : say(`no cost is recorded for ${row.item}.`, `${tamilName(row.item)} செலவு எதுவும் பதிவாகவில்லை.`),
+        ...(wider.length
+          ? [
+              say(
+                `${paid} is recorded for fertiliser, which may include ${row.item}.`,
+                `உரச் செலவாக ${paid} பதிவாகியுள்ளது; இதில் ${tamilName(row.item)} சேர்ந்திருக்கலாம்.`,
+                wider[0].date,
+              ),
+            ]
+          : []),
         ...(mine.length ? mine : costs).slice(0, 6).map(eventFact),
       ];
     }
@@ -427,27 +443,31 @@ async function seasonRecords(ctx) {
       row.measure === "compare" && !row.season ? { ...ctx, row: { ...row, season: "all" } } : ctx,
       (e) => e.kind === "harvest" && within(row)(e),
     ),
-    rows = picked.slice(0, 4).map((s) => {
-      const a = summary(s),
-        yieldHa = a.harvestKg && a.areaHa ? Math.round(a.harvestKg / a.areaHa) : null,
-        date = live(s)
-          .filter((e) => e.kind === "harvest")
-          .sort(newest)[0]?.date;
-      if (!a.harvestKg)
-        return lead(
-          `${s.name}: no harvest is recorded yet.`,
-          `${s.name}: அறுவடைப் பதிவு இன்னும் இல்லை.`,
-          "Your farm diary",
-          s.startDate,
-        );
-      const left = a.harvestKg - a.soldKg - a.lossKg;
+    reaped = (s) => live(s).some((e) => e.kind === "harvest");
+  // A growing crop has no yield yet, so the last harvested season is what can be compared.
+  if (["own_yield", "compare"].includes(row.measure) && !picked.some(reaped))
+    picked.push(...(await seasonsOf(farm, 12)).filter(reaped).slice(0, 1));
+  const rows = picked.slice(0, 4).map((s) => {
+    const a = summary(s),
+      yieldHa = a.harvestKg && a.areaHa ? Math.round(a.harvestKg / a.areaHa) : null,
+      date = live(s)
+        .filter((e) => e.kind === "harvest")
+        .sort(newest)[0]?.date;
+    if (!a.harvestKg)
       return lead(
-        `${s.name}: ${a.harvestKg} kg harvested${date ? ` (${date})` : ""}${yieldHa ? `, ${yieldHa} kg per hectare as recorded` : ""}. ${a.soldKg} kg sold, ${a.lossKg} kg recorded as lost, ${left} kg not recorded as sold or lost.`,
-        `${s.name}: அறுவடை ${a.harvestKg} கிலோ${date ? ` (${date})` : ""}${yieldHa ? `; பதிவின்படி ஹெக்டேருக்கு ${yieldHa} கிலோ` : ""}. விற்றது ${a.soldKg} கிலோ, இழப்பு ${a.lossKg} கிலோ, விற்காமல் மீதி ${left} கிலோ.`,
+        `${s.name}: no harvest is recorded yet.`,
+        `${s.name}: அறுவடைப் பதிவு இன்னும் இல்லை.`,
         "Your farm diary",
-        date || s.startDate,
+        s.startDate,
       );
-    });
+    const left = a.harvestKg - a.soldKg - a.lossKg;
+    return lead(
+      `${s.name}: ${a.harvestKg} kg harvested${date ? ` (${date})` : ""}${yieldHa ? `, ${yieldHa} kg per hectare as recorded` : ""}. ${a.soldKg} kg sold, ${a.lossKg} kg recorded as lost, ${left} kg not recorded as sold or lost.`,
+      `${s.name}: அறுவடை ${a.harvestKg} கிலோ${date ? ` (${date})` : ""}${yieldHa ? `; பதிவின்படி ஹெக்டேருக்கு ${yieldHa} கிலோ` : ""}. விற்றது ${a.soldKg} கிலோ, இழப்பு ${a.lossKg} கிலோ, விற்காமல் மீதி ${left} கிலோ.`,
+      "Your farm diary",
+      date || s.startDate,
+    );
+  });
   return [...rows, ...(["own_yield", "compare"].includes(row.measure) ? leading(past) : past)];
 }
 /* ---- Soil, crop choice, field ---- */

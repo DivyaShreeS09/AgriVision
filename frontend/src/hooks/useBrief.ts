@@ -31,7 +31,7 @@ export type BriefImage = {
   bounds: [number, number, number, number];
   resolution_m: number;
   indices: Record<string, { mean?: number | null; valid_pixels: number; valid_coverage: number }>;
-  urls: { RGB: string | null; NDVI: string | null };
+  urls: { RGB: string | null; NDVI: string | null; NDVI_ZONES?: string | null };
 };
 export type BriefDay = {
   date: string;

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Command, Search, ArrowUpRight, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/Language";
+import { useSession } from "@/components/providers/Session";
+import { mayOpen } from "@/services/access";
 const routes = [
   ["/dashboard", "Operations", "செயல்பாடுகள்", "01"],
   ["/farms", "Fields", "வயல்கள்", "02"],
@@ -19,6 +21,7 @@ const routes = [
 ];
 export default function CommandDeck() {
   const { text } = useLanguage();
+  const { data: user } = useSession();
   const router = useRouter();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -46,7 +49,9 @@ export default function CommandDeck() {
       trigger.current?.focus();
     }
   }, [open]);
-  const matches = routes.filter((r) => r.some((v) => v.toLowerCase().includes(query.toLowerCase())));
+  const matches = routes.filter(
+    (r) => mayOpen(user, r[0]) && r.some((v) => v.toLowerCase().includes(query.toLowerCase())),
+  );
   function close() {
     setOpen(false);
     setQuery("");

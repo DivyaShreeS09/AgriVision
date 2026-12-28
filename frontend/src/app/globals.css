@@ -521,3 +521,98 @@ html[data-experience="farmer"]
     scroll-behavior: auto !important;
   }
 }
+
+/* Shown in place of a page that needs an account. */
+.vision-gate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-height: min(62svh, 560px);
+  padding: clamp(14px, 2.4vw, 32px);
+  border-radius: 16px;
+  background: #0c2c1e;
+}
+.vision-gate > img {
+  z-index: -1;
+  object-fit: cover;
+}
+.vision-gate > div {
+  max-width: 620px;
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    var(--surface) padding-box,
+    var(--edge-gold) border-box;
+}
+.vision-gate h2 {
+  font: 400 clamp(1.6rem, 2.6vw, 2.3rem)/1.2 var(--display);
+}
+.vision-gate p {
+  margin-top: 8px;
+}
+.vision-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.vision-demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 18px;
+  padding: 8px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+  background: hsl(var(--card));
+}
+.vision-demo-notice p {
+  flex: 1 1 24rem;
+}
+.vision-demo-notice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.vision-demo-notice :is(a, button) {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vision-notifications b {
+  min-width: 1.35rem;
+  padding-inline: 5px;
+  border-radius: 99px;
+  background: var(--metal-gold);
+  color: #1b1503;
+  font-size: 0.78rem;
+  line-height: 1.35rem;
+  text-align: center;
+}
+.vision-zone-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.vision-zone-key > [data-zone]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 6px;
+  border-radius: 3px;
+  background: #b44949;
+}
+.vision-zone-key > [data-zone="middle"]::before {
+  background: #ebb741;
+}
+.vision-zone-key > [data-zone="high"]::before {
+  background: #147765;
+}

@@ -46,8 +46,8 @@ export default function FarmAccounts() {
           <h2 className="vision-display">{text("Your farm accounts", "உங்கள் பண்ணைக் கணக்கு")}</h2>
           <p className="text-muted-foreground">
             {text(
-              "Real amounts from your farm diary. Everything below this section is practice.",
-              "உங்கள் நாட்குறிப்பில் உள்ள உண்மையான தொகைகள். இதற்குக் கீழே உள்ளவை பயிற்சி மட்டுமே.",
+              "Amounts recorded in the farm diary. Everything below this section is practice.",
+              "பண்ணை நாட்குறிப்பில் பதிவு செய்த தொகைகள். இதற்குக் கீழே உள்ளவை பயிற்சி மட்டுமே.",
             )}
           </p>
         </div>

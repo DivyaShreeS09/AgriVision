@@ -7,7 +7,8 @@ import { LandPlot, Plus, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/components/providers/Language";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
-import type { Farm, Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
+import type { Farm } from "@/services/types";
 import { Workspace, Message, fieldClass, actionClass, quietActionClass } from "@/components/ui/Workspace";
 import FarmDiary from "@/components/FarmDiary";
 const FarmMap = dynamic(() => import("@/components/maps/FarmMap"), { ssr: false });
@@ -18,7 +19,7 @@ const districts =
 export default function Farms() {
   const { text, t } = useLanguage();
   const farms = useApi<Farm[]>("/farms"),
-    profile = useApi<Profile>("/users/me");
+    profile = useSession();
   const [boundary, setBoundary] = useState<[number, number][]>([]),
     [error, setError] = useState(""),
     [saving, setSaving] = useState(false),

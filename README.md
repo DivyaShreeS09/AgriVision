@@ -41,7 +41,13 @@ AgriVision brings these elements together within a unified digital platform, tra
 
 The platform combines geospatial computing, machine learning, historical agricultural records, external data services and structured decision support to help farmers understand their fields and make better-informed decisions.
 
-Unlike an isolated crop-prediction application, AgriVision connects the entire agricultural decision-making process.
+Its purpose is to turn agricultural observations into field checks, informed seasonal decisions and practical farm work.
+
+A satellite passes over the whole field every few days and keeps every date. That shows which part differs and where to walk first. It does not replace a field visit, a soil test or an agricultural expert.
+
+**Try it without an account:** choose **Explore demo** on the [live site](https://agrivision-tn.vercel.app/). It opens a sample farm, read-only. The farm, diary and costs are sample entries; the weather, satellite images and market prices are real.
+
+![Landing page: one field on two satellite dates, with its measured green cover](docs/screenshots/landing-evidence.webp)
 
 ```mermaid
 flowchart TD
@@ -189,6 +195,7 @@ flowchart LR
 - Georeferenced map overlays.
 - Date-based satellite filtering.
 - Side-by-side acquisition comparison.
+- A "Where to look" layer that marks the least green third of one image for inspection.
 - Independent map zoom controls.
 - Paginated historical observations.
 - Persistent satellite collection checkpoints.
@@ -197,6 +204,8 @@ flowchart LR
 Satellite indicators provide evidence for field investigation. They are not standalone diagnoses of crop diseases, pests or nutrient deficiencies.
 
 ![Sentinel-2 NDVI map with spectral indices and acquisition timeline](docs/screenshots/satellite-studio.webp)
+
+![The Where to look layer: least green, middle and greenest third of one field](docs/screenshots/where-to-look.webp)
 
 ---
 
@@ -596,7 +605,7 @@ Insights can be converted into structured activities, supporting the transition 
 
 - Real-time in-app notifications.
 - Farm-plan change notifications.
-- Notification read-status persistence.
+- Unread count and saved read status.
 - Account-scoped event delivery.
 - Optional email verification.
 - Optional password recovery.
@@ -887,6 +896,8 @@ AgriVision includes security controls for protecting application workflows and f
 - Password hashing.
 - Authenticated user sessions.
 - Session revocation.
+- A read-only demonstration session that cannot change any record, kept apart from genuine listings and accounts.
+- Page access that follows the account type, checked again by the server on every request.
 - Origin validation and CORS restrictions.
 - Rate-limited API access.
 - Schema-based request validation.
@@ -1046,6 +1057,7 @@ Important configuration variables include:
 | `ASSISTANT_PROVIDER` | Provider to use when more than one is configured |
 | `ASSISTANT_MODEL` | Model that reads assistant questions |
 | `ASSISTANT_DAILY_PER_USER`, `ASSISTANT_DAILY_TOTAL` | Daily limits on questions sent to the model |
+| `DEMO_USER_IDS` | Accounts holding sample records for Explore demo; empty switches it off |
 | `EMAIL_ENABLED` | Optional email service |
 | `RICE_RESEARCH_ENABLED` | Local research demonstration setting |
 
@@ -1113,6 +1125,7 @@ Browser and integration suites require their configured test dependencies, inclu
 Verified test areas include:
 
 - Authentication and session security.
+- Visitor pages, the read-only demonstration and return after sign-in.
 - Farm ownership and geometry.
 - Atomic inventory workflows.
 - Auction concurrency.

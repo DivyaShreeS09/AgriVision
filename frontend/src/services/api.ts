@@ -7,15 +7,42 @@ export const backendApi = axios.create({
   withCredentials: true,
 });
 // Any sign-in, sign-out or rejected session drops saved answers, so one account never sees another's records.
-const sessionPath = /\/users\/(login|register|logout|logout-all|reset-password)$/;
+const sessionPath = /\/users\/(login|register|demo|logout|logout-all|reset-password)$/;
+const opensSession = /\/users\/(login|register|demo)$/;
+/** Sent when the server rejects a session that a page was using. */
+export const sessionEnded = "agrivision:session-ended";
+const signedInKey = "agrivision.session";
+/** Remembers only that this browser was signed in, so a returning visitor is not shown the sign-in page first. */
+export function setSignedIn(value: boolean) {
+  try {
+    if (value) window.localStorage.setItem(signedInKey, "1");
+    else window.localStorage.removeItem(signedInKey);
+  } catch {
+    /* Storage can be disabled. */
+  }
+}
+export function signedInBefore() {
+  try {
+    return window.localStorage.getItem(signedInKey) === "1";
+  } catch {
+    return false;
+  }
+}
 backendApi.interceptors.response.use(
   (response) => {
-    if (sessionPath.test(response.config.url || "")) forgetAll();
+    const url = response.config.url || "";
+    if (sessionPath.test(url)) {
+      forgetAll();
+      setSignedIn(opensSession.test(url));
+    }
     return response;
   },
   async (error) => {
     if (!axios.isAxiosError(error) || !error.config) throw error;
-    if (error.response?.status === 401) forgetAll();
+    if (error.response?.status === 401) {
+      forgetAll();
+      if (!/\/users\/(me|login)$/.test(error.config.url || "")) window.dispatchEvent(new Event(sessionEnded));
+    }
     // A short rate-limit wait is served once for reads. Longer waits are shown to the user.
     const wait = Number(error.response?.headers?.["retry-after"]),
       config = error.config as typeof error.config & { waited?: boolean };
@@ -47,6 +74,9 @@ export function errorMessage(error: unknown): string {
   }
   if (!tamil) return message;
   const known: Record<string, string> = {
+    "The demo is read-only. Create an account to save your own records.":
+      "இது பார்வைக்கு மட்டுமான மாதிரி. உங்கள் பதிவுகளைச் சேமிக்க ஒரு கணக்கை உருவாக்குங்கள்.",
+    "The demo is not available right now.": "மாதிரி இப்போது கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயலவும்.",
     "Service unavailable. Please try again.": "சேவை கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலவும்.",
     "Request failed. Please try again.": "கோரிக்கை நிறைவேறவில்லை. மீண்டும் முயலவும்.",
     "Local provider request capacity reached. Retry shortly.":

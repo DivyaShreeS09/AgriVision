@@ -89,6 +89,70 @@ const provenance = {
 let commodityOutage = false;
 const rasterRequests = [];
 const smallFieldPath = process.env.AGRIVISION_SMALL_FIELD_SAMPLE;
+const demoId = new mongoose.Types.ObjectId();
+/** Visitors see what a page is for, public guidance without an account, and a read-only sample account. */
+async function checkVisitor(page) {
+  for (const path of [
+    "/dashboard",
+    "/farms",
+    "/monitoring",
+    "/planning",
+    "/assistant",
+    "/marketplace",
+    "/auctions",
+    "/action-rooms",
+    "/settings",
+  ]) {
+    await page.goto(origin + path);
+    await page.getByRole("heading", { name: "Sign in to continue" }).waitFor();
+    assert.equal(await page.getByText("Authentication required").count(), 0, path);
+    assert.equal(await page.getByRole("button", { name: "Sign Out", exact: true }).count(), 0, path);
+  }
+  await page.goto(origin + "/support");
+  await page.getByRole("heading", { name: "Government schemes" }).waitFor();
+  await page.getByText(/Show all \d+ sources/).waitFor();
+  assert.equal(await page.getByText("Authentication required").count(), 0);
+  await page.goto(origin + "/loans");
+  await page.getByRole("heading", { name: "Repayment scenario" }).waitFor();
+  assert.equal(await page.getByText("Your farm accounts").count(), 0);
+
+  const database = await mongoose.createConnection(mongo).asPromise();
+  await database.collection("users").insertOne({
+    _id: demoId,
+    name: "Sample farmer",
+    email: "sample@example.test",
+    password: "not a usable hash",
+    role: "farmer",
+    isVerified: true,
+    tokenVersion: 0,
+  });
+  await database.close();
+  await page.goto(origin + "/monitoring");
+  await page.locator("main").getByRole("button", { name: "Explore demo", exact: true }).click();
+  await page.getByText("Read-only demo.").waitFor();
+  assert.equal(new URL(page.url()).pathname, "/monitoring");
+  const refused = await page.evaluate(() =>
+    fetch("/api/users/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    }).then((r) => r.json()),
+  );
+  assert.equal(refused.code, "DEMO_READ_ONLY");
+  await page.goto(origin + "/settings");
+  await page.getByRole("heading", { name: "The demo has no account settings" }).waitFor();
+  await page.locator("main").getByRole("button", { name: "Leave demo", exact: true }).click();
+  await page.waitForURL(origin + "/");
+
+  // A rejected session explains itself and returns the visitor to the same page.
+  await page.evaluate(() => localStorage.setItem("agrivision.session", "1"));
+  await page.goto(origin + "/planning");
+  await page.getByRole("heading", { name: "Your session has ended" }).waitFor();
+  await page.locator("main").getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.waitForURL(/\/login\?next=%2Fplanning$/);
+  await page.getByRole("link", { name: "Create account", exact: true }).click();
+  await page.waitForURL(/\/register\?next=%2Fplanning$/);
+}
 const riceResearch = process.env.AGRIVISION_BROWSER_FOCUS === "rice-research";
 const scienceFixtures = {
   "/rainfall-context": {
@@ -732,6 +796,7 @@ async function test() {
     INTELLIGENCE_API_KEY: scienceKey,
     INTELLIGENCE_URL: "http://127.0.0.1:" + science.address().port,
     RICE_RESEARCH_ENABLED: riceResearch ? "true" : "false",
+    DEMO_USER_IDS: String(demoId),
   };
   const startApi = () => start("server.js", [], path.join(root, "backend"), apiEnv);
   const api = startApi();
@@ -782,23 +847,29 @@ async function test() {
     await page.getByRole("heading", { name: "Read the season ahead." }).waitFor();
     await evidenceNav.getByRole("link", { name: "Earth intelligence" }).press("Enter");
     await auditLayout(page, "landing");
-    await page.getByRole("heading", { name: "Field observations and market prices" }).waitFor();
-    const compareDates = page.getByRole("button", { name: "Compare two dates", exact: true });
-    await compareDates.click();
-    assert.equal(await page.getByRole("img", { name: /NDVI display/ }).count(), 1);
-    await compareDates.click();
-    assert.equal(await page.getByRole("img", { name: /NDVI display/ }).count(), 2);
+    await page.getByRole("heading", { name: "Three questions, with real records" }).waitFor();
+    assert.equal(await page.getByRole("img", { name: /Natural colour satellite image/ }).count(), 2);
+    await page.getByRole("button", { name: "Green cover (NDVI)", exact: true }).click();
+    assert.equal(await page.getByRole("img", { name: /Green cover satellite image/ }).count(), 2);
     await page.getByRole("button", { name: "Climate & crops" }).click();
     await page.getByRole("heading", { name: "Read the season ahead." }).waitFor();
-    await page.getByRole("cell", { name: "38.7", exact: true }).waitFor();
+    await page.getByText("Saved example", { exact: true }).waitFor();
+    assert.equal(await page.locator("#explore tbody tr").count(), 7);
     await page.getByRole("button", { name: "Market reports" }).click();
     await page.getByRole("heading", { name: "Compare prices before you sell." }).waitFor();
-    await page.getByLabel("Asking price").fill("2200");
-    await page.getByLabel("Transport cost").fill("125");
-    await page.getByText(/After transport.*2,075/).waitFor();
+    // Tomato, 10 quintals: 22,000, 30,500 and 25,000 before costs. No market is called best until all are complete.
+    const travel = page.getByLabel("Transport, ₹");
+    await travel.nth(0).fill("900");
+    await travel.nth(1).fill("2600");
+    assert.equal(await page.getByText("highest estimate", { exact: true }).count(), 0);
+    await travel.nth(2).fill("1500");
+    await page.getByLabel("Selling costs, ₹").fill("500");
+    await page.getByRole("listitem").filter({ hasText: "₹27,400" }).getByText("highest estimate").waitFor();
+    await checkVisitor(page);
+    await page.goto(origin + "/");
     await page.getByRole("heading", { name: "Sustainable Development Goals" }).waitFor();
     await page.getByLabel("Display language").selectOption("ta");
-    await page.getByRole("heading", { name: "வயல் பதிவுகளும் சந்தை விலைகளும்" }).waitFor();
+    await page.getByRole("heading", { name: "மூன்று கேள்விகள், உண்மையான பதிவுகளுடன்" }).waitFor();
     await auditLayout(page, "landing-ta");
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "landing-ta-mobile.png") });
     await page.getByRole("link", { name: "கணக்கை உருவாக்கவும்", exact: true }).click();
@@ -868,7 +939,9 @@ async function test() {
       return;
     }
     if (process.env.AGRIVISION_BROWSER_FOCUS === "session-two") {
-      await (await import("./session-two.mjs")).sessionTwoAcceptance(page, origin, root, mongo);
+      await (
+        await import("./session-two.mjs")
+      ).sessionTwoAcceptance(page, origin, root, mongo, waitForGlobalQuota);
       return;
     }
     if (process.env.AGRIVISION_BROWSER_FOCUS === "farm-diary") {
@@ -1886,7 +1959,8 @@ async function test() {
     assert.ok(before.some((item) => item.message.includes("A simulated order was reserved")));
     assert.ok(before.some((item) => item.message.includes("A simulated bid was recorded")));
 
-    await page.getByRole("button", { name: "Notifications", exact: true }).click();
+    const unread = before.filter((item) => !item.isRead).length;
+    await page.getByRole("button", { name: `Notifications, ${unread} unread`, exact: true }).click();
     const inbox = page.getByRole("region", { name: "Notifications" });
 
     await inbox.getByText(/New$/).first().waitFor({ state: "visible" });

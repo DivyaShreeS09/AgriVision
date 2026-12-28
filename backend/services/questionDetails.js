@@ -33,10 +33,17 @@ const named = (question, list) =>
 function askedDay(question, today = indianDate()) {
   const iso = /\b(\d{4}-\d{2}-\d{2})\b/.exec(question)?.[1];
   if (iso) return Number.isFinite(Date.parse(iso)) ? iso : null;
-  if (/day after tomorrow|நாளை மறுநாள்|நாளை மறுதினம்/i.test(question)) return addDays(today, 2);
-  if (/tomorrow|நாளை/i.test(question)) return addDays(today, 1);
-  if (/yesterday|நேற்று/i.test(question)) return addDays(today, -1);
-  if (/\btoday\b|\btonight\b|right now|இன்று|இன்றைய|இன்றிரவு/i.test(question)) return today;
+  // The second half of each line is Tamil typed in English letters, in its usual spellings.
+  if (/day after tomorrow|நாளை மறுநாள்|நாளை மறுதினம்|நாளன்னைக்கு|\bna+la+n+(ai|i|a)?k+u\b/i.test(question))
+    return addDays(today, 2);
+  if (/tomorrow|நாளை|\bna+la+i(k+u)?\b/i.test(question)) return addDays(today, 1);
+  if (/yesterday|last night|நேற்று|நேத்து|\bne(t|th|tt)+[hr]*u\b/i.test(question)) return addDays(today, -1);
+  if (
+    /\btoday\b|\btonight\b|right now|இன்று|இன்றைய|இன்றிரவு|இன்னைக்கு|இன்னிக்கு|\binn?(ai|i)?k+u\b|\bindru\b/i.test(
+      question,
+    )
+  )
+    return today;
   if (/new year|புத்தாண்டு/i.test(question))
     return `${Number(today.slice(0, 4)) + (today.slice(5) === "01-01" ? 0 : 1)}-01-01`;
   const month = named(question, months);
@@ -56,9 +63,49 @@ function askedDay(question, today = indianDate()) {
       )[0];
     return Number.isFinite(Date.parse(best)) ? best : null;
   }
+  // "On the 30th" names no month, so it is the closest 30th.
+  const bare =
+    month < 0 &&
+    /\b(?:on|by|for|before|till|until) the (\d{1,2})(?:st|nd|rd|th)\b|(\d{1,2}) ?(?:ஆம்|ம்)? ?தேதி|\b(\d{1,2}) ?(?:a?a?m|th|m)? ?the+th?i\b/i.exec(
+      question,
+    );
+  if (bare) {
+    const on = String(bare.slice(1).find(Boolean)).padStart(2, "0"),
+      first = Date.parse(today.slice(0, 7) + "-01"),
+      near = [first - DAY, first, first + 32 * DAY]
+        .map((at) => new Date(at).toISOString().slice(0, 7) + "-" + on)
+        .filter((date) => new Date(Date.parse(date) || 0).toISOString().slice(0, 10) === date)
+        .sort(
+          (a, b) => Math.abs(Date.parse(a) - Date.parse(today)) - Math.abs(Date.parse(b) - Date.parse(today)),
+        );
+    return near[0] || null;
+  }
   const weekday = named(question, weekdays);
   if (weekday < 0) return null;
   return addDays(today, (weekday - new Date(Date.parse(today)).getUTCDay() + 7) % 7);
+}
+/** The days a phrase such as "this week" or "at the weekend" covers, or null. */
+function askedSpan(question, today = indianDate()) {
+  if (/this week|next few days|coming days|இந்த வார|வரும் நாட்கள்|\b(indha|intha) va+ra/i.test(question))
+    return { from: today, to: addDays(today, 6) };
+  if (!/weekend|வார இறுதி/i.test(question)) return null;
+  const weekday = new Date(Date.parse(today)).getUTCDay(),
+    sunday = addDays(today, (7 - weekday) % 7);
+  return {
+    from: /before|until|till|\bby\b|வரை|முன்/i.test(question) || !weekday ? today : addDays(sunday, -1),
+    to: sunday,
+  };
+}
+/** "And the day after that?" counts on from the day named before it. */
+function dayAfter(question, previous, today = indianDate()) {
+  if (
+    !/day after( that)?\b(?! tomorrow)|(next|following) day\b|மறுநாள்|அடுத்த நாள்|\badutha na+l\b/i.test(
+      question,
+    )
+  )
+    return null;
+  const before = askedDay(question, today) ?? askedDay(previous || "", today);
+  return before && !/tomorrow|நாளை/i.test(question) ? addDays(before, 1) : null;
 }
 /** Month number for a sowing question, or null. */
 const askedMonth = (question, today = indianDate()) => {
@@ -146,4 +193,13 @@ const askedWork = (question) => Object.keys(work).find((kind) => work[kind].test
 /** Whether an expense belongs to a kind of work. Farmers type the category themselves, in either language. */
 const spentOn = (kind, event) =>
   event.kind === "expense" && work[kind].test(`${event.category || ""} ${event.note || ""}`);
-module.exports = { spentOn, tamilDistrict, askedDay, askedMonth, askedDistrict, askedWork };
+module.exports = {
+  spentOn,
+  tamilDistrict,
+  askedSpan,
+  dayAfter,
+  askedDay,
+  askedMonth,
+  askedDistrict,
+  askedWork,
+};

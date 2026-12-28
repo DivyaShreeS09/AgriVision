@@ -11,7 +11,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
-import type { Farm, Listing, Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
+import type { Farm, Listing } from "@/services/types";
 import {
   Workspace,
   Panel,
@@ -41,7 +42,7 @@ export default function Marketplace() {
   });
   const listings = useApi<Listing[]>("/marketplace/all"),
     farms = useApi<Farm[]>("/farms"),
-    profile = useApi<Profile>("/users/me");
+    profile = useSession();
   const orders = useApi<OrderRow[]>("/marketplace/orders");
   const [activityRevision, setActivityRevision] = useState(0);
   const [error, setError] = useState(""),

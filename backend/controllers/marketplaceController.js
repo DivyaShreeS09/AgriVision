@@ -1,6 +1,7 @@
 const CropListing = require("../models/CropListing");
 const Farm = require("../models/Farm");
 const { Types } = require("mongoose");
+const { sameSide } = require("../services/demo");
 const { sendNotification } = require("../services/notificationService");
 exports.createListing = async (req, res, next) => {
   try {
@@ -20,7 +21,7 @@ exports.createListing = async (req, res, next) => {
 exports.getAllListings = async (req, res, next) => {
   try {
     const { limit, page } = req.validated.query;
-    const listings = await CropListing.find({ status: "available" })
+    const listings = await CropListing.find({ status: "available", ...sameSide(req) })
       .populate("farmerId", "name")
       .populate("farmId", "farmName")
       .sort({ _id: -1 })

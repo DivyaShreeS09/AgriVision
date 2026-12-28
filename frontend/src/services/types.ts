@@ -6,6 +6,8 @@ export interface Profile {
   isVerified: boolean;
   district: string;
   phone: string;
+  /** The shared read-only sample account. */
+  demo?: boolean;
 }
 export interface Farm {
   _id: string;

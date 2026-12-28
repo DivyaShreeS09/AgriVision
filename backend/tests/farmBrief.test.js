@@ -223,3 +223,18 @@ test("a plain field record is still matched to its saved images", async () => {
   );
   assert.equal(asked, "field-1");
 });
+test("a recorded laboratory soil test replaces the map estimate", () => {
+  const assessment = {
+    sources: { soil: { status: "available", properties: [{ property: "phh2o", mean: 6.5 }] } },
+  };
+  const soil = (test) => briefItems(assessment, { test }).filter((item) => item.category === "soil");
+  assert.deepEqual(
+    soil(null).map((item) => item.code),
+    ["soil_estimate"],
+  );
+  const [item, ...rest] = soil({ ph: 5.4, laboratory: "District", sampleDate: "2026-10-01" });
+  assert.equal(rest.length, 0);
+  assert.equal(item.code, "soil_test");
+  assert.equal(item.values.ph, 5.4);
+  assert.equal(item.date, "2026-10-01");
+});

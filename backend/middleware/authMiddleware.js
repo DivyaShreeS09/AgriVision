@@ -1,5 +1,7 @@
 const sessions = require("../services/sessionService");
 const User = require("../models/User");
+const { ipKeyGenerator } = require("express-rate-limit");
+const { demoIds, demoMay } = require("../services/demo");
 
 const protect = async (req, res, next) => {
   const token = sessions.read(req);
@@ -40,6 +42,16 @@ const protect = async (req, res, next) => {
       });
     }
 
+    if (decoded.demo) {
+      if (!demoIds().includes(user.id)) return res.status(401).json({ message: "The demo has ended" });
+      if (!demoMay(req))
+        return res.status(403).json({
+          success: false,
+          code: "DEMO_READ_ONLY",
+          message: "The demo is read-only. Create an account to save your own records.",
+        });
+      req.demo = true;
+    }
     req.user = user;
     return next();
   } catch {
@@ -67,4 +79,7 @@ const authorize = (...roles) => {
   };
 };
 
-module.exports = { protect, authorize };
+/** Farmers often share one connection, so signed-in budgets follow the account. Demo visitors share one account, so theirs follow the visitor. */
+const accountKey = (req) => (req.demo ? "demo:" + ipKeyGenerator(req.ip) : req.user.id);
+
+module.exports = { protect, authorize, accountKey };

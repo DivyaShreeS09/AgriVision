@@ -3,6 +3,7 @@ const User = require("../models/User");
 const Farm = require("../models/Farm");
 const CropListing = require("../models/CropListing");
 const { protect, authorize } = require("../middleware/authMiddleware");
+const { sameSide } = require("../services/demo");
 const { z, validate, validId } = require("../middleware/validation");
 
 const label = z.string().trim().min(1).max(80);
@@ -74,7 +75,7 @@ router.get("/listings/:id", authorize("farmer"), validId, async (req, res, next)
     if (["A", "B", "C"].includes(listing.qualityGrade))
       gradeFilter.push({ "buyerPreference.grade": listing.qualityGrade });
     const buyers = await User.find({
-      _id: { $ne: req.user.id },
+      _id: { $ne: req.user.id, ...sameSide(req).farmerId },
       role: "trader",
       "buyerPreference.enabled": true,
       "buyerPreference.cropKey": normalized(listing.cropName),

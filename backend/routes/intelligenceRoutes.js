@@ -8,13 +8,48 @@ const SatellitePreview = require("../models/SatellitePreview");
 const router = require("express").Router();
 const Farm = require("../models/Farm");
 const Observation = require("../models/Observation");
-const { protect } = require("../middleware/authMiddleware");
+const { protect, accountKey } = require("../middleware/authMiddleware");
 const { z, validate } = require("../middleware/validation");
 const { comparableDates, summarizeVegetation } = require("../services/vegetationSeries");
 const { satelliteEvidence } = require("../services/satelliteEvidence");
 const { intelligence } = require("../services/intelligenceService");
 const { rateLimit } = require("express-rate-limit");
 const { recordRainfall, recordSignals } = require("../services/farmEvidenceEvents");
+// Which outside sources the platform uses is public. It holds no account or field record.
+router.get("/sources", async (req, res, next) => {
+  try {
+    const sources = require("../services/agriculturalSources").sources;
+    const saved = await require("../models/ProviderSnapshot").aggregate([
+      {
+        $group: {
+          _id: "$sourceId",
+          snapshots: { $sum: { $cond: [{ $eq: ["$kind", "source_state"] }, 0, 1] } },
+          bytes: { $sum: "$bytes" },
+          lastSuccessAt: { $max: "$lastSuccessAt" },
+          lastFailureAt: { $max: "$lastFailureAt" },
+          oldestRetrieval: { $min: "$retrievedAt" },
+        },
+      },
+    ]);
+    res.json({
+      success: true,
+      data: sources.map((source) => {
+        const state = saved.find((row) => row._id === source.id);
+        return {
+          ...source,
+          persistence: state || { snapshots: 0 },
+          status: state?.snapshots
+            ? "saved_evidence"
+            : state?.lastFailureAt
+              ? "provider_unavailable"
+              : "no_saved_coverage",
+        };
+      }),
+    });
+  } catch (e) {
+    next(e);
+  }
+});
 router.use(protect);
 
 const commodityRequest = (req) => /^\/commodity(?:\/|$)/i.test(req.path);
@@ -31,8 +66,6 @@ const savedImagery = (req) =>
 
 // The brief is polled while sources load. It reuses saved evidence and shares provider calls, so it has its own budget.
 const briefRead = (req) => req.method === "GET" && /^\/[^/]+\/brief\/?$/i.test(req.path);
-// Farmers often share one mobile or village connection, so signed-in budgets follow the account.
-const accountKey = (req) => req.user.id;
 const briefLimiter = rateLimit({
   windowMs: 60000,
   limit: 40,
@@ -106,49 +139,6 @@ router.get("/readiness", async (req, res, next) => {
     res
       .status(data.status === "unavailable" ? 503 : 200)
       .json({ success: data.status !== "unavailable", data });
-  } catch (e) {
-    next(e);
-  }
-});
-router.get("/sources", async (req, res, next) => {
-  try {
-    const sources = require("../services/agriculturalSources").sources;
-    const saved = await require("../models/ProviderSnapshot").aggregate([
-      {
-        $group: {
-          _id: "$sourceId",
-          snapshots: { $sum: { $cond: [{ $eq: ["$kind", "source_state"] }, 0, 1] } },
-          bytes: { $sum: "$bytes" },
-          lastSuccessAt: { $max: "$lastSuccessAt" },
-          lastFailureAt: { $max: "$lastFailureAt" },
-          oldestRetrieval: { $min: "$retrievedAt" },
-        },
-      },
-    ]);
-    const ingestions = await require("../models/DatasetIngestion")
-      .find()
-      .select(
-        "sourceId artifactSha256 sourceUrl license permissionStatus version observationYears coverage units recordCount recordKind validationState updatedAt",
-      )
-      .sort({ updatedAt: -1 })
-      .limit(100)
-      .lean();
-    res.json({
-      success: true,
-      data: sources.map((source) => {
-        const state = saved.find((row) => row._id === source.id);
-        return {
-          ...source,
-          persistence: state || { snapshots: 0 },
-          ingestions: ingestions.filter((row) => row.sourceId === source.id),
-          status: state?.snapshots
-            ? "saved_evidence"
-            : state?.lastFailureAt
-              ? "provider_unavailable"
-              : "no_saved_coverage",
-        };
-      }),
-    });
   } catch (e) {
     next(e);
   }
@@ -701,7 +691,7 @@ router.get("/:id/brief", async (req, res, next) => {
     const preview =
       row && row.spatialState !== "empty"
         ? await SatellitePreview.findOne({ _id: row._id, farmId: req.farm._id })
-            .select("processedAt metadata layers.RGB layers.NDVI")
+            .select("processedAt metadata layers.RGB layers.NDVI layers.NDVI_ZONES")
             .lean()
         : null;
     const url = (layer) => {
@@ -709,7 +699,11 @@ router.get("/:id/brief", async (req, res, next) => {
       return png ? "data:image/png;base64," + Buffer.from(png.buffer || png).toString("base64") : null;
     };
     const image = matchingPreview(row || {}, preview)
-      ? { ...preview.metadata, id: String(row._id), urls: { RGB: url("RGB"), NDVI: url("NDVI") } }
+      ? {
+          ...preview.metadata,
+          id: String(row._id),
+          urls: { RGB: url("RGB"), NDVI: url("NDVI"), NDVI_ZONES: url("NDVI_ZONES") },
+        }
       : null;
     if (!data.pending.length && data.sources)
       await recordSignals(req.farm._id, {

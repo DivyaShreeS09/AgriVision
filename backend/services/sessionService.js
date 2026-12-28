@@ -14,13 +14,14 @@ const cookieOptions = () => ({
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const decode = (token) => jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 
-function issue(res, user) {
-  const token = jwt.sign({ id: String(user._id), version: user.tokenVersion || 0 }, process.env.JWT_SECRET, {
-    algorithm: "HS256",
-    expiresIn: "24h",
-    jwtid: randomUUID(),
-  });
-  res.cookie(name, token, { ...cookieOptions(), maxAge: 86400000 });
+function issue(res, user, { demo = false } = {}) {
+  const hours = demo ? 2 : 24;
+  const token = jwt.sign(
+    { id: String(user._id), version: user.tokenVersion || 0, ...(demo ? { demo } : {}) },
+    process.env.JWT_SECRET,
+    { algorithm: "HS256", expiresIn: hours + "h", jwtid: randomUUID() },
+  );
+  res.cookie(name, token, { ...cookieOptions(), maxAge: hours * 3600000 });
 }
 
 function clear(res) {

@@ -1,5 +1,6 @@
 const Auction = require("../models/Auction");
 const Farm = require("../models/Farm");
+const { sameSide } = require("../services/demo");
 const { sendNotification } = require("../services/notificationService");
 exports.createAuction = async (req, res, next) => {
   try {
@@ -40,6 +41,7 @@ exports.getAllAuctions = async (req, res, next) => {
     // An archived auction stays visible to its seller and its highest bidder only.
     const data = await Auction.find({
       status: { $in: ["upcoming", "active", "completed"] },
+      ...sameSide(req),
       $or: [{ archivedAt: null }, { farmerId: req.user.id }, { highestBidderId: req.user.id }],
     })
       .populate("farmerId", "name")

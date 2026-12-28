@@ -22,7 +22,7 @@ export default function FieldPlate({
 }) {
   const { text } = useLanguage();
   const [failed, setFailed] = useState("");
-  const [layer, setLayer] = useState<"NDVI" | "RGB">("NDVI");
+  const [layer, setLayer] = useState<"NDVI" | "RGB" | "NDVI_ZONES">("NDVI");
   const shown = image && failed !== image.id && image.urls[layer] ? image : null,
     box = shown?.bounds;
   const date = image?.acquired_at.slice(0, 10);
@@ -61,7 +61,29 @@ export default function FieldPlate({
                   {text("Natural colour", "இயற்கை நிறம்")}
                 </button>
               )}
+              {image?.urls.NDVI_ZONES && (
+                <button
+                  type="button"
+                  aria-pressed={layer === "NDVI_ZONES"}
+                  onClick={() => setLayer("NDVI_ZONES")}
+                >
+                  {text("Where to look", "எங்கு பார்க்க வேண்டும்")}
+                </button>
+              )}
             </span>
+            {layer === "NDVI_ZONES" && (
+              <span className="vision-zone-key">
+                <span data-zone="low">{text("Least green third", "குறைந்த பசுமை")}</span>
+                <span data-zone="middle">{text("Middle", "நடு அளவு")}</span>
+                <span data-zone="high">{text("Greenest third", "அதிக பசுமை")}</span>
+                <span>
+                  {text(
+                    "Compared only within this image. Walk to the red areas first; a third is always red, even in an even field.",
+                    "இந்தப் படத்திற்குள் மட்டுமே ஒப்பீடு. முதலில் சிவப்புப் பகுதிகளைப் பாருங்கள்; சீரான வயலிலும் மூன்றில் ஒரு பங்கு சிவப்பாகவே இருக்கும்.",
+                  )}
+                </span>
+              </span>
+            )}
             {layer === "NDVI" && (
               <span className="vision-raster-legend">
                 <span

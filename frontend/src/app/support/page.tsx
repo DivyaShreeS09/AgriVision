@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useApi } from "@/hooks/useApi";
 import type { Farm } from "@/services/types";
 import { useLanguage } from "@/components/providers/Language";
+import { useSession } from "@/components/providers/Session";
 import { Message, Panel, Workspace } from "@/components/ui/Workspace";
 import WorkspaceLinks from "@/components/ui/WorkspaceLinks";
 import DataTableRegion from "@/components/ui/DataTableRegion";
@@ -34,7 +35,7 @@ type Source = {
 
 export default function Support() {
   const { text, language } = useLanguage(),
-    farms = useApi<Farm[]>("/farms"),
+    farms = useApi<Farm[]>(useSession().data?.role === "farmer" ? "/farms" : null),
     schemes = useApi<{ verified_on: string; schemes: Scheme[] }>("/planning/schemes"),
     sources = useApi<Source[]>("/intelligence/sources"),
     [topic, setTopic] = useState("");

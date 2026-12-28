@@ -10,6 +10,8 @@ import Navbar from "../components/layout/Navbar";
 import { ThemeProvider } from "../components/providers/ThemeProvider";
 import PageTransition from "../components/providers/PageTransition";
 import { useLanguage } from "../components/providers/Language";
+import { SessionProvider } from "../components/providers/Session";
+import WorkspaceGate from "../components/WorkspaceGate";
 
 export default function RootLayout({
   children,
@@ -74,20 +76,24 @@ export default function RootLayout({
                 {children}
               </main>
             ) : (
-              <div className="as-shell flex z-0 relative">
-                <Sidebar />
-                <div className="flex-1 min-w-0 lg:pl-64 min-h-screen relative flex flex-col">
-                  <Navbar />
-                  <main
-                    ref={main}
-                    id="main-content"
-                    tabIndex={-1}
-                    className="flex-1 min-w-0 w-full max-w-[1800px] mx-auto px-4 pb-10 pt-20 md:px-6 xl:px-10"
-                  >
-                    <PageTransition>{children}</PageTransition>
-                  </main>
+              <SessionProvider>
+                <div className="as-shell flex z-0 relative">
+                  <Sidebar />
+                  <div className="flex-1 min-w-0 lg:pl-64 min-h-screen relative flex flex-col">
+                    <Navbar />
+                    <main
+                      ref={main}
+                      id="main-content"
+                      tabIndex={-1}
+                      className="flex-1 min-w-0 w-full max-w-[1800px] mx-auto px-4 pb-10 pt-20 md:px-6 xl:px-10"
+                    >
+                      <PageTransition>
+                        <WorkspaceGate>{children}</WorkspaceGate>
+                      </PageTransition>
+                    </main>
+                  </div>
                 </div>
-              </div>
+              </SessionProvider>
             )}
           </ThemeProvider>
         </MotionConfig>

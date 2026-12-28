@@ -8,6 +8,7 @@ import Link from "next/link";
 import Brand, { BrandLogo } from "@/components/ui/Brand";
 import LanguageControl, { useLanguage } from "@/components/providers/Language";
 import Sustainability from "@/components/Sustainability";
+import ExploreDemo from "@/components/ExploreDemo";
 import LandingEvidence from "@/components/LandingEvidence";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import s from "./landing.module.css";
@@ -17,10 +18,10 @@ const tools = [
     id: "earth",
     icon: Layers3,
     label: ["Earth intelligence", "செயற்கைக்கோள் ஆய்வு"],
-    headline: ["See how a field changes.", "வயலின் மாற்றங்களைப் பாருங்கள்."],
+    headline: ["See where the field differs.", "வயலில் எங்கு வேறுபடுகிறது என்று பாருங்கள்."],
     statement: [
-      "Compare saved Sentinel-2 and Landsat images from the same field. Dates, usable coverage and quality flags show which comparisons are meaningful.",
-      "ஒரே வயலின் சேமிக்கப்பட்ட சென்டினல்-2 மற்றும் லேண்ட்சாட் படங்களை ஒப்பிடுங்கள். தேதி, பயன்படுத்தக்கூடிய பரப்பு, தரக் குறிப்புகள் ஆகியவை ஒப்பீட்டிற்கு உதவும்.",
+      "Draw your boundary and compare Sentinel-2 and Landsat images of the same field through the season. Cloudy pixels are left out, and each image shows how much of the field it could actually see.",
+      "எல்லையை வரைந்து, பருவம் முழுவதும் ஒரே வயலின் சென்டினல்-2, லேண்ட்சாட் படங்களை ஒப்பிடுங்கள். மேகம் மூடிய படப்புள்ளிகள் நீக்கப்படும்; ஒவ்வொரு படமும் வயலில் எவ்வளவு பகுதியைக் கண்டது என்பதைக் காட்டும்.",
     ],
     notes: [
       ["Natural colour", "இயற்கை நிறம்"],
@@ -34,8 +35,8 @@ const tools = [
     label: ["Climate & crops", "காலநிலையும் பயிரும்"],
     headline: ["Read the season ahead.", "வரும் பருவத்தை அறியுங்கள்."],
     statement: [
-      "Review seven days of modeled weather on the Indian calendar. Compare expected rain with reference water loss and keep local field checks in view.",
-      "இந்திய நாட்காட்டியில் ஏழு நாட்களுக்கான வானிலை மதிப்பீட்டைப் பாருங்கள். எதிர்பார்க்கப்படும் மழையையும் குறிப்பு நீர் இழப்பையும் ஒப்பிட்டு, வயலின் உண்மை நிலையைச் சரிபாருங்கள்.",
+      "Set expected rain against the water a crop loses each day, then read it beside the stage your crop has reached and the published sowing window for your district.",
+      "எதிர்பார்க்கும் மழையை ஒவ்வொரு நாளும் பயிர் இழக்கும் நீருடன் ஒப்பிட்டு, பயிர் எட்டிய நிலையுடனும் உங்கள் மாவட்டத்தின் வெளியிடப்பட்ட விதைப்புக் காலத்துடனும் சேர்த்துப் பாருங்கள்.",
     ],
     notes: [
       ["Seven-day forecast", "ஏழு நாள் முன்னறிவிப்பு"],
@@ -49,8 +50,8 @@ const tools = [
     label: ["Market reports", "சந்தை அறிக்கைகள்"],
     headline: ["Compare prices before you sell.", "விற்பனைக்கு முன் விலைகளை ஒப்பிடுங்கள்."],
     statement: [
-      "Compare dated wholesale reports for the same commodity, variety and grade. Explore buyer matching and practise order workflows in a simulation.",
-      "ஒரே விளைபொருள், வகை மற்றும் தரத்திற்கான தேதியிட்ட மொத்த விலைகளை ஒப்பிடுங்கள். வாங்குபவர் பொருத்தத்தையும் மாதிரி ஆர்டர் முறையையும் பயிற்சி செய்யுங்கள்.",
+      "The highest price is not always the best sale. Take transport and selling costs off each market's reported price and see what is left. Orders and auctions in the app are simulations for practice.",
+      "அதிக விலை எப்போதும் சிறந்த விற்பனை அல்ல. ஒவ்வொரு சந்தையின் அறிக்கை விலையிலிருந்து போக்குவரத்து, விற்பனைச் செலவைக் கழித்து மிஞ்சுவதைப் பாருங்கள். செயலியின் ஆர்டர்களும் ஏலங்களும் பயிற்சிக்கான மாதிரிகள்.",
     ],
     notes: [
       ["Reported wholesale prices", "அறிக்கையிடப்பட்ட மொத்த விலைகள்"],
@@ -129,14 +130,17 @@ export default function Home() {
         <div className={s.heroFoot}>
           <p className={s.lead}>
             {text(
-              "Field observations, climate information and market reports for Tamil Nadu agriculture.",
-              "தமிழ்நாட்டு வேளாண்மைக்கான வயல் பதிவுகள், காலநிலைத் தகவல்கள் மற்றும் சந்தை அறிக்கைகள்.",
+              "Know which part of your field to check first, plan the season, and compare markets before you sell.",
+              "வயலில் முதலில் எங்கு பார்க்க வேண்டும் என அறிந்து, பருவத்தைத் திட்டமிட்டு, விற்கும் முன் சந்தைகளை ஒப்பிடுங்கள்.",
             )}
           </p>
-          <Link className={"metal-action metal-gold " + s.cta} href="/register">
-            {t("createAccount")}
-            <ArrowUpRight size={19} aria-hidden="true" />
-          </Link>
+          <div className={s.ctas}>
+            <ExploreDemo className={"metal-action metal-gold " + s.cta} />
+            <Link className={"metal-action metal-quiet " + s.cta} href="/register">
+              {t("createAccount")}
+              <ArrowUpRight size={19} aria-hidden="true" />
+            </Link>
+          </div>
           {heroFailed && (
             <p role="status" className={s.imageNotice}>
               {text(
@@ -173,8 +177,8 @@ export default function Home() {
         <div>
           <p>
             {text(
-              "A changing canopy. A coming season. A dated market report. Bring each perspective together, with its source and its limits in view.",
-              "மாறும் பயிர்ப்பரப்பு. வரவிருக்கும் பருவம். தேதியிட்ட சந்தை அறிக்கை. ஒவ்வொரு தகவலையும் அதன் ஆதாரம் மற்றும் வரம்புகளுடன் இணைத்துப் பாருங்கள்.",
+              "From the bund you see the nearest rows. A satellite passes over the whole field every few days and keeps every date, so you can see which corner is falling behind and walk there first. Your eyes, a soil test and a local expert still decide what is wrong.",
+              "வரப்பிலிருந்து அருகிலுள்ள வரிசைகளே தெரியும். செயற்கைக்கோள் சில நாட்களுக்கு ஒருமுறை முழு வயலையும் படமெடுத்து ஒவ்வொரு தேதியையும் வைத்திருக்கிறது; எந்த மூலை பின்தங்குகிறது என அறிந்து முதலில் அங்கு செல்லலாம். என்ன பிரச்சினை என்பதை உங்கள் கண்களும் மண் பரிசோதனையும் உள்ளூர் நிபுணரும்தான் முடிவு செய்ய வேண்டும்.",
             )}
           </p>
           <a href="#explore" className={s.textLink}>
@@ -186,7 +190,7 @@ export default function Home() {
 
       <section id="explore" tabIndex={-1} className={s.explore}>
         <div className={s.sectionHeading}>
-          <h2>{text("Field observations and market prices", "வயல் பதிவுகளும் சந்தை விலைகளும்")}</h2>
+          <h2>{text("Three questions, with real records", "மூன்று கேள்விகள், உண்மையான பதிவுகளுடன்")}</h2>
           <figure>
             <Image
               src="/cinema/paddy-path.webp"
@@ -304,9 +308,7 @@ export default function Home() {
               </Link>
             </li>
           </ol>
-          <Link href="/login" className={s.storyLink}>
-            {t("signIn")} <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
+          <ExploreDemo className="metal-action" />
         </div>
       </section>
       <section className={s.livelihood} aria-labelledby="harvest-market">

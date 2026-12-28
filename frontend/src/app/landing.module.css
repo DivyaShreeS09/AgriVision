@@ -162,6 +162,12 @@
 .imageNotice {
   grid-column: 1/-1;
 }
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
 .cta {
   gap: 14px;
   min-height: 52px;
@@ -360,7 +366,7 @@
 .evidence button[aria-pressed="true"] {
   border-color: #d7ad48;
 }
-.evidence input {
+.evidence :is(input, select) {
   display: block;
   width: 100%;
   min-height: 46px;
@@ -378,36 +384,133 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .rasterPair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
 }
 .rasterPair figure {
   min-width: 0;
   margin: 0;
 }
+.rasterPair figure > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0b2418;
+}
 .rasterPair img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 260px;
-  object-fit: contain;
-  background: #0b2418;
-  image-rendering: pixelated;
+}
+.rasterPair svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rasterPair polygon {
+  fill: none;
+  stroke: #ffd766;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 .rasterPair figcaption {
+  display: grid;
   padding-top: 6px;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.88rem;
+}
+.legend i {
+  flex: 0 0 100%;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f7f3e2, #78b078, #094a34);
+  outline: 1px solid #6f8c7a;
+}
+.evidence .fine {
+  font-size: 0.85rem;
+}
+.stamp {
+  color: #f6de9a;
 }
 .conditionTable {
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
 .conditionTable :is(th, td) {
-  padding: 4px;
+  padding: 5px 6px 5px 0;
   border-bottom: 1px solid #24473a;
   text-align: start;
+  vertical-align: top;
+}
+.conditionTable td i {
+  display: block;
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: #6db3d6;
+}
+.conditionTable td[data-measure="et0"] i {
+  background: #d7ad48;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.evidence .options {
+  margin: 0;
+}
+.evidence .options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(96px, 0.8fr) minmax(96px, 0.8fr);
+  align-items: end;
+  gap: 6px 14px;
+  padding: 12px 10px;
+}
+.evidence .options li[data-best="true"] {
+  background: rgb(215 173 72/0.13);
+  box-shadow: inset 3px 0 #d7ad48;
+}
+.options :is(strong, span) {
+  display: block;
+}
+.options span,
+.options label,
+.inputs label {
+  color: #c3d1c4;
+  font-size: 0.88rem;
+}
+.options p {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.options p strong {
+  color: #fff;
+  font-size: 1.12rem;
+}
+@media (max-width: 480px) {
+  .evidence .options li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .options li > div {
+    grid-column: 1/-1;
+  }
 }
 
 /* The photograph runs the full height of the four steps beside it. */
@@ -627,7 +730,7 @@
     margin-inline-start: auto;
   }
   .cta {
-    width: 100%;
+    flex: 1 1 100%;
   }
   .demoNav button {
     flex-direction: column;

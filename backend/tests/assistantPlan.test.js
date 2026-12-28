@@ -316,3 +316,75 @@ test("another provider is a setting, not a code change", async () => {
   process.env.ASSISTANT_PROVIDER = "cloudflare";
   assert.deepEqual(await ask(), { limited: "off" });
 });
+test("days are read by fixed rules, in English, Tamil and Tamil typed in English letters", () => {
+  const { askedDay, askedSpan, dayAfter } = require("../services/questionDetails"),
+    today = "2026-12-29"; // a Tuesday
+  for (const [question, day] of [
+    ["naalaiku mazhai varuma", "2026-12-30"],
+    ["Naalai veyil irukkuma?", "2026-12-30"],
+    ["naalanniku epdi irukum", "2026-12-31"],
+    ["innaiku kaathu adhigama", today],
+    ["nethu mazhai penjudha", "2026-12-28"],
+    ["Can I dry grain on the 31st?", "2026-12-31"],
+    ["2ஆம் தேதி மழை வருமா?", "2027-01-02"],
+    ["28 தேதி என்ன செய்தேன்?", "2026-12-28"],
+    ["31 thethi mazhai?", "2026-12-31"],
+    ["On the 45th row", null],
+    ["nalla vilai enna", null],
+  ])
+    assert.equal(askedDay(question, today), day, question);
+  assert.equal(askedDay("rain on the 31st?", "2027-02-10"), "2027-01-31", "February has no 31st");
+  assert.deepEqual(askedSpan("wettest day this week?", today), { from: today, to: "2027-01-04" });
+  assert.deepEqual(askedSpan("rain at the weekend?", today), { from: "2027-01-02", to: "2027-01-03" });
+  assert.deepEqual(askedSpan("dry until the weekend?", today), { from: today, to: "2027-01-03" });
+  assert.equal(dayAfter("and the day after that?", "rain on 31 December?", today), "2027-01-01");
+  assert.equal(dayAfter("அடுத்த நாள்?", "நாளை மழை வருமா?", today), "2026-12-31");
+  assert.equal(dayAfter("the day after tomorrow?", "rain today?", today), null);
+});
+test("a model's wrong date, placeholder or mislabelled record is corrected before the lookup", async () => {
+  const { indianDate } = require("../services/localDates"),
+    ahead = (n) => new Date(Date.parse(indianDate()) + n * 86400000).toISOString().slice(0, 10),
+    read = async (question, value, previous) =>
+      (await understand({ question, previous, farm }, says(plan({ question, ...value })))).plan;
+  const one = async (...given) => (await read(...given)).lookups[0];
+
+  const wrong = { from: ahead(32), to: ahead(32), measure: "rain" };
+  assert.equal((await one("naalaiku mazhai?", { lookups: [row("weather", wrong)] })).from, ahead(1));
+  assert.equal(
+    (await one("mazhai?", { question: "Will it rain tomorrow?", lookups: [row("weather", wrong)] })).from,
+    ahead(1),
+    "the rewritten question names the day",
+  );
+  const week = await one("இந்த வாரத்தில் எந்த நாள் அதிக மழை?", {
+    lookups: [row("weather", { measure: "rain", from: ahead(1), to: ahead(7) })],
+  });
+  assert.deepEqual([week.measure, week.from], ["wettest_day", indianDate()]);
+
+  const any = await one("மானாவாரியில் எது வரும்?", {
+    lookups: [row("suitability", { crop: "any", month: 7 })],
+  });
+  assert.deepEqual([any.crop, any.measure], [null, "rain_only"]);
+  const zinc = await one("Zinc in my soil?", { lookups: [row("soil", { measure: "last", item: "zinc" })] });
+  assert.equal(zinc.measure, "other_nutrient");
+  const first = await one("When was the first irrigation?", {
+    lookups: [row("diary", { measure: "last", item: "first irrigation" })],
+  });
+  assert.deepEqual([first.activity, first.measure, first.item], ["irrigation", "first", null]);
+  const sold = await one("What did I get per kilo when I sold in September?", {
+    lookups: [row("market", { measure: "sale_price", from: "2020-09-01", to: "2020-09-30" })],
+  });
+  assert.equal(sold.tool, "accounts");
+  assert.ok(sold.from <= indianDate() && sold.from > ahead(-366), "the latest September");
+  const hopper = await one("புகையான் எப்படி இருக்கும்?", { lookups: [row("pests", { item: "stem borer" })] });
+  assert.equal(hopper.item, "Brown planthopper");
+
+  const planted = await read("When was it seeded?", {
+    lookups: [row("diary", { measure: "first", item: "seeding" })],
+  });
+  assert.deepEqual(
+    planted.lookups.map((r) => r.tool),
+    ["stage", "diary"],
+  );
+  assert.equal((await read("How much?", { lookups: [row("seasons")] })).kind, "unclear");
+  assert.equal((await read("How much?", { lookups: [row("accounts")] }, "Urea cost?")).kind, "records");
+});

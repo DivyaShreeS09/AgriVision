@@ -3,7 +3,9 @@ const { z } = require("zod");
 const { indianDate } = require("./localDates"),
   { askModel, redact } = require("./assistantModel"),
   { productName, officialDistrict, askedProducts, isProduct } = require("./marketNames"),
-  { askedDistrict, askedDay } = require("./questionDetails");
+  { askedDistrict, askedDay, askedSpan, dayAfter } = require("./questionDetails"),
+  { normalizeCrop } = require("./cropWater");
+const pestGuide = require("../data/pests.json").crops;
 const kinds = ["records", "calculation", "note", "unclear", "help", "other"],
   refusals = ["none", "chemical", "diagnosis", "eligibility", "price_forecast", "yield_forecast"],
   toolNames =
@@ -137,7 +139,7 @@ refuse (still give the lookups that help):
 - yield_forecast: asks how much this season's crop will yield. Asking when to harvest is not this.
 - none: anything else
 lookups: 1 to 4, most important first. Kind records always needs at least one; empty for calculation, note, unclear, help, other. Leave a field out unless the question, or the previous question it follows, says it. Do not fill in today, this month or the farmer's own crop and district.
-- weather: forecast for the next 7 days. measure: rain, wettest_day, driest_day, dry_days, temperature, coldest_night, hottest_day, wind, humidity, or summary. from/to: the days asked about, read from the calendar given; left out for the whole week. Give past or far dates as asked. An umbrella, drying outdoors, or whether to go out to the field is about rain.
+- weather: forecast for the next 7 days. measure: rain, wettest_day, driest_day, dry_days, temperature, coldest_night, hottest_day, wind, humidity, or summary. from/to: the days asked about, copied from the calendar given; left out for the whole week. "This week" starts today; the weekend is Saturday and Sunday. Give past or far dates as asked. An umbrella, drying outdoors, or whether to go out to the field is about rain.
 - market: reported prices. crop, district, from (only if a past date is asked). Use one lookup per crop when comparing.
 - diary: entries of field work, any past "when/how many times/how much did I ...". activity; item (a product such as urea, potash, seed); measure: last, first, count, list or total; from/to for a period; season.
 - accounts: money in and out. measure: total (all costs), largest (biggest cost), income, profit, sale_price (price received), list; item for one kind of cost (labour, fertiliser, seed, machinery, pesticide, transport, lease); season.
@@ -232,18 +234,75 @@ const harmless = {
 // "Watering" or "transplanting" given as a product is a kind of work; searching entries for the word would miss them.
 const workNames = [
   ["irrigation", /^(irrigat|water)/i],
-  ["planting", /^(re-?|trans)?(plant|sow)/i],
-  ["harvest", /^harvest/i],
-  ["sale", /^(sale|sell|sold)/i],
+  ["planting", /^(re-?|trans)?(plant|sow)|^seed(ed|ing)$/i],
+  ["harvest", /^(\S+ )?harvest/i],
+  ["sale", /^(\S+ )?(sales?|sell|sold)\b/i],
   ["labour", /^(labou?r|wage|worker)/i],
   ["scouting", /^((pest|field|crop) )?(scout|inspect)/i],
 ];
 const wholeCost = /^(all |total |overall )?(costs?|expens\w+|spending|money|everything|total|all)$/i;
+// A model writes "any" where it should leave a field out.
+const blank = /^(any|all|none|null|unknown|n\/?a|crops?|best|other|-)$/i;
+const ordinal = /^(first|earliest|last|latest|most recent)\s+/i;
+const soilItems = [
+  ["ph", /^(soil )?ph$|acid/i],
+  ["lime", /lime/i],
+  ["nitrogen", /nitrogen/i],
+  ["phosphorus", /phosph/i],
+  ["potassium", /potash|potassium/i],
+  ["organic_carbon", /carbon|organic/i],
+  ["salinity", /salin|\bec\b|salt/i],
+];
+/** Words that take a lookup's place or period for granted are checked here instead of being trusted. */
+function tidy(row, question, reread, previous) {
+  for (const key of ["crop", "item", "district"]) if (blank.test(row[key] || "")) row[key] = null;
+  if (row.tool === "diary" && ordinal.test(row.item || "")) {
+    row.measure = /^(first|earliest)/i.test(row.item) ? "first" : "last";
+    row.item = row.item.replace(ordinal, "");
+  }
+  if (row.tool === "soil" && row.item && !/test|sample|report|date|soil/i.test(row.item))
+    row.measure = soilItems.find(([, name]) => name.test(row.item))?.[0] || "other_nutrient";
+  if (
+    row.tool === "suitability" &&
+    !row.crop &&
+    /without irrigat|rain-?fed|rain alone|மானாவாரி|ma+na+va+ri/i.test(question + reread)
+  )
+    row.measure = "rain_only";
+  // What the farmer was paid is in the accounts. The market lists what others reported.
+  if (
+    row.tool === "market" &&
+    row.measure === "sale_price" &&
+    /\bI (sold|got|received)\b|did I (sell|get)|விற்றேன்|விற்றோம்/i.test(question + " " + reread)
+  )
+    row.tool = "accounts";
+  if (row.tool === "pests") {
+    const named = Object.values(pestGuide)
+      .flat()
+      .find((pest) => question.includes(pest.name.ta));
+    if (named) row.item = named.name.en;
+  }
+  // Records lie in the past, so a month without a year means its latest one.
+  if (
+    row.from &&
+    ["diary", "accounts", "market", "seasons"].includes(row.tool) &&
+    !/\b20\d\d\b/.test(question + previous)
+  ) {
+    const today = indianDate(),
+      year = Number(today.slice(0, 4)) - (row.from.slice(5) > today.slice(5) ? 1 : 0),
+      later = Number((row.to || row.from).slice(0, 4)) - Number(row.from.slice(0, 4));
+    if (row.to) row.to = `${year + later}${row.to.slice(4)}`;
+    row.from = `${year}${row.from.slice(4)}`;
+  }
+}
 /** Names the farmer wrote are read a second time by fixed rules, because a model can mistranslate them. */
 function reconcile(value, question, previous) {
+  for (const row of value.lookups) tidy(row, question, value.question, previous);
   const { district, rest } = askedDistrict(question),
     products = askedProducts(rest).filter(isProduct),
-    day = askedDay(question),
+    day = dayAfter(question, previous) ?? askedDay(question),
+    span = day ? null : askedSpan(question),
+    // The rewritten question may name a day in plain words that the model then turned into a wrong date.
+    reread = day || span ? null : askedDay(value.question),
     rows = value.lookups,
     crops = rows.filter((row) => ["market", "suitability", "storage"].includes(row.tool)),
     places = rows.filter((row) => ["market", "weather"].includes(row.tool));
@@ -263,14 +322,39 @@ function reconcile(value, question, previous) {
   if (district && places.length && !places.some((row) => row.district === district))
     for (const row of places) row.district = district;
   for (const row of rows)
-    if (row.tool === "weather" && day >= indianDate() && !(row.from < indianDate())) {
-      const whole = !row.from && ["rain", "temperature", "wind", "humidity", "summary"].includes(row.measure);
-      if (whole || (row.from && (day < row.from || day > row.to))) row.from = row.to = day;
+    if (row.tool === "weather") {
+      if (span) Object.assign(row, span);
+      else if (reread && row.from && row.from === row.to) row.from = row.to = reread;
+      else if (day >= indianDate() && !(row.from < indianDate())) {
+        const whole =
+          !row.from && ["rain", "temperature", "wind", "humidity", "summary"].includes(row.measure);
+        if (whole || (row.from && (day < row.from || day > row.to))) row.from = row.to = day;
+      }
+      if (
+        row.measure === "rain" &&
+        row.from !== row.to &&
+        /which day|what day|எந்த நாள்|\bendha na+l/i.test(question)
+      )
+        row.measure = "wettest_day";
     }
+  // The diary holds one planting date and the crop plan may hold another, so both are looked up.
+  if (
+    rows.some((row) => row.tool === "diary" && row.activity === "planting") &&
+    !rows.some((row) => row.tool === "stage")
+  )
+    rows.unshift({ ...rows[0], tool: "stage", measure: "summary", activity: null, item: null });
   if (rows.length && rows.every((row) => harmless[value.refuse]?.includes(row.tool))) value.refuse = "none";
   // A refusal or a lookup says more than the label beside it.
   if (["other", "help", "note", "unclear"].includes(value.kind) && (value.refuse !== "none" || rows.length))
     value.kind = "records";
+  // "How much?" with nothing before it names no topic, whatever the model guessed.
+  if (
+    !previous &&
+    /^\s*(how (much|many)|when|why|where|which|what|evlo|evvalavu|eppo|எவ்வளவு|எப்போது|எப்போ|ஏன்|எங்கே|எது|என்ன)\s*\??\s*$/i.test(
+      question,
+    )
+  )
+    Object.assign(value, { kind: "unclear", lookups: [], calculation: null });
 }
 const weekday = (day) =>
   new Date(day + "T00:00:00Z").toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
@@ -284,8 +368,8 @@ async function understand({ question, previous, farm, userId, names = [] }, ask 
     userId,
     user: JSON.stringify({
       today: `${today} (${weekday(today)})`,
-      calendar: Array.from({ length: 7 }, (_, i) =>
-        new Date(Date.parse(today) + (i + 1) * 86400000).toISOString().slice(0, 10),
+      calendar: Array.from({ length: 8 }, (_, i) =>
+        new Date(Date.parse(today) + i * 86400000).toISOString().slice(0, 10),
       ).map((day) => `${weekday(day)} ${day}`),
       farmer_crop: farm?.cropType || null,
       farmer_district: farm?.district ? officialDistrict(farm.district) : null,

@@ -1872,7 +1872,6 @@ p.vision-tag {
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius);
   background: hsl(var(--card));
-  scrollbar-gutter: stable;
 }
 .vision-workspace table :is(th, td) {
   padding: 9px 12px;

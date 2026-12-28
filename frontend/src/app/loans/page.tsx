@@ -4,6 +4,7 @@ import SeasonalBudget from "@/components/SeasonalBudget";
 import DataTableRegion from "@/components/ui/DataTableRegion";
 import WorkspaceLinks from "@/components/ui/WorkspaceLinks";
 import { useLanguage } from "@/components/providers/Language";
+import { useSession } from "@/components/providers/Session";
 import { useState } from "react";
 import { Workspace, Panel, quietActionClass, fieldClass } from "@/components/ui/Workspace";
 
@@ -51,6 +52,7 @@ const sampleSchedules = [
 
 export default function Loans() {
   const { text } = useLanguage();
+  const farmer = useSession().data?.role === "farmer";
   const [selected, choose] = useState(0);
   const [rate, setRate] = useState(10);
   const [months, setMonths] = useState(12);
@@ -76,12 +78,14 @@ export default function Loans() {
       <WorkspaceLinks
         label={text("Finance exercises", "நிதி")}
         links={[
-          ["farm-accounts", text("Your farm accounts", "உங்கள் பண்ணைக் கணக்கு")],
+          ...(farmer
+            ? ([["farm-accounts", text("Your farm accounts", "உங்கள் பண்ணைக் கணக்கு")]] as [string, string][])
+            : []),
           ["seasonal-budget", text("Seasonal farm budget", "பருவ வரவு செலவு")],
           ["example-repayment", text("Repayment exercise", "தவணைப் பயிற்சி")],
         ]}
       />
-      <FarmAccounts />
+      {farmer && <FarmAccounts />}
       <h2 className="vision-display">{text("Practice exercises", "பயிற்சிகள்")}</h2>
       <SeasonalBudget />
       <div className="vision-finance-pair">

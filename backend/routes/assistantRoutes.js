@@ -1,6 +1,6 @@
 const router = require("express").Router(),
   { rateLimit } = require("express-rate-limit");
-const { protect } = require("../middleware/authMiddleware"),
+const { protect, accountKey } = require("../middleware/authMiddleware"),
   { z, id, validate } = require("../middleware/validation");
 router.use(
   protect,
@@ -9,7 +9,7 @@ router.use(
     limit: 10,
     standardHeaders: "draft-7",
     legacyHeaders: false,
-    keyGenerator: (req) => req.user.id,
+    keyGenerator: accountKey,
     message: { success: false, message: "Too many questions. Wait a minute and try again." },
   }),
 );

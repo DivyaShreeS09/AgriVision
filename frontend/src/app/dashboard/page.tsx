@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 import { useApi } from "@/hooks/useApi";
 import { useLanguage } from "@/components/providers/Language";
-import type { Farm, Profile } from "@/services/types";
+import { useSession } from "@/components/providers/Session";
+import type { Farm } from "@/services/types";
 import { cropInTamil } from "@/services/crops";
 import { translateScientific } from "@/services/scientificMessages";
 import { Workspace, Message, actionClass, fieldClass, quietActionClass } from "@/components/ui/Workspace";
@@ -47,7 +48,7 @@ const localStatus: Record<string, string> = {
 export default function Dashboard() {
   const { language, text } = useLanguage();
 
-  const profile = useApi<Profile>("/users/me");
+  const profile = useSession();
   const farms = useApi<Farm[]>("/farms");
   const orders = useApi<OrderRow[]>("/marketplace/orders");
 

@@ -1,7 +1,8 @@
 const { sendVerification } = require("./recoveryController");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
-const { issue } = require("../services/sessionService");
+const { issue, read, verify } = require("../services/sessionService");
+const { demoIds } = require("../services/demo");
 
 const { registerSchema, loginSchema } = require("../validators/authValidator");
 
@@ -111,6 +112,24 @@ exports.loginUser = async (req, res, next) => {
 exports.getMe = async (req, res) => {
   return res.json({
     success: true,
-    data: publicUser(req.user),
+    data: { ...publicUser(req.user), ...(req.demo ? { demo: true, email: "", phone: "" } : {}) },
   });
+};
+
+/** Opens the read-only demonstration. It never replaces a genuine account's session. */
+exports.startDemo = async (req, res, next) => {
+  try {
+    const user = demoIds().length ? await User.findById(demoIds()[0]) : null;
+    if (!user)
+      return res.status(503).json({ success: false, message: "The demo is not available right now." });
+    const token = read(req),
+      claims = token && (await verify(token).catch(() => null)),
+      owner = claims && !claims.demo && (await User.findById(claims.id));
+    if (owner && (owner.tokenVersion || 0) === claims.version)
+      return res.status(409).json({ success: false, message: "You are already signed in." });
+    issue(res, user, { demo: true });
+    return res.json({ success: true });
+  } catch (error) {
+    return next(error);
+  }
 };

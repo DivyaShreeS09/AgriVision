@@ -617,7 +617,9 @@ test("owner-scoped farm lifecycle preserves legacy data, validates units and clo
         );
         const registry = await request("/intelligence/sources", "GET", undefined, owner);
         assert.equal(registry.status, 200);
-        assert.equal(registry.data.data.find((s) => s.id === "des").ingestions[0].recordCount, 7);
+        assert.ok(registry.data.data.some((s) => s.id === "des"));
+        const saved = await require("../models/DatasetIngestion").findOne({ sourceId: "des" });
+        assert.equal(saved.recordCount, 7);
       },
     );
     assert.equal(

@@ -5,7 +5,7 @@ const router = express.Router();
 
 const { protect } = require("../middleware/authMiddleware");
 
-const { registerUser, loginUser, getMe } = require("../controllers/userController");
+const { registerUser, loginUser, getMe, startDemo } = require("../controllers/userController");
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -32,6 +32,17 @@ const registrationLimiter = rateLimit({
 
 router.post("/register", registrationLimiter, registerUser);
 router.post("/login", loginLimiter, loginUser);
+router.post(
+  "/demo",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many requests. Try again later." },
+  }),
+  startDemo,
+);
 router.get("/me", protect, getMe);
 
 const account = require("../controllers/accountController");
