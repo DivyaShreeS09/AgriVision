@@ -38,7 +38,7 @@ export default function ActionOutcomes({
   const actions =
     plan?.actions.filter((a) => ["accepted", "in_progress", "completed"].includes(a.status)) || [];
   return (
-    <details className="mt-5" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details data-writes="" className="mt-5" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer font-semibold">
         {text("Link a performed action and its outcome", "செய்த பணியையும் அதன் முடிவையும் இணைக்கவும்")}
       </summary>

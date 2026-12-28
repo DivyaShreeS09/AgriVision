@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "@/components/providers/Language";
 import type { Farm } from "@/services/types";
 import type { BriefImage } from "@/hooks/useBrief";
+import { useDay } from "@/components/FieldFindings";
 import { zoneReading } from "./zoneReading";
 
 const FarmMap = dynamic(() => import("./FarmMap"), { ssr: false });
@@ -28,7 +29,7 @@ export default function FieldPlate({
     box = shown?.bounds;
   // Ranked patches are drawn only where the field really differs. Otherwise the plain greenness map stays.
   const drawn = layer === "NDVI_ZONES" && shown && zoneReading(shown).kind !== "ranked" ? "NDVI" : layer;
-  const date = image?.acquired_at.slice(0, 10);
+  const date = useDay()(image?.acquired_at);
   return (
     <figure className="vision-plate-map">
       <FarmMap
@@ -127,7 +128,7 @@ function ZoneNote({ image }: { image: BriefImage }) {
         )}
       </span>
     );
-  const [low, high, red] = [reading.low, reading.high, reading.red].map((value) => value.toFixed(2)),
+  const [low, high, pale] = [reading.low, reading.high, reading.pale].map((value) => value.toFixed(2)),
     hidden = Math.round((1 - (image.indices.NDVI?.valid_coverage ?? 0)) * 100);
   if (reading.kind !== "ranked")
     return (
@@ -150,8 +151,8 @@ function ZoneNote({ image }: { image: BriefImage }) {
       <span data-zone="high">{text("Highest third here", "இங்கு அதிக பங்கு")}</span>
       <span>
         {text(
-          `Red means lower than the rest of this field, not unhealthy. Here red reads ${red} or less, and most of the field reads ${low} to ${high}. Use it to choose where to walk first.`,
-          `சிவப்பு என்பது இந்த வயலின் மற்ற பகுதிகளை விடக் குறைவு என்று மட்டுமே பொருள்; பயிர் நலமில்லை என்று அல்ல. இங்கு சிவப்பின் அளவு ${red} அல்லது குறைவு; வயலின் பெரும்பகுதி ${low} முதல் ${high} வரை. முதலில் எங்கு நடந்து பார்ப்பது என்று தேர்ந்தெடுக்க இதைப் பயன்படுத்துங்கள்.`,
+          `Walk the pale parts first. They read ${pale} or less, while most of the field reads ${low} to ${high}. Pale means less green than the rest of this field, not unhealthy.`,
+          `வெளிறிய பகுதிகளுக்கு முதலில் செல்லுங்கள். அங்கு அளவு ${pale} அல்லது குறைவு; வயலின் பெரும்பகுதி ${low} முதல் ${high} வரை. வெளிறிய நிறம், வயலின் மற்ற பகுதிகளை விடப் பசுமை குறைவு என்று மட்டுமே பொருள்; பயிர் நலமில்லை என்று அல்ல.`,
         )}
         {hidden > 0 &&
           " " +

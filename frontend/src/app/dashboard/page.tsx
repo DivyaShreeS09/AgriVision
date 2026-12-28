@@ -19,6 +19,7 @@ import { useLanguage } from "@/components/providers/Language";
 import { useSession } from "@/components/providers/Session";
 import type { Farm } from "@/services/types";
 import { cropInTamil } from "@/services/crops";
+import { orderStage } from "@/services/orders";
 import { translateScientific } from "@/services/scientificMessages";
 import { Workspace, Message, actionClass, fieldClass, quietActionClass } from "@/components/ui/Workspace";
 import OfficialAlerts from "@/components/OfficialAlerts";
@@ -36,13 +37,6 @@ type OrderRow = {
     status: string;
     quantityKg: number;
   };
-};
-
-const localStatus: Record<string, string> = {
-  reserved: "ஒதுக்கப்பட்டது",
-  dispatched: "அனுப்பப்பட்டது",
-  received: "பெறப்பட்டது",
-  cancelled: "ரத்து செய்யப்பட்டது",
 };
 
 export default function Dashboard() {
@@ -263,6 +257,8 @@ export default function Dashboard() {
                 loading={checking}
                 height="clamp(240px,34vh,340px)"
               />
+            </div>
+            <div className="field-day-more">
               {brief?.sources && <RecentRecords brief={brief} />}
               {!!brief?.tasks?.length && (
                 <section>
@@ -468,7 +464,7 @@ export default function Dashboard() {
                       </small>
                     </div>
                     <span className="vision-tag" data-tone={order.status === "reserved" ? "soon" : "live"}>
-                      {text(order.status, localStatus[order.status] ?? order.status)}
+                      {text(...(orderStage[order.status] ?? [order.status, order.status]))}
                     </span>
                   </li>
                 ))}

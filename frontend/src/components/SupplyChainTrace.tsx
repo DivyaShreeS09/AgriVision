@@ -206,7 +206,7 @@ export default function SupplyChainTrace({
               {(participant === "seller"
                 ? trace.fulfillment_status === "reserved" && !trace.quality.seller_inspection
                 : trace.fulfillment_status === "received" && !trace.quality.buyer_inspection) && (
-                <form onSubmit={recordInspection} className="space-y-3">
+                <form data-writes="" onSubmit={recordInspection} className="space-y-3">
                   <label className="block">
                     {text("Observed condition", "கண்டறிந்த நிலை")}
                     <select

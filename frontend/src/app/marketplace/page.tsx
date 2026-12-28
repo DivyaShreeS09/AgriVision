@@ -1,5 +1,6 @@
 "use client";
 import WorkspaceLinks from "@/components/ui/WorkspaceLinks";
+import { orderStage } from "@/services/orders";
 import { useLanguage } from "@/components/providers/Language";
 import { BuyerMatches, BuyerPreference } from "@/components/BuyerMatching";
 import CommodityIntel from "@/components/CommodityIntel";
@@ -158,7 +159,7 @@ export default function Marketplace() {
           ["paddy-arrivals", text("Historical market reports", "சந்தை வரலாறு")],
           ["market-listings", text("Available lots", "சரக்கு")],
           ["market-orders", text("Simulated orders", "மாதிரி ஆர்டர்கள்")],
-          ...(profile.data?.role === "farmer"
+          ...(profile.data?.role === "farmer" && !profile.data.demo
             ? [["market-create", t("createListing")] as [string, string]]
             : []),
         ]}
@@ -184,7 +185,7 @@ export default function Marketplace() {
                   <header>
                     <h2 className="break-words">{l.cropName}</h2>
                     <span className="vision-tag">
-                      {l.quantity} {l.unit || "(legacy quantity unit unverified)"}
+                      {l.quantity.toLocaleString("en-IN")} {l.unit || "(legacy quantity unit unverified)"}
                     </span>
                   </header>
                   <p className="text-muted-foreground">
@@ -200,7 +201,11 @@ export default function Marketplace() {
                     </p>
                   </div>
                   {profile.data?.role === "trader" && l.unit === "kg" && l.quantity >= 1 && (
-                    <form className="space-y-3" onSubmit={(event) => void reserve(event, l._id)}>
+                    <form
+                      data-writes=""
+                      className="space-y-3"
+                      onSubmit={(event) => void reserve(event, l._id)}
+                    >
                       <label>
                         {t("reserveKg")}
                         <input
@@ -219,7 +224,12 @@ export default function Marketplace() {
                     </form>
                   )}
                   {profile.data?.id === l.farmerId?._id && (
-                    <button className={quietActionClass} disabled={busy} onClick={() => void delist(l._id)}>
+                    <button
+                      data-writes=""
+                      className={quietActionClass}
+                      disabled={busy}
+                      onClick={() => void delist(l._id)}
+                    >
                       {t("delist")}
                     </button>
                   )}
@@ -230,7 +240,7 @@ export default function Marketplace() {
           </div>
         </section>
         {profile.data?.role === "farmer" && (
-          <Panel id="market-create" treatment="form">
+          <Panel id="market-create" treatment="form" writes>
             <h2 className="vision-display">{t("createListing")}</h2>
             <form onSubmit={create} className="grid sm:grid-cols-2 gap-4">
               <label>
@@ -303,7 +313,8 @@ export default function Marketplace() {
           {orders.data?.map(({ cropName, farmerId, order }) => (
             <article key={order._id} className="space-y-2 border-t border-border pt-4">
               <h3 className="font-semibold">
-                {cropName} / {order.quantityKg} kg / INR {(order.totalPaise / 100).toFixed(2)}
+                {cropName} · {order.quantityKg.toLocaleString("en-IN")} kg · ₹
+                {(order.totalPaise / 100).toLocaleString("en-IN")}
               </h3>
               <ol className="border-s-2 border-primary/40 ps-4 text-sm">
                 {order.events.map((event) => (
@@ -311,7 +322,7 @@ export default function Marketplace() {
                     className="relative py-1 before:absolute before:-start-[22px] before:top-3 before:size-2 before:rounded-full before:bg-primary"
                     key={event.status}
                   >
-                    {event.status} /{" "}
+                    {text(...(orderStage[event.status] ?? [event.status, event.status]))} ·{" "}
                     <time dateTime={event.at}>{timelineDate.format(new Date(event.at))} IST</time>
                   </li>
                 ))}
@@ -319,6 +330,7 @@ export default function Marketplace() {
               {order.status === "reserved" &&
                 (farmerId === profile.data?.id || order.buyerId === profile.data?.id) && (
                   <button
+                    data-writes=""
                     className={quietActionClass}
                     disabled={busy}
                     onClick={() => void cancelReservation(order._id)}
@@ -328,6 +340,7 @@ export default function Marketplace() {
                 )}
               {farmerId === profile.data?.id && order.status === "reserved" && (
                 <button
+                  data-writes=""
                   className={actionClass}
                   disabled={busy}
                   onClick={() => void advance(order._id, "dispatched")}
@@ -337,6 +350,7 @@ export default function Marketplace() {
               )}
               {order.buyerId === profile.data?.id && order.status === "dispatched" && (
                 <button
+                  data-writes=""
                   className={actionClass}
                   disabled={busy}
                   onClick={() => void advance(order._id, "received")}

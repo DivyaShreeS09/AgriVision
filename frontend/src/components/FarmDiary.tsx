@@ -1,6 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/Language";
+import { cropInTamil } from "@/services/crops";
+import { useSession } from "./providers/Session";
+import { useDay } from "./FieldFindings";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
 import { fieldClass, Message, quietActionClass } from "@/components/ui/Workspace";
@@ -20,18 +23,23 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
   const { text, language } = useLanguage();
   const base = "/farms/" + farmId + "/lifecycle";
   const [cursor, setCursor] = useState(""),
-    [selected, setSelected] = useState(""),
+    [picked, setSelected] = useState<string | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const pending = useRef<Record<string, string>>({});
   const diary = useApi<Diary>(base + (cursor ? "?before=" + encodeURIComponent(cursor) : ""));
+  // The running season opens first. An empty choice stays empty.
+  const selected = picked ?? diary.data?.seasons.find((row) => row.status === "open")?._id ?? "";
   const season = useApi<Season>(selected ? base + "/seasons/" + selected : null);
   const offline = useOfflineDiary(farmId, () => {
     diary.reload();
     season.reload();
   });
+  const day = useDay(),
+    session = useSession();
   const money = (value: number | null | undefined) => formatMoney(value, text, language);
+  const roundRupee = (paise: number | null | undefined) => paise && Math.round(paise / 100) * 100;
   const token = (name: string) => pending.current[name] || (pending.current[name] = crypto.randomUUID());
   async function mutate(name: string, path: string, data: unknown, form?: HTMLFormElement) {
     setBusy(true);
@@ -120,7 +128,7 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
           ["sensors", text("Sensors", "உணரிகள்")],
           ["cases", text("Private crop cases", "தனிப்பட்ட பயிர் பதிவுகள்")],
           ["radar", text("Radar", "ரேடார்")],
-          ["offline", text("Device drafts", "சாதன வரைவுகள்")],
+          ...(session.data?.demo ? [] : [["offline", text("Device drafts", "சாதன வரைவுகள்")]]),
         ].map(([id, label]) => (
           <a
             key={id}
@@ -148,8 +156,9 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
       </p>
       {diary.data?.legacyPlantingProfile && (
         <p className="vision-rail">
-          {text("Existing planting profile preserved", "ஏற்கெனவே உள்ள விதைப்புப் பதிவு பாதுகாக்கப்பட்டுள்ளது")}:{" "}
-          {diary.data.legacyPlantingProfile.crop} · {diary.data.legacyPlantingProfile.plantingDate}
+          {text("Planted, from crop planning", "பயிர்த் திட்டமிடலில் பதிவான நடவு")}:{" "}
+          {text(diary.data.legacyPlantingProfile.crop, cropInTamil(diary.data.legacyPlantingProfile.crop))} ·{" "}
+          {day(diary.data.legacyPlantingProfile.plantingDate)}
         </p>
       )}
       <PlotForm busy={busy} save={mutate} token={token} onInvalid={setError} />
@@ -165,7 +174,7 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
           <option value="">{text("Choose a season", "பருவத்தைத் தேர்ந்தெடுக்கவும்")}</option>
           {diary.data?.seasons.map((s) => (
             <option key={s._id} value={s._id}>
-              {s.name} · {s.startDate} ·{" "}
+              {s.name} · {day(s.startDate)} ·{" "}
               {s.status === "closed" ? text("Closed", "முடிக்கப்பட்டது") : text("Open", "நடப்பில் உள்ளது")}
             </option>
           ))}
@@ -213,7 +222,7 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
                   text("Expenses", "செலவுகள்"),
                   text("Harvest kg", "அறுவடை கிலோ"),
                   text("Recorded cost / ha", "பதிவுச் செலவு / ஹெக்டேர்"),
-                  text("Net margin", "நிகர விளிம்பு வருமானம்"),
+                  text("Net margin", "நிகர வரவு மீதி"),
                 ].map((h) => (
                   <th key={h} scope="col" className="p-3">
                     {h}
@@ -228,13 +237,15 @@ export default function FarmDiary({ farmId }: { farmId: string }) {
                     <button className="underline" onClick={() => setSelected(s._id)}>
                       {s.name}
                     </button>
-                    <p>{s.startDate}</p>
+                    <p>{day(s.startDate)}</p>
                   </th>
-                  <td className="p-3">{s.crops.map((c) => c.crop).join(", ")}</td>
-                  <td className="p-3">{s.summary.areaHa.toFixed(3)}</td>
+                  <td className="p-3">
+                    {s.crops.map((c) => (language === "ta" ? cropInTamil(c.crop) : c.crop)).join(", ")}
+                  </td>
+                  <td className="p-3">{s.summary.areaHa.toFixed(2)}</td>
                   <td className="p-3">{money(s.summary.expensePaise)}</td>
-                  <td className="p-3">{s.summary.harvestKg}</td>
-                  <td className="p-3">{money(s.summary.recordedCostPerHaPaise)}</td>
+                  <td className="p-3">{s.summary.harvestKg.toLocaleString("en-IN")}</td>
+                  <td className="p-3">{money(roundRupee(s.summary.recordedCostPerHaPaise))}</td>
                   <td className="p-3">{money(s.summary.netMarginPaise)}</td>
                 </tr>
               ))}

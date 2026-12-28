@@ -111,16 +111,20 @@ export function Panel({
   children,
   treatment,
   id,
+  writes,
 }: {
   children: ReactNode;
   treatment?: "record" | "form" | "feature";
   id?: string;
+  /** Hidden in the read-only demo, like every element marked data-writes. */
+  writes?: boolean;
 }) {
   return (
     <section
       id={id}
       className="agri-panel vision-panel text-card-foreground p-5 md:p-6 space-y-5"
       data-treatment={treatment}
+      data-writes={writes ? "" : undefined}
     >
       {children}
     </section>

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useLanguage } from "./providers/Language";
+import { useDay } from "@/components/FieldFindings";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
 import { actionClass, fieldClass } from "./ui/Workspace";
@@ -52,6 +53,7 @@ export default function SeasonEvidence({
   reload: () => void;
 }) {
   const { text, language } = useLanguage();
+  const day = useDay();
   const [requested, setRequested] = useState(false),
     [error, setError] = useState("");
   const base = `/farms/${farmId}/lifecycle/seasons/${seasonId}`;
@@ -102,6 +104,7 @@ export default function SeasonEvidence({
       </p>
       {open && (
         <form
+          data-writes=""
           className="mt-4 grid gap-3"
           onSubmit={async (event) => {
             event.preventDefault();
@@ -155,6 +158,7 @@ export default function SeasonEvidence({
       {error && <p role="alert">{error}</p>}
       {plotId && (
         <form
+          data-writes=""
           className="mt-4 grid gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -196,8 +200,9 @@ export default function SeasonEvidence({
       <ul>
         {items.map((item) => (
           <li key={item.item_id}>
-            {item.acquired_at} · {item.provider}{" "}
+            <time dateTime={item.acquired_at}>{day(item.acquired_at)}</time> · {item.provider}{" "}
             <button
+              data-writes=""
               type="button"
               disabled={processing}
               className={actionClass}
@@ -314,7 +319,7 @@ export default function SeasonEvidence({
             <ul>
               {evidence.data.satellite_reference.observations.map((row) => (
                 <li key={row._id}>
-                  {row.acquiredAt} · {row.provider} ·{" "}
+                  <time dateTime={row.acquiredAt}>{day(row.acquiredAt)}</time> · {row.provider} ·{" "}
                   {text("Valid pixel coverage", "செல்லுபடியான பிக்சல் பரப்பு")}:{" "}
                   {(row.validCoverage * 100).toFixed(1)}%
                   {plotId && (

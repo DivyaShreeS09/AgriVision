@@ -14,7 +14,8 @@ const name = "agrivision_test_" + randomBytes(8).toString("hex");
 const mongo = "mongodb://127.0.0.1:27017/" + name;
 const uiPort = process.env.E2E_PORT || "3100";
 const origin = "http://localhost:" + uiPort;
-const backend = "http://127.0.0.1:5101";
+const apiPort = process.env.E2E_API_PORT || "5101";
+const backend = "http://127.0.0.1:" + apiPort;
 const secret = randomBytes(32).toString("hex");
 const scienceKey = randomBytes(32).toString("hex");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -783,7 +784,7 @@ async function test() {
   await assertFree(origin + "/");
   await new Promise((resolve) => science.listen(0, "127.0.0.1", resolve));
   const apiEnv = {
-    PORT: "5101",
+    PORT: apiPort,
     APP_ORIGINS: origin,
     APP_URL: origin,
     NODE_ENV: "development",
@@ -808,8 +809,8 @@ async function test() {
     {
       BACKEND_INTERNAL_URL: backend,
       NEXT_PUBLIC_BACKEND_URL: "/api",
-      NEXT_PUBLIC_SOCKET_URL: "http://localhost:5101",
-      AGRIVISION_NEXT_DIST: ".next-e2e",
+      NEXT_PUBLIC_SOCKET_URL: "http://localhost:" + apiPort,
+      AGRIVISION_NEXT_DIST: process.env.E2E_DIST || ".next-e2e",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   );
@@ -872,7 +873,7 @@ async function test() {
     await page.getByRole("heading", { name: "மூன்று கேள்விகள், உண்மையான பதிவுகளுடன்" }).waitFor();
     await auditLayout(page, "landing-ta");
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "landing-ta-mobile.png") });
-    await page.getByRole("link", { name: "கணக்கை உருவாக்கவும்", exact: true }).click();
+    await page.getByRole("link", { name: "கணக்கை உருவாக்கவும்", exact: true }).first().click();
     await page.waitForURL("**/register");
     // A language saved under an earlier storage key must survive the move to the current one.
     await page.evaluate(() => {
@@ -948,6 +949,8 @@ async function test() {
       await (await import("./farm-diary.mjs")).farmDiaryAcceptance(page, origin, root);
       return;
     }
+    await (await import("./voice.mjs")).voiceAcceptance(page.context(), origin);
+    if (process.env.AGRIVISION_BROWSER_FOCUS === "voice") return;
     const openNavigation = page.getByRole("button", { name: "Open navigation" });
     await openNavigation.focus();
     await openNavigation.press("Enter");
@@ -1486,7 +1489,7 @@ async function test() {
     const historyPanel = page
       .locator("section")
       .filter({ has: page.getByRole("heading", { name: "Observation history", exact: true }) });
-    await historyPanel.getByRole("cell", { name: "2025-02-10T09:00:00Z", exact: true }).waitFor();
+    await historyPanel.locator('td time[datetime="2025-02-10T09:00:00Z"]').first().waitFor();
     await page.reload();
     await page.locator("select[name=monitoringFarm]").selectOption({ label: "Browser field" });
     await page.getByRole("button", { name: "Satellite intelligence", exact: true }).click();
@@ -1503,7 +1506,7 @@ async function test() {
     for (const timestamp of [acquisition.acquired_at, secondAcquisition.acquired_at]) {
       await historyPanel
         .getByRole("row")
-        .filter({ hasText: timestamp })
+        .filter({ has: page.locator(`time[datetime="${timestamp}"]`) })
         .getByRole("cell", { name: "80.0%", exact: true })
         .waitFor();
     }
@@ -1828,10 +1831,10 @@ async function test() {
     assert.equal(await trader.getByRole("heading", { name: "Create a listing" }).count(), 0);
     await trader.getByLabel("Reserve whole kilograms").fill("5");
     const reserved = await clickResponse(trader, "Reserve simulated order", "/marketplace/buy", 201);
-    await trader.getByText("Rice / 5 kg / INR 120.00").waitFor();
+    await trader.getByRole("heading", { name: "Rice · 5 kg · ₹120", exact: true }).waitFor();
     const cancelPath = "/marketplace/orders/" + reserved._id + "/cancel";
     await clickResponse(trader, "Cancel reservation", cancelPath);
-    await trader.getByText(/^cancelled \/ /).waitFor();
+    await trader.getByText(/^Cancelled · /).waitFor();
     const retry = await trader.request.post(origin + "/api" + cancelPath, { headers: { Origin: origin } });
     assert.equal(retry.status(), 200, "Authenticated cancellation retry");
     const listed = await trader.request.get(origin + "/api/marketplace/all");
@@ -1842,10 +1845,10 @@ async function test() {
     console.log("PASS cancellation restores stock once across retry");
     await page.reload();
     await page.getByRole("button", { name: "Mark dispatched" }).click();
-    await page.getByText(/^dispatched \/ /).waitFor();
+    await page.getByText(/^Dispatched · /).waitFor();
     await trader.reload();
     await trader.getByRole("button", { name: "Confirm received" }).click();
-    await trader.getByText(/^received \/ /).waitFor();
+    await trader.getByText(/^Received · /).waitFor();
     console.log("PASS trader role restriction, reservation, dispatch and receipt");
     await page.goto(origin + "/auctions");
     await auditLayout(page, "auctions");
@@ -1863,7 +1866,9 @@ async function test() {
     await trader.goto(origin + "/auctions");
     await trader.getByLabel("Lot bid (INR)", { exact: true }).fill("110");
     await trader.getByRole("button", { name: "Record simulated bid" }).click();
-    await trader.getByText("₹110", { exact: true }).waitFor();
+    await trader
+      .locator(".vision-lot-price", { hasText: /Highest simulated lot bid₹110about ₹5.5/ })
+      .waitFor();
     await page.goto(origin + "/action-rooms");
     await auditLayout(page, "action-rooms");
     await page.getByLabel("Title", { exact: true }).fill("Browser planning");
@@ -1875,7 +1880,7 @@ async function test() {
     await page.getByRole("button", { name: "Assign task" }).click();
     await page.getByRole("button", { name: "Start task" }).click();
     await page.getByRole("button", { name: "Complete task" }).click();
-    await page.getByText(/Review field notes.*completed/).waitFor();
+    await page.getByText(/Review field notes.*Done/).waitFor();
     await page.getByLabel("Display language").selectOption("ta");
     const tamilTasks = page.getByRole("list", { name: "ஒதுக்கப்பட்ட பணிகள்" });
     await tamilTasks.getByText("முடிந்தது", { exact: true }).waitFor();

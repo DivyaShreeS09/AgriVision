@@ -63,7 +63,12 @@ export function BuyerPreference() {
       <Message loading={preference.loading} error={error || preference.error} />
       {notice && <p role="status">{notice}</p>}
       {saved && (
-        <form className="grid gap-3 sm:grid-cols-2" key={JSON.stringify(saved)} onSubmit={submit}>
+        <form
+          data-writes=""
+          className="grid gap-3 sm:grid-cols-2"
+          key={JSON.stringify(saved)}
+          onSubmit={submit}
+        >
           <label>
             {text("Public business label", "பொது வணிகப் பெயர்")}
             <input

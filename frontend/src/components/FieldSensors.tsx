@@ -19,7 +19,13 @@ type SensorView = {
   };
 };
 export default function FieldSensors({ farmId }: { farmId: string }) {
-  const { text } = useLanguage(),
+  const { text, language } = useLanguage(),
+    time = (at: string) =>
+      new Date(at).toLocaleString(language === "ta" ? "ta-IN" : "en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      }),
     [open, setOpen] = useState(false),
     [error, setError] = useState(""),
     [secret, setSecret] = useState<{ id: string; key: string } | null>(null),
@@ -88,6 +94,7 @@ export default function FieldSensors({ farmId }: { farmId: string }) {
         </div>
       )}
       <form
+        data-writes=""
         className="mt-4 grid gap-3"
         onSubmit={async (event) => {
           event.preventDefault();
@@ -167,6 +174,7 @@ export default function FieldSensors({ farmId }: { farmId: string }) {
             {device.active ? text("Active", "செயலில்") : text("Revoked", "நிறுத்தப்பட்டது")}
             {(["rotate", "revoke"] as const).map((operation) => (
               <button
+                data-writes=""
                 type="button"
                 disabled={busy}
                 className={quietActionClass}
@@ -207,8 +215,8 @@ export default function FieldSensors({ farmId }: { farmId: string }) {
       <ul>
         {history.data?.readings.map((row) => (
           <li key={row._id}>
-            {row.quantity}: {row.value} {row.unit} · {text("Observed", "கவனித்த நேரம்")}: {row.observedAt} ·{" "}
-            {text("Received", "பெற்ற நேரம்")}: {row.receivedAt}
+            {row.quantity}: {row.value} {row.unit} · {text("Observed", "கவனித்த நேரம்")}: {time(row.observedAt)}{" "}
+            · {text("Received", "பெற்ற நேரம்")}: {time(row.receivedAt)}
           </li>
         ))}
       </ul>

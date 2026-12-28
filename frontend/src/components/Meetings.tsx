@@ -3,13 +3,21 @@ import { useState, type FormEvent } from "react";
 import { backendApi, errorMessage } from "@/services/api";
 import { useApi } from "@/hooks/useApi";
 import { CalendarDays } from "lucide-react";
+import { useDay } from "@/components/FieldFindings";
 import { useLanguage } from "@/components/providers/Language";
 import { useSession } from "@/components/providers/Session";
 import { Panel, Message, fieldClass, actionClass } from "@/components/ui/Workspace";
 
 type Member = { _id: string; name: string };
 type EventRow = { _id: string; title: string; startTime: string; organizer: string; participants: Member[] };
-type Task = { _id: string; title: string; status: string; assignedTo?: Member };
+type Task = {
+  _id: string;
+  title: string;
+  status: string;
+  assignedTo?: Member;
+  deadline?: string;
+  dueDate?: string;
+};
 type Detail = {
   meeting?: EventRow;
   room?: { _id: string; title: string; createdBy: string; participants: Member[] };
@@ -26,6 +34,7 @@ export function ParticipantTasks({
   onChange: () => void;
 }) {
   const { text } = useLanguage();
+  const day = useDay();
   const profile = useSession();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,9 +78,9 @@ export function ParticipantTasks({
   }
   const count = (status: string) => details.tasks.filter((task) => task.status === status).length;
   const stage: Record<string, string> = {
-    pending: text("pending", "தொடங்கவில்லை"),
-    "in-progress": text("in-progress", "நடைபெறுகிறது"),
-    completed: text("completed", "முடிந்தது"),
+    pending: text("To do", "தொடங்கவில்லை"),
+    "in-progress": text("In progress", "நடைபெறுகிறது"),
+    completed: text("Done", "முடிந்தது"),
   };
   return (
     <div className="vision-teamwork">
@@ -126,8 +135,14 @@ export function ParticipantTasks({
               >
                 {stage[task.status] ?? task.status}
               </span>
+              {(task.deadline ?? task.dueDate) && task.status !== "completed" && (
+                <small className="text-muted-foreground">
+                  {text("Due", "கடைசி நாள்")} {day(task.deadline ?? task.dueDate)}
+                </small>
+              )}
               {next && task.assignedTo?._id === profile.data?.id && (
                 <button
+                  data-writes=""
                   className={actionClass}
                   disabled={busy}
                   onClick={() =>
@@ -149,7 +164,7 @@ export function ParticipantTasks({
       </ul>
       {isOwner && (
         <>
-          <details open={!details.tasks.length}>
+          <details data-writes="" open={!details.tasks.length}>
             <summary>{text("Assign new work", "புதிய பணியை ஒதுக்கவும்")}</summary>
             <form onSubmit={assign} className="grid gap-2 sm:grid-cols-3">
               <label>
@@ -172,7 +187,7 @@ export function ParticipantTasks({
               </button>
             </form>
           </details>
-          <details>
+          <details data-writes="">
             <summary>{text("Change who takes part", "பங்கேற்பாளர்களை மாற்றவும்")}</summary>
             <form onSubmit={members} className="space-y-2">
               <label>
@@ -243,7 +258,7 @@ export default function Meetings() {
     <Panel>
       <h2 className="vision-display">{text("Meetings and history", "கூட்டங்களும் வரலாறும்")}</h2>
       {profile.data && (
-        <p className="text-sm">
+        <p data-writes="" className="text-sm">
           {text(
             "Share your participant ID with a trusted organizer",
             "உங்கள் பங்கேற்பாளர் அடையாளத்தை நம்பகமான ஒருங்கிணைப்பாளருடன் பகிரவும்",
@@ -297,7 +312,7 @@ export default function Meetings() {
             </section>
           )}
         </div>
-        <details open={meetings.data?.length === 0} className="vision-meeting-create">
+        <details data-writes="" open={meetings.data?.length === 0} className="vision-meeting-create">
           <summary>{text("Schedule a meeting", "கூட்டத்தைத் திட்டமிடுங்கள்")}</summary>
           <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
             <label>

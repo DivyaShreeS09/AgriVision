@@ -106,7 +106,7 @@ export default function ActionRooms() {
               </button>
             ))}
           </section>
-          <Panel treatment="form">
+          <Panel treatment="form" writes>
             <details open={rooms.data?.length === 0}>
               <summary>
                 <h2 id="room-work" className="text-xl font-semibold ">
@@ -167,7 +167,7 @@ export default function ActionRooms() {
                     {text("No decision is recorded yet.", "முடிவு எதுவும் இன்னும் பதிவாகவில்லை.")}
                   </p>
                 )}
-                <details open={!details.decisions.length}>
+                <details data-writes="" open={!details.decisions.length}>
                   <summary>{text("Add a decision", "முடிவைச் சேர்க்கவும்")}</summary>
                   <form onSubmit={(event) => void record(event, details.room._id)} className="space-y-3">
                     <label>

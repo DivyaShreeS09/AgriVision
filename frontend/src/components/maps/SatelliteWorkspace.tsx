@@ -396,6 +396,7 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
       {!range && (
         <div className="flex flex-wrap items-center gap-3">
           <button
+            data-writes=""
             type="button"
             className={scene ? quietActionClass : actionClass}
             disabled={recovering || request.loading || olderBusy}

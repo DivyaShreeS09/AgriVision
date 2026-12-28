@@ -3,6 +3,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { qrcodegen } from "@/vendor/qrcodegen";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
+import { orderStage } from "@/services/orders";
 import { useLanguage } from "./providers/Language";
 import { actionClass, quietActionClass, fieldClass } from "./ui/Workspace";
 type Inspection = { condition: string; at: string };
@@ -81,6 +82,11 @@ function TraceQr({ id }: { id: string }) {
     </figure>
   );
 }
+const linkStage: Record<string, [string, string]> = {
+  pending: ["Waiting for the buyer", "வாங்குபவருக்காகக் காத்திருக்கிறது"],
+  accepted: ["Shared in this room", "இந்த அறையில் பகிரப்பட்டது"],
+  revoked: ["No longer shared", "பகிர்வு நிறுத்தப்பட்டது"],
+};
 export default function CooperativeLots({ roomId }: { roomId?: string }) {
   const { text, language } = useLanguage(),
     [open, setOpen] = useState(false),
@@ -178,6 +184,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
       </button>
       {roomId && (
         <form
+          data-writes=""
           className="my-3 grid gap-2"
           onSubmit={async (event) => {
             event.preventDefault();
@@ -225,6 +232,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
                 !lot.links.some((link) => link.orderId === o.order._id),
             ) && (
               <form
+                data-writes=""
                 className="grid gap-2"
                 onSubmit={async (event) => {
                   event.preventDefault();
@@ -275,9 +283,12 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
           <ul>
             {lot.links.map((link) => (
               <li key={link.id} className="my-3">
-                {link.crop} · {link.grade} · {link.quantityKg} kg · {link.status} · {link.orderStatus}
+                {link.crop} · {link.grade} · {link.quantityKg} kg ·{" "}
+                {text(...(linkStage[link.status] ?? [link.status, link.status]))} ·{" "}
+                {text(...(orderStage[link.orderStatus] ?? [link.orderStatus, link.orderStatus]))}
                 {link.canAccept && (
                   <button
+                    data-writes=""
                     disabled={busy}
                     className={actionClass}
                     onClick={() =>
@@ -293,6 +304,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
                 )}
                 {link.canRevoke && (
                   <button
+                    data-writes=""
                     disabled={busy}
                     className={quietActionClass}
                     onClick={() =>
@@ -354,6 +366,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
           </ul>
           {lot.canOrganize && (
             <form
+              data-writes=""
               className="grid gap-2"
               onSubmit={async (event) => {
                 event.preventDefault();

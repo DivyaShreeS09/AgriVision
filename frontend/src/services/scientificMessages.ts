@@ -1,4 +1,49 @@
+/** Everyday wording for checks whose stored text is technical. The stored text stays as recorded in saved plans. */
+const plainEnglish: Record<string, string> = {
+  "Rainfall may not cover reference water loss": "Rain may not replace the water the field loses",
+  "Forecast rainfall meets or exceeds reference water loss":
+    "Forecast rain should replace the water the field loses",
+  "Check field moisture and irrigation records. This balance does not calculate crop-specific irrigation requirements.":
+    "Feel the soil and look at your irrigation records. This compares rain with a standard water loss, not with what your crop needs.",
+  "High modeled atmospheric humidity": "The air is very humid",
+  "Check leaf wetness and visible crop symptoms. Humidity alone does not establish disease.":
+    "Look for wet leaves and marks on the crop. Humid air alone does not mean disease.",
+  "Review recorded irrigation alongside modeled water balance":
+    "Compare your irrigation record with the water balance",
+  "A farmer irrigation record is available. Its volume does not establish root-zone water availability or replace a field moisture check.":
+    "You recorded an irrigation. The amount does not show how much water reached the roots, so check the soil by hand.",
+  "Farmer-entered season diary": "Your season diary",
+};
+
 const scientificMessages: Record<string, string> = {
+  "No clear satellite view of this field is saved yet.":
+    "இவ்வயலின் தெளிவான செயற்கைக்கோள் படம் இன்னும் சேமிக்கப்படவில்லை.",
+  "No matching prices have been stored.": "பொருந்தும் விலைப் பதிவுகள் எதுவும் சேமிக்கப்படவில்லை.",
+  "Stored satellite observations": "சேமித்த செயற்கைக்கோள் பதிவுகள்",
+  "Review recorded irrigation alongside modeled water balance":
+    "பாசனப் பதிவையும் நீர்க் கணக்கையும் ஒப்பிட்டுப் பாருங்கள்",
+  "A farmer irrigation record is available. Its volume does not establish root-zone water availability or replace a field moisture check.":
+    "பாசனப் பதிவு ஒன்று உள்ளது. அதன் அளவு வேர்ப்பகுதியில் போதிய நீர் உள்ளதைக் காட்டாது. மண்ணின் ஈரத்தை நேரில் பாருங்கள்.",
+  "Farmer-entered season diary": "விவசாயி எழுதிய பருவ நாட்குறிப்பு",
+  "Farmer-entered crop and season records": "விவசாயி பதிவு செய்த பயிர், பருவ விவரங்கள்",
+  "Farmer-confirmed planting profile": "விவசாயி உறுதிசெய்த நடவு விவரம்",
+  "Confirm the registered crop and close outdated seasons before using crop-specific water or growth estimates.":
+    "பயிருக்கான நீர் அல்லது வளர்ச்சி மதிப்பீடுகளைப் பயன்படுத்தும் முன், பதிவு செய்த பயிரை உறுதிசெய்து பழைய பருவங்களை முடிக்கவும்.",
+  "Conflicting crop records; confirm the active crop before interpreting water balance.":
+    "பயிர்ப் பதிவுகள் ஒன்றுக்கொன்று முரண்படுகின்றன. நீர்க் கணக்கைப் பயன்படுத்தும் முன் தற்போதைய பயிரை உறுதிசெய்யவும்.",
+  "Sensor records temporarily unavailable": "உணரிப் பதிவுகள் தற்போது கிடைக்கவில்லை",
+  "No verified plot assignment for field-level devices":
+    "வயல் கருவிகள் எந்தப் பகுதியில் உள்ளன என்பது உறுதிசெய்யப்படவில்லை",
+  "Authenticated owner device and modeled weather forecast":
+    "உரிமையாளரின் கருவிப் பதிவும் வானிலை மாதிரிக் கணிப்பும்",
+  "A point reading differs from the modeled daily range. Check calibration, instrument height, time and spatial representativeness; this is not a crop diagnosis.":
+    "ஓரிடத்தின் அளவீடு, வானிலை மாதிரியின் அன்றைய வரம்பிலிருந்து வேறுபடுகிறது. கருவியின் துல்லியம், உயரம், நேரம், இடம் ஆகியவற்றைச் சரிபார்க்கவும். இது பயிரின் நோய் கண்டறிதல் அல்ல.",
+  "No arbitrary composite health score or confidence percentage":
+    "தன்னிச்சையான மொத்த மதிப்பெண்ணோ நம்பகச் சதவீதமோ தரப்படுவதில்லை",
+  "Point sensors and gridded soil/weather estimates are not interchangeable":
+    "ஓரிட உணரி அளவீடுகளும் பரப்பளவு மண்/வானிலை மதிப்பீடுகளும் ஒன்றல்ல",
+  "Farmer actions and before/after changes do not establish causal efficacy":
+    "ஒரு செயலுக்குப் பிறகு மாற்றம் தெரிந்தாலும், அச்செயலே காரணம் என்று உறுதியாகாது",
   "Your farm record": "உங்கள் வயல் பதிவு",
   "Verified regional trading quantities are required.": "சரிபார்க்கப்பட்ட வட்டார வர்த்தக அளவுகள் தேவை.",
   "Activity describes simulated AgriVision orders only.": "இது AgriVision மாதிரி ஆர்டர்களை மட்டுமே காட்டுகிறது.",
@@ -335,7 +380,7 @@ const soilTextures: Record<string, string> = {
 };
 
 export function translateScientific(language: "en" | "ta", message: string): string {
-  if (language === "en") return message;
+  if (language === "en") return Object.hasOwn(plainEnglish, message) ? plainEnglish[message] : message;
 
   if (Object.hasOwn(scientificMessages, message)) {
     return scientificMessages[message];

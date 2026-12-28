@@ -194,8 +194,8 @@ const messages = {
   requestFailed: ["Request failed. Please try again.", "கோரிக்கை நிறைவேறவில்லை. மீண்டும் முயலுங்கள்."],
   unavailable: ["Service unavailable. Please try again.", "சேவை கிடைக்கவில்லை. மீண்டும் முயலுங்கள்."],
   emailOff: [
-    "Email is switched off on this site, so no reset link was sent. Your password has not changed.",
-    "இந்தத் தளத்தில் மின்னஞ்சல் சேவை நிறுத்தப்பட்டுள்ளது; மீட்டமைப்பு இணைப்பு அனுப்பப்படவில்லை. உங்கள் கடவுச்சொல் மாறவில்லை.",
+    "Email is switched off on this site, so it cannot reset a password yet. Your account and records are unchanged. You can explore the demo, or create a new account to keep working.",
+    "இந்தத் தளத்தில் மின்னஞ்சல் சேவை நிறுத்தப்பட்டுள்ளது; கடவுச்சொல்லை இப்போது மீட்டமைக்க முடியாது. உங்கள் கணக்கும் பதிவுகளும் மாறவில்லை. மாதிரியைப் பார்க்கலாம், அல்லது தொடர்ந்து பயன்படுத்தப் புதிய கணக்கை உருவாக்கலாம்.",
   ],
   throttled: [
     "Too many requests. Try again later.",

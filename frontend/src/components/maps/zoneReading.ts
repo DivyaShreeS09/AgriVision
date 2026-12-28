@@ -7,9 +7,9 @@ import type { BriefImage } from "@/hooks/useBrief";
  */
 export function zoneReading(image: Pick<BriefImage, "indices" | "within_field">) {
   const ndvi = image.indices.NDVI,
-    red = image.within_field?.breaks?.[0];
-  if (ndvi?.p10 == null || ndvi.p90 == null || red == null) return { kind: "unknown" as const };
-  const range = { low: ndvi.p10, high: ndvi.p90, red };
+    pale = image.within_field?.breaks?.[0];
+  if (ndvi?.p10 == null || ndvi.p90 == null || pale == null) return { kind: "unknown" as const };
+  const range = { low: ndvi.p10, high: ndvi.p90, pale };
   // Ten pixels in each third is the least that can show a pattern rather than single mixed pixels.
   if (ndvi.valid_pixels < 30) return { kind: "few" as const, ...range };
   return { kind: ndvi.p90 - ndvi.p10 < 0.1 ? ("even" as const) : ("ranked" as const), ...range };

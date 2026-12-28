@@ -599,6 +599,7 @@ export default function SeasonalBudget({ farm }: { farm?: FarmContext }) {
             )}
             {farm && (
               <button
+                data-writes=""
                 type="button"
                 className={actionClass}
                 disabled={saving || saved}

@@ -12,7 +12,7 @@ import {
   Settings,
   LogIn,
   LogOut,
-  Info,
+  UsersRound,
   X,
   Menu,
   Sprout,
@@ -39,7 +39,7 @@ const navItems = [
   { name: "Marketplace", href: "/marketplace", icon: ShoppingBag },
   { name: "Auctions", href: "/auctions", icon: Gavel },
   { name: "Loans", href: "/loans", icon: HandCoins },
-  { name: "Action Room", href: "/action-rooms", icon: Info },
+  { name: "Action Rooms", href: "/action-rooms", icon: UsersRound },
 ];
 const tamilNav: Record<string, string> = {
   Dashboard: "முகப்பு",
@@ -48,7 +48,7 @@ const tamilNav: Record<string, string> = {
   Marketplace: "சந்தை",
   Auctions: "ஏலம்",
   Loans: "நிதிக் கல்வி",
-  "Action Room": "குழுப் பணிகள்",
+  "Action Rooms": "குழுப் பணிகள்",
   "Crop planning": "பயிர்த் திட்டம்",
   "Ask AgriVision": "AgriVision-ஐக் கேளுங்கள்",
   "Alerts and schemes": "எச்சரிக்கை, திட்டங்கள்",
@@ -125,7 +125,7 @@ export default function Sidebar() {
             names: ["My Farms", "Monitoring", "Crop planning"],
           },
           { title: text("Market operations", "சந்தைப் பணிகள்"), names: ["Marketplace", "Auctions"] },
-          { title: text("Management", "நிர்வாகம்"), names: ["Action Room", "Loans"] },
+          { title: text("Management", "நிர்வாகம்"), names: ["Action Rooms", "Loans"] },
         ].map((group) => {
           const items = filteredNavItems.filter((item) => group.names.includes(item.name));
           if (!items.length) return null;

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useLanguage } from "@/components/providers/Language";
+import { cropInTamil } from "@/services/crops";
 import { fieldClass, Panel, quietActionClass } from "@/components/ui/Workspace";
 import { formatMoney } from "./diaryRecords";
 import type { Season } from "./diaryRecords";
@@ -22,8 +23,12 @@ export default function SeasonAccounts({
     <Panel>
       <h3 className="vision-display">{season.name}</h3>
       <p>
-        {season.crops.map((c) => c.crop + (c.variety ? " / " + c.variety : "")).join(" · ")} ·{" "}
-        {season.summary.areaHa.toFixed(3)} ha
+        {season.crops
+          .map(
+            (c) => (language === "ta" ? cropInTamil(c.crop) : c.crop) + (c.variety ? " / " + c.variety : ""),
+          )
+          .join(" · ")}{" "}
+        · {season.summary.areaHa.toFixed(2)} ha
       </p>
       <p className="mt-3">
         {text(

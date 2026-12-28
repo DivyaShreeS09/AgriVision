@@ -3,7 +3,9 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
+import { useDay } from "@/components/FieldFindings";
 import { useLanguage } from "@/components/providers/Language";
+import { cropInTamil } from "@/services/crops";
 import { Message, Panel, actionClass, fieldClass } from "@/components/ui/Workspace";
 import DataTableRegion from "@/components/ui/DataTableRegion";
 
@@ -437,6 +439,7 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
 
 export function SoilTests({ farmId }: { farmId: string }) {
   const { text } = useLanguage(),
+    day = useDay(),
     soil = useApi<Soil>(`/planning/farms/${farmId}/soil`),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -509,7 +512,7 @@ export function SoilTests({ farmId }: { farmId: string }) {
           {soil.data.tests.map((t, i) => (
             <article key={t._id} className="vision-soil-test" data-void={!!t.voidedAt}>
               <h3>
-                {t.sampleDate} · {t.laboratory}
+                {day(t.sampleDate)} · {t.laboratory}
               </h3>
               <p className="text-sm text-muted-foreground">
                 {t.depthCm.join("–")} cm{t.reportNumber ? " · " + t.reportNumber : ""}
@@ -547,7 +550,7 @@ export function SoilTests({ farmId }: { farmId: string }) {
                 </p>
               )}
               {!t.voidedAt && (
-                <details>
+                <details data-writes="">
                   <summary>{text("Withdraw this record", "இப்பதிவை நீக்கவும்")}</summary>
                   <form
                     className="mt-2 flex flex-wrap items-end gap-3"
@@ -571,7 +574,7 @@ export function SoilTests({ farmId }: { farmId: string }) {
               )}
             </article>
           ))}
-          <details open={!soil.data.tests.length}>
+          <details data-writes="" open={!soil.data.tests.length}>
             <summary className="min-h-11 cursor-pointer font-semibold">
               {text("Add a soil test", "மண் பரிசோதனையைச் சேர்க்கவும்")}
             </summary>
@@ -650,6 +653,7 @@ export function SoilTests({ farmId }: { farmId: string }) {
 }
 
 export function ResourceRecords({ farmId }: { farmId: string }) {
+  const day = useDay();
   const { text, language } = useLanguage(),
     resources = useApi<{ seasons: Resource[] }>(`/planning/farms/${farmId}/resources`);
   const n = (v: number | null, unit: string, digits = 0) =>
@@ -680,8 +684,11 @@ export function ResourceRecords({ farmId }: { farmId: string }) {
                 <tr>
                   {[
                     text("Season", "பருவம்"),
-                    text("Water recorded", "பதிவான நீர்"),
-                    text("Harvest per water", "நீருக்கான அறுவடை"),
+                    text("Irrigation recorded", "பதிவான பாசன நீர்"),
+                    text(
+                      "Harvest per m³ of irrigation, rain not counted",
+                      "ஒரு கன மீட்டர் பாசன நீருக்கான அறுவடை (மழை சேராது)",
+                    ),
                     text("Harvest", "அறுவடை"),
                     text("Yield", "விளைச்சல்"),
                     text("Loss after harvest", "அறுவடைக்குப் பின் இழப்பு"),
@@ -700,7 +707,8 @@ export function ResourceRecords({ farmId }: { farmId: string }) {
                       {s.name}
                       <br />
                       <span className="font-normal text-muted-foreground">
-                        {s.start_date} · {s.crops.join(", ")}
+                        {day(s.start_date)} ·{" "}
+                        {s.crops.map((c) => (language === "ta" ? cropInTamil(c) : c)).join(", ")}
                       </span>
                     </th>
                     <td>

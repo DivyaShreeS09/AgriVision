@@ -574,7 +574,7 @@ router.get("/plots/:plotId/satellite/:observationId/:layer", async (req, res, ne
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       })
-      .send(bytes);
+      .send(req.params.layer === "NDVI_ZONES" ? require("../services/zoneColours").zoneColours(bytes) : bytes);
   } catch (e) {
     next(e);
   }

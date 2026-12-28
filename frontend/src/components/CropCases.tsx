@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
+import { useDay } from "@/components/FieldFindings";
 import { useLanguage } from "./providers/Language";
 import { actionClass, fieldClass } from "./ui/Workspace";
 type Case = {
@@ -26,6 +27,7 @@ type Case = {
 };
 export default function CropCases({ farmId }: { farmId?: string }) {
   const { text } = useLanguage(),
+    day = useDay(),
     [open, setOpen] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -86,6 +88,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
       {(error || cases.error) && <p role="alert">{error || cases.error}</p>}
       {farmId && (
         <form
+          data-writes=""
           className="mt-4 grid gap-3"
           onSubmit={async (event) => {
             event.preventDefault();
@@ -221,7 +224,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
           <li key={c._id} className="my-5">
             <details>
               <summary className="cursor-pointer font-semibold">
-                {c.crop} · {c.symptoms.startedDate} · {kind(c.status)}
+                {c.crop} · {day(c.symptoms.startedDate)} · {kind(c.status)}
               </summary>
               <p>{c.symptoms.description}</p>
               {c.photoRef && (
@@ -240,7 +243,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
               <ol>
                 {c.events.map((e) => (
                   <li key={e.id} className="my-2">
-                    <time>{e.at}</time>
+                    <time dateTime={e.at}>{day(e.at)}</time>
                     <p>{e.kind === "opened" ? kind(e.kind) : e.note || kind(e.kind)}</p>
                     {e.disposition && <small>{kind(e.disposition)}</small>}
                   </li>
@@ -248,6 +251,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
               </ol>
               {c.canManage && (
                 <form
+                  data-writes=""
                   className="my-3 grid gap-2"
                   onSubmit={async (event) => {
                     event.preventDefault();
@@ -282,6 +286,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
               )}
               {(c.canManage || c.canReview) && c.status !== "closed" && (
                 <form
+                  data-writes=""
                   className="grid gap-2"
                   onSubmit={async (event) => {
                     event.preventDefault();

@@ -3,6 +3,7 @@ const {
   allowedLayers: layerNames,
   matchingPreview,
 } = require("../services/satelliteObservations");
+const { zoneColours } = require("../services/zoneColours");
 const SatelliteCollection = require("../models/SatelliteCollection");
 const SatellitePreview = require("../models/SatellitePreview");
 const router = require("express").Router();
@@ -60,7 +61,7 @@ const storedRead = (req) =>
 // Pictures that are already processed and stored. Showing one costs a single indexed read and never reaches a provider.
 const savedImagery = (req) =>
   req.method === "GET" &&
-  /^\/[^/]+\/(radar\/products\/[a-f\d]{64}\/(?:VV_DB|VH_DB|VV_VH_DB)|satellite\/previews(?:\/[a-f\d]{24}\/[A-Z]+)?)\/?$/i.test(
+  /^\/[^/]+\/(radar\/products\/[a-f\d]{64}\/(?:VV_DB|VH_DB|VV_VH_DB)|satellite\/previews(?:\/[a-f\d]{24}\/[A-Z_]+)?)\/?$/i.test(
     req.path,
   );
 
@@ -541,7 +542,8 @@ router.get("/:id/satellite/previews/:observation/:layer", async (req, res, next)
       .select("processedAt spatialState")
       .lean();
     if (!parent) return res.status(404).json({ success: false, message: "Observation not found" });
-    const tag = `${observation}-${layer}-${Number(parent.processedAt)}`;
+    const zones = layer === "NDVI_ZONES";
+    const tag = `${observation}-${layer}${zones ? "-neutral" : ""}-${Number(parent.processedAt)}`;
     if (parent.spatialState !== "empty" && revalidatedImage(req, res, tag)) return res.status(304).end();
     const preview = await SatellitePreview.findOne({ _id: observation, farmId: req.farm.id }).select(
       "processedAt metadata.processed_at layers." + layer,
@@ -552,7 +554,7 @@ router.get("/:id/satellite/previews/:observation/:layer", async (req, res, next)
       res.removeHeader("ETag");
       return res.status(404).json({ success: false, message: "Spatial layer unavailable" });
     }
-    res.type("image/png").send(Buffer.from(png));
+    res.type("image/png").send(zones ? zoneColours(Buffer.from(png)) : Buffer.from(png));
   } catch (error) {
     next(error);
   }
@@ -696,7 +698,12 @@ router.get("/:id/brief", async (req, res, next) => {
         : null;
     const url = (layer) => {
       const png = preview.layers?.[layer];
-      return png ? "data:image/png;base64," + Buffer.from(png.buffer || png).toString("base64") : null;
+      if (!png) return null;
+      const bytes = Buffer.from(png.buffer || png);
+      return (
+        "data:image/png;base64," +
+        (layer === "NDVI_ZONES" ? zoneColours(bytes) : bytes).toString("base64")
+      );
     };
     const image = matchingPreview(row || {}, preview)
       ? {

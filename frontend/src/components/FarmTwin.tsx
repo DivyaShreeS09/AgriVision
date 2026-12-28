@@ -201,7 +201,7 @@ function FarmTwinContent({ farmId }: { farmId: string }) {
           "இந்த வயலின் மதிப்பீட்டைச் சேமித்து பரிந்துரைக்கப்பட்ட சோதனைகளைப் பாருங்கள். ஏற்றுக்கொள்ளும் சோதனை உங்கள் தேர்வாகச் சேமிக்கப்படும்.",
         )}
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-writes="" className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           className={actionClass}
@@ -424,6 +424,7 @@ function FarmTwinContent({ farmId }: { farmId: string }) {
                       : []
                 ).map((decision) => (
                   <button
+                    data-writes=""
                     key={decision}
                     type="button"
                     className={
@@ -477,6 +478,7 @@ function FarmTwinContent({ farmId }: { farmId: string }) {
         </div>
       )}
       <form
+        data-writes=""
         className="space-y-3 border-t border-border pt-4"
         onSubmit={async (event) => {
           event.preventDefault();

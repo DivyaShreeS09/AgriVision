@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/Language";
+import { useDay } from "@/components/FieldFindings";
 import DataTableRegion from "@/components/ui/DataTableRegion";
 
 import {
@@ -36,6 +37,7 @@ export type StageSeries = {
 };
 export function StageAlignedChart({ series }: { series: StageSeries[] }) {
   const { text } = useLanguage();
+  const day = useDay();
   const colors = ["var(--data-1)", "var(--data-2)", "var(--data-3)", "var(--data-4)"];
   const notice = text(
     "Intercropped plots share a mixed-canopy signal. The same satellite value aligned to different planting dates is not a separate observation of each crop.",
@@ -111,7 +113,9 @@ export function StageAlignedChart({ series }: { series: StageSeries[] }) {
                   <td>
                     {s.crop} · {s.variety || text("Variety not recorded", "ரகம் பதிவாகவில்லை")} · {s.processing}
                   </td>
-                  <td>{p.acquired_at}</td>
+                  <td>
+                    <time dateTime={p.acquired_at}>{day(p.acquired_at)}</time>
+                  </td>
                   <td>{p.age_days}</td>
                   <td>{p.ndvi.toFixed(3)}</td>
                   <td>{p.stage || text("Not determined", "தீர்மானிக்கப்படவில்லை")}</td>

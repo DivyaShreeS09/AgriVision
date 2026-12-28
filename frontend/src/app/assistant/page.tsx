@@ -15,10 +15,12 @@ import { backendApi, errorMessage } from "@/services/api";
 import type { Farm } from "@/services/types";
 import { cropInTamil } from "@/services/crops";
 import { useLanguage } from "@/components/providers/Language";
+import { useSession } from "@/components/providers/Session";
 import { Message, Workspace, actionClass, fieldClass } from "@/components/ui/Workspace";
 import FieldFindings from "@/components/FieldFindings";
 import type { BriefItem } from "@/hooks/useBrief";
 import FieldPicker from "@/components/ui/FieldPicker";
+import { ReadAloud, VoiceInput } from "@/components/Voice";
 type Fact = { en: string; ta: string; source: string; time: string | null; url?: string; direct?: boolean };
 type Answer = {
   mode: string;
@@ -69,6 +71,7 @@ const tools: Record<string, [string, string]> = {
 
 function Draft({ draft, farmId }: { draft: NonNullable<Answer["draft"]>; farmId: string }) {
   const { text } = useLanguage(),
+    session = useSession(),
     diary = useApi<{ seasons: Season[] }>(`/farms/${farmId}/lifecycle`),
     [state, setState] = useState(""),
     [error, setError] = useState(""),
@@ -92,6 +95,15 @@ function Draft({ draft, farmId }: { draft: NonNullable<Answer["draft"]>; farmId:
       setState("");
     }
   }
+  if (session.data?.demo)
+    return (
+      <p>
+        {text(
+          "The demo cannot save diary notes. Create an account to keep your own.",
+          "மாதிரியில் குறிப்புகளைச் சேமிக்க முடியாது. உங்கள் குறிப்புகளை வைத்திருக்க ஒரு கணக்கை உருவாக்குங்கள்.",
+        )}
+      </p>
+    );
   if (state === "saved")
     return <p role="status">{text("Saved in your farm diary.", "பண்ணை நாட்குறிப்பில் சேமிக்கப்பட்டது.")}</p>;
   return (
@@ -148,7 +160,8 @@ export default function Assistant() {
     [selected, setSelected] = useState(""),
     [turns, setTurns] = useState<Turn[]>([]),
     [question, setQuestion] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [listening, setListening] = useState(false);
   const farm = farms.data?.find((f) => f._id === selected) ?? farms.data?.[0];
   const icons = [Sprout, ListChecks, CloudRain, Store, ReceiptIndianRupee, FlaskConical];
   const starters = [
@@ -241,7 +254,7 @@ export default function Assistant() {
                 )}
                 <Message error={error} />
                 {a && (
-                  <div className="space-y-3">
+                  <div className="space-y-3" id={"answer-" + id}>
                     {a.limited && (
                       <p className="text-sm text-muted-foreground">
                         {text(
@@ -322,6 +335,7 @@ export default function Assistant() {
                     ))}
                   </div>
                 )}
+                {a && <ReadAloud answer={() => document.getElementById("answer-" + id)?.innerText ?? ""} />}
               </article>
             ))}
           </div>
@@ -339,10 +353,11 @@ export default function Assistant() {
               id="assistant-question"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
+              readOnly={listening}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  void ask(question);
+                  if (!listening) void ask(question);
                 }
               }}
               maxLength={500}
@@ -352,16 +367,21 @@ export default function Assistant() {
             />
             <button
               className={actionClass}
-              disabled={busy || farms.loading || question.trim().length < 2}
+              disabled={busy || listening || farms.loading || question.trim().length < 2}
               aria-label={text("Send question", "கேள்வியை அனுப்பவும்")}
             >
               <ArrowUp size={20} aria-hidden="true" />
             </button>
+            <VoiceInput value={question} onText={setQuestion} onBusy={setListening} disabled={busy} />
           </form>
           <p className="mt-2 text-sm text-muted-foreground">
             {text(
               "To understand it, your question is sent to an AI service with the question before it, your crop and district. Your records, field location and account name are not sent. Phone numbers and similar details are removed when recognised, so please do not type private details.",
               "உங்கள் கேள்வியைப் புரிந்துகொள்ள, அதுவும் முந்தைய கேள்வியும் பயிர், மாவட்டத்துடன் ஒரு AI சேவைக்கு அனுப்பப்படும். உங்கள் பதிவுகள், வயலின் இருப்பிடம், கணக்குப் பெயர் அனுப்பப்படாது. தொலைபேசி எண் போன்ற விவரங்கள் கண்டறியப்பட்டால் நீக்கப்படும்; தனிப்பட்ட விவரங்களை எழுத வேண்டாம்.",
+            )}{" "}
+            {text(
+              "When you speak, your browser's own speech service (Google, Apple or Microsoft, depending on the browser) turns the sound into text. AgriVision never receives or keeps the recording.",
+              "நீங்கள் பேசும்போது, உலாவியின் பேச்சுச் சேவை (உலாவியைப் பொறுத்து Google, Apple அல்லது Microsoft) ஒலியை எழுத்தாக மாற்றுகிறது. ஒலிப்பதிவு AgriVision-க்கு வருவதில்லை; சேமிக்கப்படுவதும் இல்லை.",
             )}
           </p>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -90,13 +90,20 @@ const purposes: Record<string, { title: Pair; purpose: Pair; photo: string }> = 
 function DemoNotice() {
   const { text } = useLanguage();
   const router = useRouter();
+  // Lets the stylesheet leave out every control marked data-writes.
+  useEffect(() => {
+    document.documentElement.dataset.demo = "";
+    return () => {
+      delete document.documentElement.dataset.demo;
+    };
+  }, []);
   return (
     <aside className="vision-demo-notice" aria-label={text("Demo", "மாதிரி")}>
       <p>
         <strong>{text("Read-only demo.", "பார்வைக்கு மட்டுமான மாதிரி.")}</strong>{" "}
         {text(
-          "The farm, diary and costs are sample entries. Weather, satellite images and market prices are real.",
-          "வயல், நாட்குறிப்பு, செலவுகள் மாதிரிப் பதிவுகள். வானிலை, செயற்கைக்கோள் படங்கள், சந்தை விலைகள் உண்மையானவை.",
+          "The farmer, trader, diary, costs, orders and meetings are invented for this demo. Weather, satellite images and reported market prices are real. Forms that add or change records are left out.",
+          "விவசாயி, வணிகர், நாட்குறிப்பு, செலவுகள், ஆர்டர்கள், கூட்டங்கள் இந்த மாதிரிக்காக உருவாக்கப்பட்டவை. வானிலை, செயற்கைக்கோள் படங்கள், அறிக்கையிட்ட சந்தை விலைகள் உண்மையானவை. பதிவுகளைச் சேர்க்கும் அல்லது மாற்றும் படிவங்கள் காட்டப்படவில்லை.",
         )}
       </p>
       <div>

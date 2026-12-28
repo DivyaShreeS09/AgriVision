@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
 import type { ScienceResult } from "@/services/types";
 import StationValidationNote from "@/components/StationValidationNote";
+import { useDay } from "@/components/FieldFindings";
 import SeasonalBudget from "@/components/SeasonalBudget";
 import RadarCatalogue from "@/components/RadarCatalogue";
 import MarketTransportComparison, { type MarketRow } from "@/components/MarketTransportComparison";
@@ -128,6 +129,7 @@ const formatNumber = (value: unknown) =>
 
 export default function FarmAssessment({ farmId, rainfall }: { farmId: string; rainfall?: ScienceResult }) {
   const { language, t, text } = useLanguage();
+  const day = useDay();
   const tr = (value?: string | null) => translateScientific(language, value ?? "");
   const [data, setData] = useState<Assessment>();
   const [loading, setLoading] = useState(true);
@@ -251,7 +253,7 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
               <ul>
                 {data.radar_observations.map((row) => (
                   <li key={row.key}>
-                    {row.acquired_at} · {row.source} ·{" "}
+                    <time dateTime={row.acquired_at}>{day(row.acquired_at)}</time> · {row.source} ·{" "}
                     {row.controlled_fixture
                       ? text("Controlled test, not a farm observation", "கட்டுப்படுத்திய சோதனை; வயல் கவனிப்பு அல்ல")
                       : row.geometry_matches

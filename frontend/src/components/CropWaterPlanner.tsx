@@ -241,7 +241,7 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <button className={actionClass} disabled={saving || !crop}>
+              <button data-writes="" className={actionClass} disabled={saving || !crop}>
                 {saving ? tr("Working...") : text("Save crop profile", "பயிர் விவரங்களைச் சேமிக்கவும்")}
               </button>
 

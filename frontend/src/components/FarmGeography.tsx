@@ -66,6 +66,7 @@ export default function FarmGeography({ farmId }: { farmId: string }) {
             </p>
           ) : (
             <form
+              data-writes=""
               key={geo.data.revision}
               className="mt-4 grid gap-3"
               onSubmit={async (event) => {

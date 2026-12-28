@@ -40,6 +40,7 @@ export interface Auction {
   quantity: number;
   startingBid: number;
   currentHighestBid: number;
+  highestBidderId?: { _id: string; name: string } | null;
   startTime: string;
   endTime: string;
   archivedAt?: string | null;

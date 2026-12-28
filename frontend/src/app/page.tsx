@@ -61,6 +61,34 @@ const tools = [
   },
 ] as const;
 
+const footerLinks = [
+  {
+    title: ["Open now", "இப்போதே பாருங்கள்"],
+    links: [
+      ["/#explore", "Worked examples", "எடுத்துக்காட்டுகள்"],
+      ["/support#schemes", "Government schemes", "அரசுத் திட்டங்கள்"],
+      ["/support#alerts", "Official alerts", "அதிகாரப்பூர்வ எச்சரிக்கைகள்"],
+      ["/loans", "Loan calculator", "கடன் கணக்கீடு"],
+    ],
+  },
+  {
+    title: ["Your account", "உங்கள் கணக்கு"],
+    links: [
+      ["/register", "Create account", "கணக்கை உருவாக்கவும்"],
+      ["/login", "Sign in", "உள்நுழைவு"],
+      ["/forgot-password", "Recover your account", "கணக்கை மீட்டெடுக்கவும்"],
+    ],
+  },
+  {
+    title: ["About the data", "தரவு பற்றி"],
+    links: [
+      ["/support#sources", "Sources and licences", "மூலங்களும் உரிமங்களும்"],
+      ["/#sustainability", "Sustainability goals", "நிலைத்தன்மை இலக்குகள்"],
+      ["https://github.com/DivyaShreeS09/AgriVision", "Source code and methods", "மூலக் குறியீடும் முறைகளும்"],
+    ],
+  },
+] as const;
+
 const heroImage = { alt: "", fill: true, quality: 65 } as const;
 const { props: heroWide } = getImageProps({ ...heroImage, src: "/cinema/paddy-ghats.webp", sizes: "140vw" });
 const { props: heroPhone } = getImageProps({ ...heroImage, src: "/cinema/paddy-palms.webp", sizes: "100vw" });
@@ -120,18 +148,18 @@ export default function Home() {
             className={s.place}
             variants={{ hidden: { y: 8, opacity: 0.9 }, visible: { y: 0, opacity: 1 } }}
           >
-            {text("Farm intelligence for Tamil Nadu", "தமிழ்நாட்டு விவசாயத்துக்கான வயல் அறிவு")}
+            {text("For farmers in Tamil Nadu", "தமிழ்நாட்டு விவசாயிகளுக்கு")}
           </motion.p>
           <motion.h1 variants={{ hidden: { y: 14, opacity: 0.9 }, visible: { y: 0, opacity: 1 } }}>
-            {text("Beyond the field.", "வயலுக்கு அப்பால்.")}
-            <em>{text("Ahead of the future.", "எதிர்காலத்தை நோக்கி.")}</em>
+            {text("From the sky to the soil.", "வானிலிருந்து மண் வரை.")}
+            <em>{text("Know where to look first.", "எங்கு முதலில் பார்ப்பது என அறியுங்கள்.")}</em>
           </motion.h1>
         </motion.div>
         <div className={s.heroFoot}>
           <p className={s.lead}>
             {text(
-              "Know which part of your field to check first, plan the season, and compare markets before you sell.",
-              "வயலில் முதலில் எங்கு பார்க்க வேண்டும் என அறிந்து, பருவத்தைத் திட்டமிட்டு, விற்கும் முன் சந்தைகளை ஒப்பிடுங்கள்.",
+              "AgriVision reads satellite images of your field, the week's weather and reported market prices, so you can decide what to check, when to water and where to sell.",
+              "வயலின் செயற்கைக்கோள் படங்கள், வார வானிலை, சந்தை விலைகளை ஒரே இடத்தில் பார்த்து, எதைச் சரிபார்ப்பது, எப்போது நீர் பாய்ச்சுவது, எங்கு விற்பது என முடிவு செய்யுங்கள்.",
             )}
           </p>
           <div className={s.ctas}>
@@ -350,8 +378,44 @@ export default function Home() {
       </section>
       <Sustainability />
       <footer className={s.footer}>
-        <BrandLogo />
-        {language === "ta" && <p>வயலுக்கு அப்பால். எதிர்காலத்தை நோக்கி.</p>}
+        <div className={s.footerInner}>
+          <div className={s.footerBrand}>
+            <BrandLogo />
+            <p>
+              {text(
+                "Satellite, weather, soil and market records in one place, in Tamil and English.",
+                "செயற்கைக்கோள், வானிலை, மண், சந்தைப் பதிவுகள் ஒரே இடத்தில்; தமிழிலும் ஆங்கிலத்திலும்.",
+              )}
+            </p>
+          </div>
+          <nav aria-label={text("Footer", "அடிப்பக்கம்")}>
+            {footerLinks.map(({ title, links }) => (
+              <div key={title[0]}>
+                <h2>{title[local]}</h2>
+                <ul>
+                  {links.map(([href, en, ta]) => (
+                    <li key={href}>
+                      {href.startsWith("http") ? (
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          {text(en, ta)}
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <Link href={href}>{text(en, ta)}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <p className={s.footerNote}>
+            {text(
+              "Orders, auctions and loan calculations are practice simulations; no money changes hands. Contains modified Copernicus Sentinel data 2026.",
+              "ஆர்டர், ஏலம், கடன் கணக்கீடுகள் பயிற்சிக்கான மாதிரிகள்; பணப் பரிமாற்றம் இல்லை. மாற்றியமைக்கப்பட்ட Copernicus Sentinel 2026 தரவு உள்ளது.",
+            )}
+          </p>
+        </div>
       </footer>
     </div>
   );

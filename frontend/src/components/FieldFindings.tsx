@@ -363,8 +363,8 @@ function word(
         ),
         meaning:
           text(
-            `Most common price for ${v.paddy ? "unmilled paddy, " : ""}${v.variety} variety, ${v.grade} grade, reported on ${day(v.date)}. ${n(v.markets)} nearby market${v.markets === 1 ? "" : "s"} ranged from ${money(v.low)} to ${money(v.high)}.`,
-            `${day(v.date)} அறிக்கையில் ${v.paddy ? "உமியுள்ள நெல், " : ""}${v.variety} ரகம், ${v.grade} தரத்தின் பொதுவான விலை. அருகிலுள்ள ${n(v.markets)} சந்தைகளில் ${money(v.low)} முதல் ${money(v.high)} வரை.`,
+            `Most common price for ${v.paddy ? "unmilled paddy, " : ""}${v.variety} variety, ${v.grade} grade, reported on ${day(v.date)}. ${v.markets === 1 ? "Prices there" : `${n(v.markets)} nearby markets`} ranged from ${money(v.low)} to ${money(v.high)}.`,
+            `${day(v.date)} அறிக்கையில் ${v.paddy ? "உமியுள்ள நெல், " : ""}${v.variety} ரகம், ${v.grade} தரத்தின் பொதுவான விலை. ${v.markets === 1 ? "அச்சந்தையில்" : `அருகிலுள்ள ${n(v.markets)} சந்தைகளில்`} ${money(v.low)} முதல் ${money(v.high)} வரை.`,
           ) +
           (other && other.price > Number(v.price)
             ? " " +
@@ -515,6 +515,7 @@ export function useDay() {
       ...(weekday ? { weekday: "short" } : {}),
       day: "numeric",
       month: "short",
+      ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
       timeZone: "Asia/Kolkata",
     }).format(date);
   };
@@ -542,7 +543,7 @@ export default function FieldFindings({
   const label = {
     act: text("Needs a look", "பார்க்க வேண்டும்"),
     watch: text("Keep in mind", "கவனத்தில் கொள்ளவும்"),
-    ok: text("Looks fine", "நன்றாக உள்ளது"),
+    ok: text("Nothing unusual in this image", "இப்படத்தில் வழக்கத்துக்கு மாறானது இல்லை"),
     info: text("Good to know", "தகவல்"),
   };
   return (

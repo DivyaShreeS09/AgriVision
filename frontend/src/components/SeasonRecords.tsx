@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/providers/Language";
 import { actionClass, fieldClass, Panel, quietActionClass } from "@/components/ui/Workspace";
 import { backendApi } from "@/services/api";
 import DiarySpeech from "./DiarySpeech";
+import { useDay } from "./FieldFindings";
 import { formatMoney, kinds, today, weighed } from "./diaryRecords";
 import type { RecordRow, SaveRecord, Season } from "./diaryRecords";
 
@@ -58,7 +59,7 @@ export function RecordForm({
     );
   }
   return (
-    <Panel treatment="form">
+    <Panel treatment="form" writes>
       <h3 className="text-xl font-semibold">{text("Add a dated record", "தேதியிட்ட பதிவைச் சேர்க்கவும்")}</h3>
       <form onSubmit={addEvent} className="mt-4 grid gap-4 sm:grid-cols-2">
         <label>
@@ -220,7 +221,7 @@ function RecordPhoto({
     );
   if (!open || row.voidedAt) return null;
   return (
-    <details className="my-3">
+    <details data-writes="" className="my-3">
       <summary className="cursor-pointer underline">
         {text("Attach a private field photo", "தனிப்பட்ட வயல் படத்தை இணைக்கவும்")}
       </summary>
@@ -230,7 +231,7 @@ function RecordPhoto({
           "PNG/JPEG: அதிகபட்சம் 1 MiB, 80 இலட்சம் பிக்சல்கள் (ஒரு பக்கம் 4096). ஒரு பருவத்திற்கு 4 MiB வரை. அசல் மாறாமல், உரிமையாளருக்கு மட்டும் சேமிக்கப்படும். தானாக ஆராய்ச்சி அல்லது நோயறிதலுக்குப் பயன்படுத்தப்படாது.",
         )}
       </p>
-      <label>
+      <label data-writes="">
         {text("Photo for this record", "இந்தப் பதிவுக்கான படம்")}
         <input
           className={fieldClass}
@@ -258,6 +259,7 @@ export function RecordList({
   upload: UploadPhoto;
 }) {
   const { text, language } = useLanguage();
+  const day = useDay();
   const money = (value: number) => formatMoney(value, text, language);
   const label = (code: string) => {
     const row = kinds.find((entry) => entry[0] === code);
@@ -282,14 +284,18 @@ export function RecordList({
         {season.events.map((row) => (
           <li key={row._id} className="py-4">
             <p>
-              <time dateTime={row.date}>{row.date}</time> · {label(row.kind)}{" "}
+              <time dateTime={row.date}>{day(row.date)}</time> · {label(row.kind)}{" "}
               {row.voidedAt &&
                 text("— corrected; excluded from totals", "— திருத்தப்பட்டது; மொத்தத்தில் சேர்க்கப்படவில்லை")}
             </p>
             <p className="whitespace-pre-wrap break-words">{row.note}</p>
             <p>
-              {row.quantity !== undefined && `${row.quantity} ${row.unit} · `}
-              {row.amountPaise !== undefined && money(row.amountPaise)}
+              {[
+                row.quantity !== undefined && `${row.quantity.toLocaleString("en-IN")} ${row.unit}`,
+                row.amountPaise !== undefined && money(row.amountPaise),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             <RecordPhoto
               row={row}
@@ -300,7 +306,7 @@ export function RecordList({
             />
             {row.voidReason && <p>{row.voidReason}</p>}
             {!row.voidedAt && season.status === "open" && (
-              <details>
+              <details data-writes="">
                 <summary className="cursor-pointer underline">
                   {text("Correct this record", "இந்தப் பதிவைத் திருத்தவும்")}
                 </summary>
@@ -333,7 +339,7 @@ export function RecordList({
 export function CloseSeason({ season, busy, save, token }: FormProps) {
   const { text } = useLanguage();
   return (
-    <details className="vision-panel p-5">
+    <details data-writes="" className="vision-panel p-5">
       <summary className="cursor-pointer font-semibold">
         {text(
           "Close season and confirm accounting completeness",

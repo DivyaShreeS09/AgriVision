@@ -135,6 +135,7 @@ export default function OfflineDiary({ queue }: { queue: ReturnType<typeof useOf
   };
   return (
     <section
+      data-writes=""
       className="vision-panel p-5"
       aria-label={text("Offline diary synchronization", "இணையமில்லா குறிப்பேட்டு ஒத்திசைவு")}
     >

@@ -12,7 +12,7 @@ import { useExperience } from "@/components/providers/Experience";
 import RadarCatalogue from "@/components/RadarCatalogue";
 import FieldPlate from "@/components/maps/FieldPlate";
 import SatelliteWorkspace from "@/components/maps/SatelliteWorkspace";
-import FieldFindings from "@/components/FieldFindings";
+import FieldFindings, { useDay } from "@/components/FieldFindings";
 import { EvidenceDates, WeekAhead } from "@/components/FieldToday";
 import { useBrief } from "@/hooks/useBrief";
 import { useState, useEffect, useRef } from "react";
@@ -86,6 +86,7 @@ export default function FarmIntelligence({
   const { brief, checking, error: briefError, reload } = useBrief(farmId);
   const vegetation = brief?.items.filter((item) => item.category === "vegetation") ?? [];
   const others = brief?.items.filter((item) => item.category !== "vegetation") ?? [];
+  const day = useDay();
   const { text } = useLanguage(),
     mode = useExperience();
   const [openRecords, setOpenRecords] = useState(false),
@@ -661,7 +662,7 @@ export default function FarmIntelligence({
             >
               <div>
                 <p>
-                  {a.acquired_at} / {a.sensor}
+                  <time dateTime={a.acquired_at}>{day(a.acquired_at)}</time> / {a.sensor}
                 </p>
                 <p className="text-xs">
                   {a.item_id} {text("/ Scene cloud", "/ படத்தின் மேக மூட்டம்")} {a.scene_cloud_percent}%

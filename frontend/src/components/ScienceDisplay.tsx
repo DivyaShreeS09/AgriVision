@@ -1,6 +1,7 @@
 import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
 import type { ScienceResult } from "@/services/types";
+import { useDay } from "@/components/FieldFindings";
 import ScienceCharts from "@/components/ScienceCharts";
 import WeatherHourTable from "@/components/WeatherHourTable";
 import SoilIntelligence from "@/components/SoilIntelligence";
@@ -16,6 +17,7 @@ const indices = ["NDVI", "NDWI", "NDMI", "NDBI", "EVI", "SAVI"];
 
 export default function ScienceDisplay({ data }: { data: ScienceResult | null }) {
   const { language, t } = useLanguage();
+  const day = useDay();
   const number = (value: unknown, places = 2) =>
     typeof value === "number" && Number.isFinite(value) ? value.toFixed(places) : t("sciNotReported");
   const label = (value: unknown) => (typeof value === "string" ? value : t("sciNotReported"));
@@ -283,7 +285,9 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
             <tbody>
               {readings.map((row, i) => (
                 <tr key={String(row.item_id || i)}>
-                  <td>{label(row.acquired_at)}</td>
+                  <td>
+                    <time dateTime={String(row.acquired_at)}>{day(row.acquired_at)}</time>
+                  </td>
                   <td>{label(row.sensor)}</td>
                   <td>{label(row.provider)}</td>
                   <td>
@@ -511,7 +515,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
           <p>
             {text("Method", "முறை")}: {tr(label(data.method))}.{" "}
             {text("Forecast from acquisition", "படம் பெறப்பட்ட நேரத்திலிருந்து கணிப்பு")}{" "}
-            {label(data.last_acquired_at)}.
+            {day(data.last_acquired_at)}.
           </p>
           <ul>
             {forecast.map((row) => (

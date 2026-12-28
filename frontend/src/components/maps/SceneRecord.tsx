@@ -71,8 +71,8 @@ export default function SceneRecord({
         <>
           <p>
             {text(
-              "Red, amber and teal mark lower, middle and upper NDVI rank groups in this acquisition. These are candidates for field inspection, not validated management zones or treatment prescriptions.",
-              "இந்தப் பதிவில் குறைந்த, நடு, அதிக NDVI தரவரிசைக் குழுக்களைச் சிவப்பு, மஞ்சள், பச்சை காட்டுகின்றன. வயல் பார்வைக்கான விவரிப்புக் குழுக்கள் மட்டுமே; உறுதிப்படுத்திய மேலாண்மை மண்டலங்களோ சிகிச்சைப் பரிந்துரைகளோ அல்ல.",
+              "Pale sand, mid green and dark green mark lower, middle and upper NDVI rank groups in this acquisition. These are candidates for field inspection, not validated management zones or treatment prescriptions.",
+              "இந்தப் பதிவில் குறைந்த, நடு, அதிக NDVI தரவரிசைக் குழுக்களை வெளிர் மணல் நிறம், நடுப் பச்சை, அடர் பச்சை காட்டுகின்றன. வயல் பார்வைக்கான விவரிப்புக் குழுக்கள் மட்டுமே; உறுதிப்படுத்திய மேலாண்மை மண்டலங்களோ சிகிச்சைப் பரிந்துரைகளோ அல்ல.",
             )}
           </p>
           {scene.within_field?.groups.map((g) => (

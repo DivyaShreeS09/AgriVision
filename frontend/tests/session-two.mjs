@@ -275,8 +275,12 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     const caseResponse = await wait;
     assert.equal(caseResponse.status(), 201);
     const cropCase = (await caseResponse.json()).data;
-    await diary.getByText(`Rice · ${today} · Open`, { exact: true }).click();
-    const caseDetails = diary.getByText(`Rice · ${today} · Open`, { exact: true }).locator("..");
+    const shown = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(
+      new Date(today),
+    );
+    const caseTitle = `Rice · ${shown} · Open`;
+    await diary.getByText(caseTitle, { exact: true }).click();
+    const caseDetails = diary.getByText(caseTitle, { exact: true }).locator("..");
     const staff = await actor("farmer", "BrowserStaff");
     await db.collection("users").updateOne({ _id: staff.user._id }, { $set: { role: "admin" } });
     assert.equal(
@@ -292,7 +296,7 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     assert.equal((await wait).status(), 200);
     await staff.page.goto(origin + "/action-rooms");
     await staff.page.getByText("Assigned crop-health discussions", { exact: true }).click();
-    await staff.page.getByText(`Rice · ${today} · Open`, { exact: true }).click();
+    await staff.page.getByText(caseTitle, { exact: true }).click();
     const image = staff.page.getByAltText("Consented private case photograph, not a diagnosis", {
       exact: true,
     });
@@ -307,8 +311,8 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     assert.equal((await reviewed).status(), 200);
     await page.reload();
     await diary.getByText("Crop symptoms and private review", { exact: true }).click();
-    await diary.getByText(`Rice · ${today} · Human review recorded`, { exact: true }).click();
-    const revised = diary.getByText(`Rice · ${today} · Human review recorded`, { exact: true }).locator("..");
+    await diary.getByText(`Rice · ${shown} · Human review recorded`, { exact: true }).click();
+    const revised = diary.getByText(`Rice · ${shown} · Human review recorded`, { exact: true }).locator("..");
     await revised.locator("input[name=consent]").uncheck();
     wait = page.waitForResponse((r) => r.url().endsWith("/sharing"));
     await revised.getByRole("button", { name: "Update or revoke sharing", exact: true }).click();
@@ -398,7 +402,7 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     await page.locator("#preview-layer").selectOption("NDVI_ZONES");
     await page
       .getByText(
-        "Red, amber and teal mark lower, middle and upper NDVI rank groups in this acquisition. These are candidates for field inspection, not validated management zones or treatment prescriptions.",
+        "Pale sand, mid green and dark green mark lower, middle and upper NDVI rank groups in this acquisition. These are candidates for field inspection, not validated management zones or treatment prescriptions.",
         { exact: true },
       )
       .waitFor();

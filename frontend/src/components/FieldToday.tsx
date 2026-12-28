@@ -105,7 +105,7 @@ export function RecentRecords({ brief }: { brief: Brief }) {
           )}
         </p>
       )}
-      <Link href="/farms#field-diary" className="vision-text-action">
+      <Link data-writes="" href="/farms#field-diary" className="vision-text-action">
         {text("Record today's work", "இன்றைய வேலையைப் பதிவு செய்யவும்")}
       </Link>
     </section>
@@ -183,7 +183,7 @@ export function TodayChecks({
                       {a.at && <> · {day(a.at)}</>}
                     </small>
                   )}
-                  <div>
+                  <div data-writes="">
                     {now === "proposed" ? (
                       <>
                         <button
@@ -245,6 +245,7 @@ export function TodayChecks({
       )}
       {plan && (
         <Link
+          data-writes=""
           className="vision-text-action"
           href={`/monitoring?farm=${encodeURIComponent(farmId)}#field-plan`}
         >

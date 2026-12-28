@@ -14,6 +14,8 @@ export const commonCrops: [string, string][] = [
   ["Tapioca", "மரவள்ளி"],
   ["Potato", "உருளைக்கிழங்கு"],
   ["Red gram", "துவரை"],
+  ["Black gram", "உளுந்து"],
+  ["Green gram", "பாசிப்பயறு"],
 ];
 
 const tamil = new Map([...commonCrops, ["Rice", "அரிசி"]].map(([en, ta]) => [en.toLowerCase(), ta]));

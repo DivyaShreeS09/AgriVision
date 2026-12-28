@@ -1,5 +1,6 @@
 "use client";
 
+import { cropInTamil } from "@/services/crops";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import FarmIntelligence from "@/components/FarmIntelligence";
@@ -82,13 +83,13 @@ export default function Monitoring() {
           <dl>
             <div>
               <dt>{text("Crop", "பயிர்")}</dt>
-              <dd>{currentFarm.cropType}</dd>
+              <dd>{text(currentFarm.cropType, cropInTamil(currentFarm.cropType))}</dd>
             </div>
             <div>
               <dt>{text("Boundary area", "எல்லைப் பரப்பளவு")}</dt>
               <dd>
                 {currentFarm.areaUnit === "hectares" && Number.isFinite(currentFarm.area)
-                  ? currentFarm.area.toFixed(3) + " ha"
+                  ? currentFarm.area.toFixed(2) + " ha"
                   : text("Unavailable", "கிடைக்கவில்லை")}
               </dd>
             </div>

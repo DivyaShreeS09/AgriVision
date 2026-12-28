@@ -141,7 +141,7 @@ export default function MarketplaceIntelligence() {
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.crop} className="border-b border-border">
-                        <th scope="row" className="p-3 capitalize">
+                        <th scope="row" className="p-3">
                           {row.crop}
                         </th>
                         {[

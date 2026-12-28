@@ -1,5 +1,6 @@
 "use client";
 import type { FormEvent } from "react";
+import { useDay } from "@/components/FieldFindings";
 import { useLanguage } from "@/components/providers/Language";
 import { actionClass, fieldClass } from "@/components/ui/Workspace";
 import type { Diary, SaveRecord } from "./diaryRecords";
@@ -44,7 +45,7 @@ export function PlotForm({
     );
   }
   return (
-    <details className="vision-panel p-5">
+    <details data-writes="" className="vision-panel p-5">
       <summary className="cursor-pointer font-semibold">
         {text("Register a plot within this field", "இந்த வயலுக்குள் ஒரு பகுதியைப் பதிவு செய்யவும்")}
       </summary>
@@ -76,6 +77,7 @@ export function PlotForm({
 
 export function SeasonForm({ busy, save, token, diary }: SetupProps & { diary: Diary | null }) {
   const { text } = useLanguage();
+  const day = useDay();
   function addSeason(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget,
@@ -103,7 +105,7 @@ export function SeasonForm({ busy, save, token, diary }: SetupProps & { diary: D
     );
   }
   return (
-    <details className="vision-panel p-5" open={!diary?.seasons.length}>
+    <details data-writes="" className="vision-panel p-5" open={!diary?.seasons.length}>
       <summary className="cursor-pointer font-semibold">
         {text("Start or record a crop season", "பயிர்ப் பருவத்தைப் பதிவு செய்யவும்")}
       </summary>
@@ -151,7 +153,7 @@ export function SeasonForm({ busy, save, token, diary }: SetupProps & { diary: D
             <option value="">{text("Not linked", "இணைக்கப்படவில்லை")}</option>
             {diary?.seasons.map((s) => (
               <option key={s._id} value={s._id}>
-                {s.name} · {s.startDate}
+                {s.name} · {day(s.startDate)}
               </option>
             ))}
           </select>

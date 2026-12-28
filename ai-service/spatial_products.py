@@ -100,7 +100,8 @@ def spatial_products(bands, values, footprint, clear, crs, affine, native_band_m
             if lo < hi and np.unique(samples).size >= 3:
                 groups = np.where(ndvi <= lo, 0, np.where(ndvi <= hi, 1, 2))
                 zones = project(np.where(usable, groups, np.nan))
-                colors = np.array([(180, 73, 73), (235, 183, 65), (20, 119, 101)], dtype=np.uint8)
+                # Light to dark by rank. Red would read as a warning that the image does not support.
+                colors = np.array([(240, 210, 138), (111, 174, 143), (15, 90, 76)], dtype=np.uint8)
                 layers["NDVI_ZONES"] = encode(colors[np.nan_to_num(zones).astype(int)], np.isfinite(zones))
                 pixel_area = abs(affine.a * affine.e - affine.b * affine.d)
                 within_field["status"] = "available"

@@ -34,6 +34,14 @@ html:not(.dark) .vision-on-dark,
   object-fit: contain;
 }
 
+/* The demo account is read-only. The server refuses changes; here the controls that would ask for one are left out. */
+[data-demo] [data-writes] {
+  display: none !important;
+}
+[data-demo] .vision-commerce {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
 /* Shell */
 .vision-skip {
   position: fixed;
@@ -2376,6 +2384,85 @@ p.vision-tag {
 .vision-chat-form textarea {
   resize: none;
 }
+.vision-voice {
+  grid-column: 1/-1;
+}
+.vision-voice,
+.vision-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.vision-voice > button {
+  min-height: 48px;
+}
+.vision-voice label,
+.vision-read label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+.vision-voice select,
+.vision-read select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 10px;
+  background: hsl(var(--card));
+}
+.vision-voice p,
+.vision-read p {
+  flex: 1 1 16rem;
+  font-size: 0.95rem;
+}
+@media (max-width: 520px) {
+  .vision-voice label > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+.vision-voice-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.vision-voice-time::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #c03a2b;
+  animation: vision-recording 1.4s ease-in-out infinite;
+}
+@keyframes vision-recording {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vision-voice-time::before {
+    animation: none;
+  }
+}
+.vision-read {
+  margin-top: 12px;
+}
+.vision-read button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 10px;
+  font-weight: 500;
+}
+.vision-read button:hover {
+  background: hsl(var(--accent));
+}
 
 /* Accounts */
 .vision-account {
@@ -2884,12 +2971,14 @@ button.vision-row[aria-current] {
   align-items: start;
 }
 .field-day-main,
-.field-day-side {
+.field-day-side,
+.field-day-more {
   display: grid;
   gap: 14px;
   min-width: 0;
 }
-.field-day-side {
+.field-day-side,
+.field-day-more {
   gap: 28px;
 }
 .field-day-body h2,
@@ -2901,6 +2990,11 @@ button.vision-row[aria-current] {
 @media (min-width: 1100px) {
   .field-day-body {
     grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .field-day-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 .field-findings {

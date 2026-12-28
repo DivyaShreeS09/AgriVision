@@ -192,6 +192,7 @@ export default function RadarCatalogue({ farmId }: { farmId: string }) {
                     </small>
                   </span>
                   <button
+                    data-writes=""
                     type="button"
                     className={actionClass}
                     disabled={!!busy || done || (products?.length ?? 0) >= LIMIT}

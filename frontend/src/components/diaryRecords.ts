@@ -79,5 +79,8 @@ export function formatMoney(value: number | null | undefined, text: Text, langua
   return new Intl.NumberFormat(language === "ta" ? "ta-IN" : "en-IN", {
     style: "currency",
     currency: "INR",
+    // Whole rupees read faster; paise appear only when there are some.
+    minimumFractionDigits: value % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
   }).format(value / 100);
 }

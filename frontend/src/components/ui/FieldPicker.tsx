@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/Language";
 import { actionClass, fieldClass } from "./Workspace";
@@ -34,7 +35,7 @@ export default function FieldPicker({
         {farms.map((f) => (
           <option key={f._id} value={f._id}>
             {f.farmName}
-            {f.cropType ? " · " + f.cropType : ""}
+            {f.cropType ? " · " + text(f.cropType, cropInTamil(f.cropType)) : ""}
           </option>
         ))}
       </select>

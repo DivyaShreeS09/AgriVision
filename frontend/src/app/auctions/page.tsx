@@ -106,8 +106,8 @@ export default function Auctions() {
         <i aria-hidden="true" data-on={connected} />
         <span>
           {connected
-            ? text("Realtime: connected", "நேரடி இணைப்பு உள்ளது")
-            : text("Realtime: unavailable; use Refresh", "நேரடி இணைப்பு இல்லை; புதுப்பிக்கவும்")}
+            ? text("Bids update by themselves", "ஏலத் தொகைகள் தாமாகப் புதுப்பிக்கப்படும்")
+            : text("Press Refresh to see new bids", "புதிய ஏலத் தொகைகளைப் பார்க்கப் புதுப்பிக்கவும்")}
         </span>
         <button
           className={quietActionClass + " ml-auto"}
@@ -168,12 +168,26 @@ export default function Auctions() {
                     </span>
                   </header>
                   <p className="text-muted-foreground">
-                    {a.quantity} kg / {text("Seller", "விற்பனையாளர்")} {a.farmerId?.name}
+                    {a.quantity.toLocaleString("en-IN")} kg · {text("Seller", "விற்பனையாளர்")}:{" "}
+                    {a.farmerId?.name}
                   </p>
                 </div>
                 <div className="vision-lot-price">
-                  <p>{text("Highest simulated lot bid", "அதிகபட்ச மாதிரி ஏலத் தொகை")}</p>
-                  <p className="agri-number">₹{a.currentHighestBid.toLocaleString("en-IN")}</p>
+                  <p>
+                    {a.highestBidderId
+                      ? text("Highest simulated lot bid", "அதிகபட்ச மாதிரி ஏலத் தொகை")
+                      : text("Starting price for the lot", "தொகுப்பின் தொடக்க விலை")}
+                  </p>
+                  <p className="agri-number">
+                    ₹{a.currentHighestBid.toLocaleString("en-IN")}
+                    <span className="block text-sm font-normal">
+                      {text("about", "சுமார்")} ₹
+                      {(a.currentHighestBid / a.quantity).toLocaleString("en-IN", {
+                        maximumFractionDigits: 2,
+                      })}
+                      {text(" / kg", " / கிலோ")}
+                    </span>
+                  </p>
                 </div>
                 <div className="vision-lot-window">
                   {a.status === "active" && (
@@ -204,7 +218,7 @@ export default function Auctions() {
                     </div>
                   </dl>
                 </div>
-                <div className="vision-lot-act">
+                <div data-writes="" className="vision-lot-act">
                   {profile.data?.role === "trader" && a.status === "active" && (
                     <form onSubmit={(e) => void bid(e, a._id)} className="grid gap-3">
                       <label>
@@ -277,7 +291,7 @@ export default function Auctions() {
           </div>
         </section>
         {profile.data?.role === "farmer" && (
-          <Panel treatment="form">
+          <Panel treatment="form" writes>
             <h2 className="vision-display">{t("scheduleAuction")}</h2>
             <form onSubmit={create} className="grid sm:grid-cols-2 gap-4">
               <label>

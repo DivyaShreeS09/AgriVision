@@ -276,6 +276,7 @@ export default function SatelliteCollection({ farmId, active = true }: { farmId:
       )}
       <div className="flex flex-wrap gap-2">
         <button
+          data-writes=""
           type="button"
           className={actionClass}
           disabled={saving || request.loading || !!request.error}

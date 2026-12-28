@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import dynamic from "next/dynamic";
@@ -102,7 +103,7 @@ export default function Farms() {
       )}
       actions={
         <>
-          <a href="#add-field" onClick={() => setAdding(true)} className={actionClass}>
+          <a data-writes="" href="#add-field" onClick={() => setAdding(true)} className={actionClass}>
             <Plus size={17} aria-hidden="true" />
             {text("Add a field", "வயலைச் சேர்க்கவும்")}
           </a>
@@ -140,7 +141,7 @@ export default function Farms() {
           <FarmMap
             farms={selected ? [selected] : farms.data || []}
             fit={selected ? 0 : undefined}
-            readOnly={profile.data?.role !== "farmer"}
+            readOnly={profile.data?.role !== "farmer" || profile.data.demo}
             height="clamp(320px,46vw,640px)"
             onPolygonCreated={(coords) => setBoundary(coords)}
           />
@@ -174,11 +175,11 @@ export default function Farms() {
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
                     <p>
-                      {f.cropType}
+                      {text(f.cropType, cropInTamil(f.cropType))}
                       {f.district && " · " + f.district} ·{" "}
                       <span className="agri-number">
                         {f.areaUnit === "hectares" && Number.isFinite(f.area)
-                          ? f.area.toFixed(3) + " ha"
+                          ? f.area.toFixed(2) + " ha"
                           : text("Unit unverified", "அலகு சரிபார்க்கப்படவில்லை")}
                       </span>{" "}
                       <span className="text-sm">
@@ -199,6 +200,7 @@ export default function Farms() {
                   <h3 className="vision-display break-words">{selected.farmName}</h3>
                   {profile.data?.role === "farmer" && (
                     <button
+                      data-writes=""
                       className="vision-text-action"
                       type="button"
                       aria-expanded={editing}
@@ -260,7 +262,12 @@ export default function Farms() {
                   <a href="#field-diary" className={quietActionClass}>
                     {text("Open field records", "வயல் பதிவுகளைத் திறக்கவும்")}
                   </a>
-                  <button type="button" className="vision-text-action" onClick={() => setAdding(true)}>
+                  <button
+                    data-writes=""
+                    type="button"
+                    className="vision-text-action"
+                    onClick={() => setAdding(true)}
+                  >
                     {text("Register another field", "மற்றொரு வயலைப் பதிவு செய்யவும்")}
                   </button>
                 </div>
