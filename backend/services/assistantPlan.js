@@ -9,11 +9,11 @@ const pestGuide = require("../data/pests.json").crops;
 const kinds = ["records", "calculation", "note", "unclear", "help", "other"],
   refusals = ["none", "chemical", "diagnosis", "eligibility", "price_forecast", "yield_forecast"],
   toolNames =
-    "weather satellite radar water soil accounts diary seasons stage sensors cases checks tasks market suitability pests storage schemes alerts farm".split(
+    "weather satellite radar water soil accounts diary seasons stage sensors cases checks tasks market suitability pests storage schemes alerts farm meetings".split(
       " ",
     ),
   measures =
-    "summary rain wettest_day driest_day dry_days temperature coldest_night hottest_day wind humidity last first count list total largest income profit sale_price unsold harvest own_yield district_yield compare ph nitrogen phosphorus potassium organic_carbon salinity other_nutrient lime rain_only".split(
+    "summary rain wettest_day driest_day dry_days temperature coldest_night hottest_day wind humidity last first count list total largest income profit sale_price unsold harvest own_yield district_yield compare ph nitrogen phosphorus potassium organic_carbon salinity other_nutrient lime rain_only highest lowest where window".split(
       " ",
     ),
   activities =
@@ -140,18 +140,18 @@ refuse (still give the lookups that help):
 - none: anything else
 lookups: 1 to 4, most important first. Kind records always needs at least one; empty for calculation, note, unclear, help, other. Leave a field out unless the question, or the previous question it follows, says it. Do not fill in today, this month or the farmer's own crop and district.
 - weather: forecast for the next 7 days. measure: rain, wettest_day, driest_day, dry_days, temperature, coldest_night, hottest_day, wind, humidity, or summary. from/to: the days asked about, copied from the calendar given; left out for the whole week. "This week" starts today; the weekend is Saturday and Sunday. Give past or far dates as asked. An umbrella, drying outdoors, or whether to go out to the field is about rain.
-- market: reported prices. crop, district, from (only if a past date is asked). Use one lookup per crop when comparing.
+- market: reported prices. crop, district, from (only if a past date is asked). Use one lookup per crop when comparing. measure: highest or lowest when asked which market or place pays the most or least, else summary.
 - diary: entries of field work, any past "when/how many times/how much did I ...". activity; item (a product such as urea, potash, seed); measure: last, first, count, list or total; from/to for a period; season.
 - accounts: money in and out. measure: total (all costs), largest (biggest cost), income, profit, sale_price (price received), list; item for one kind of cost (labour, fertiliser, seed, machinery, pesticide, transport, lease); season.
 - seasons: harvests and yields. measure: harvest, unsold, own_yield, district_yield, compare; season.
 - stage: planting date, crop age, growth stage, flowering, expected time to harvest.
 - soil: soil test results and the date of the last test. measure: last (date), ph, lime, nitrogen, phosphorus, potassium, organic_carbon, salinity, other_nutrient (item names it), compare (test against map), summary.
-- suitability: which crop to grow, or whether a crop can be grown. crop (leave out to compare crops); month of sowing as a number; measure rain_only when there is no irrigation, else summary.
-- satellite: greenness and leaf moisture seen from space. measure compare for change over time.
+- suitability: which crop to grow, or whether a crop can be grown. crop (leave out to compare crops); month of sowing as a number; measure rain_only when there is no irrigation, window when asked for the right dates, last date or whether it is too late to sow or transplant, else summary.
+- satellite: greenness and leaf moisture seen from space. measure compare for change over time, where for which part, side or corner of the field looks weakest, palest or different.
 - radar: radar satellite. water: how much water the crop needs now, whether to irrigate. sensors: instruments in the field.
 - pests: signs of insects; item names the insect. cases: crop health cases already opened.
 - checks: what to do or look at in the field, how the field is doing overall.
-- storage: drying and keeping a harvest, and weevils or other insects in stored grain; crop. schemes: government schemes, subsidy, insurance, loans; item is insurance, irrigation, credit, income or machinery. alerts: official cyclone, flood, heavy rain warnings. tasks: work assigned to the user. farm: field name, crop, size.
+- storage: drying and keeping a harvest, and weevils or other insects in stored grain; crop. schemes: government schemes, subsidy, insurance, loans; item is insurance, irrigation, credit, income or machinery. alerts: official cyclone, flood, heavy rain warnings. tasks: work assigned to the user. meetings: planned meetings, their time, place and who takes part. farm: field name, crop, size.
 crop: English name of the crop or product named or carried over, such as paddy, small onion, black gram; left out for the farmer's own crop. district: English name only if a place is named or carried over.
 season: "current", "previous", "all", or a season name such as Kuruvai or Samba; left out if not said.
 Months: Thai is mid-January to mid-February, Pongal is 14 January, Aadi is mid-July to mid-August, Purattasi is mid-September to mid-October.
@@ -161,13 +161,15 @@ calculation: null unless arithmetic is needed. expression uses + - * / ( ) and n
   .map(([k, v]) => `${k} (${v})`)
   .join(
     ", ",
-  )}. Example: cost per hectare is costs / area_ha. unit is the unit of the result. Never put in a number the farmer did not give.
+  )}. Example: cost per hectare is costs / area_ha. A percentage p of an amount is amount * p / 100. unit is the unit of the result. Never put in a number the farmer did not give.
 Examples:
 "evlo selavu aachu tractor ku" -> records, accounts {measure total, item machinery}
 "கொய்யா கிலோ எவ்வளவு விருதுநகரில்" -> records, market {crop guava, district Virudhunagar}
 "Which medicine kills thrips on chilli?" -> records, refuse chemical, pests {item thrips, crop chilli}
 "When did I last weed?" -> records, diary {measure last, item weeding}
 "Is it a good time to grow sesame in February?" -> records, suitability {crop sesame, month 2}
+"எள் எந்த ஊரில் அதிக விலை போகுது?" -> records, market {crop sesame, measure highest}
+"I sold for 8000, agent takes 5% and van is 300, balance?" -> calculation, expression 8000 - 8000 * 5 / 100 - 300, unit rupees
 "3 bags of 75 kg at 18 rupees a kilo" -> calculation, expression 3 * 75 * 18, unit rupees`;
 /** A farmer writes a number as digits or words; anything else in a sum must come from the records. */
 const digits = (value) =>
@@ -182,7 +184,7 @@ const numberWords =
 function evaluate(expression, values, given) {
   const tokens = expression.replace(/(\d),(?=\d)/g, "$1").match(/\d+(?:\.\d+)?|[a-z_]+|[-+*/()]|\S/gi) || [];
   if (!tokens.length || tokens.length > 40) return null;
-  const allowed = new Set([...given, 100, 1000]);
+  const allowed = new Set([...given, 1, 100, 1000]);
   let at = 0;
   const primary = () => {
       const token = tokens[at++];
@@ -268,6 +270,26 @@ function tidy(row, question, reread, previous) {
     /without irrigat|rain-?fed|rain alone|மானாவாரி|ma+na+va+ri/i.test(question + reread)
   )
     row.measure = "rain_only";
+  if (row.tool === "market") {
+    const extreme =
+      /\b(highest|best|top) (\w+ )?(price|rate)|\b(pay|fetch|sell|get)\w* (the )?(most|highest|best)|(அதிக|உயர்ந்த|நல்ல) விலை|adhiga vilai/i.test(
+        question + " " + reread,
+      )
+        ? "highest"
+        : /\b(lowest|cheapest) (\w+ )?(price|rate)?|குறைந்த விலை/i.test(question + " " + reread)
+          ? "lowest"
+          : null;
+    // Asked about one named place, the highest there is simply that place's report.
+    if (extreme && !row.district && !row.from) row.measure = extreme;
+    else if (row.measure === "largest") row.measure = "highest";
+  }
+  // Seed bought is an expense. The day it was planted is another entry.
+  if (
+    row.tool === "diary" &&
+    !row.activity &&
+    /\b(trans)?planted\b|\bsow(ed|n)\b|நட்ட|நடவு|விதைத்த/i.test(question + " " + reread)
+  )
+    Object.assign(row, { activity: "planting", item: null });
   // What the farmer was paid is in the accounts. The market lists what others reported.
   if (
     row.tool === "market" &&
@@ -322,6 +344,15 @@ function reconcile(value, question, previous) {
       Object.assign(row, { tool: "soil", measure: "last", item: null });
     if (row.tool === "accounts" && wholeCost.test(row.item || "")) row.item = null;
   }
+  // A harvest still to come cannot be looked up. Past records are shown, and the reply says that they are past.
+  if (
+    value.refuse === "none" &&
+    rows.some((row) => row.tool === "seasons" && row.measure !== "unsold") &&
+    /\b(will|going to|expect|estimate|predict)\b|கிடைக்கும்|கிடைக்குமா|விளையும்|kidai(k+)um|vilaiyum/i.test(
+      question,
+    )
+  )
+    value.refuse = "yield_forecast";
   const season = askedSeason(question, previous);
   for (const row of rows)
     if (season && !row.season && ["accounts", "diary", "seasons"].includes(row.tool)) row.season = season;

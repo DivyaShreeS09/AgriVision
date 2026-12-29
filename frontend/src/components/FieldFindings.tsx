@@ -1,4 +1,6 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
+import { districtLabel } from "@/services/districts";
 import { CircleCheck, Eye, Info, TriangleAlert } from "lucide-react";
 import { useLanguage } from "@/components/providers/Language";
 import { useExperience } from "@/components/providers/Experience";
@@ -370,7 +372,7 @@ function word(
             ? " " +
               text(
                 `The highest elsewhere for the same grade that day was ${money(other.price)} at ${marketLabel(other.market)}, ${other.district}.`,
-                `அதே நாளில் அதே தரத்துக்குப் பிற மாவட்டங்களில் அதிகபட்சம் ${marketLabel(other.market)}, ${other.district}: ${money(other.price)}.`,
+                `அதே நாளில் அதே தரத்துக்குப் பிற மாவட்டங்களில் அதிகபட்சம் ${marketLabel(other.market)}, ${districtLabel("ta", other.district)}: ${money(other.price)}.`,
               )
             : ""),
         why:
@@ -404,11 +406,11 @@ function word(
         meaning: other
           ? text(
               `The latest report is ${money(other.price)} per kg for ${other.variety} at ${marketLabel(other.market)}, ${other.district}, on ${day(other.date)}.`,
-              `சமீபத்திய அறிக்கை: ${marketLabel(other.market)}, ${other.district}, ${other.variety}, கிலோ ${money(other.price)}, ${day(other.date)}.`,
+              `சமீபத்திய அறிக்கை: ${marketLabel(other.market)}, ${districtLabel("ta", other.district)}, ${other.variety}, கிலோ ${money(other.price)}, ${day(other.date)}.`,
             )
           : text(
               `No recent Tamil Nadu report matches ${v.crop || "this crop"}.`,
-              `${v.crop || "இந்தப் பயிருக்கு"} பொருந்தும் சமீபத்திய தமிழ்நாட்டு அறிக்கை இல்லை.`,
+              `${v.crop ? cropInTamil(String(v.crop)) + " பயிருக்குப்" : "இந்தப் பயிருக்குப்"} பொருந்தும் சமீபத்திய தமிழ்நாட்டு அறிக்கை இல்லை.`,
             ),
         why: text(
           "Markets report only on days when the crop is traded.",

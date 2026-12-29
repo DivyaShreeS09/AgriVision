@@ -112,6 +112,29 @@ async function productPrices(product, district, asked = null, on = null) {
     ...others,
   ];
 }
+/** The best or lowest reports of the past week in the whole state, one line for each market. */
+async function rankedPrices(product, lowest = false) {
+  await productPrices(product, null);
+  const named = new RegExp("^" + product.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i"),
+    since = indianDate(new Date(Date.now() - 7 * 86400000)),
+    rows = await require("../models/CommodityPrice")
+      .find({ state: "Tamil Nadu", commodity: named, observed_date: { $gte: since } })
+      .sort({ observed_date: -1 })
+      .limit(500)
+      .lean(),
+    newest = [...new Map([...rows].reverse().map((r) => [r.market + "|" + r.district, r])).values()];
+  if (newest.length < 2) return null;
+  newest.sort((a, b) => (lowest ? 1 : -1) * (a.modal_price - b.modal_price));
+  return [
+    fact(
+      `Among ${newest.length} Tamil Nadu markets that reported ${product} since ${since}, the ${lowest ? "lowest" : "highest"} are below. Varieties and grades differ, and transport is not counted.`,
+      `${since} முதல் ${tamilName(product)} விலையை அறிக்கையிட்ட ${newest.length} தமிழ்நாட்டுச் சந்தைகளில் ${lowest ? "குறைந்த" : "அதிக"} விலைகள் கீழே உள்ளன. ரகமும் தரமும் வேறுபடலாம்; போக்குவரத்துச் செலவு சேர்க்கப்படவில்லை.`,
+      newest[0].source || "Reported mandi prices",
+      newest[0].observed_date,
+    ),
+    ...newest.slice(0, 3).map(priceFact),
+  ];
+}
 const eventNames = {
   activity: ["field work", "களப் பணி"],
   machinery: ["machinery", "இயந்திரம்"],
@@ -528,7 +551,7 @@ const tools = {
     return [
       ...own,
       fact(
-        `${past.recorded_district} district harvested ${past.low} to ${past.high} kg per hectare${milled[0]} between ${first} and ${last}; the middle year was ${past.median}. This is a past record, not a forecast.`,
+        `${past.recorded_district} district harvested ${past.low} to ${past.high} kg per hectare${milled[0]} between ${first} and ${last}; the median was ${past.median}. This is a past record, not a forecast.`,
         `${tamilDistrict(past.recorded_district)} மாவட்டத்தில் ${first} முதல் ${last} வரை ஹெக்டேருக்கு ${past.low} முதல் ${past.high} கிலோ${milled[1]} விளைந்தது; நடு அளவு ${past.median}. இது கடந்தகாலப் பதிவு, கணிப்பு அல்ல.`,
         past.source,
         `${last}-12-31`,
@@ -613,6 +636,38 @@ const tools = {
         day(t.createdAt),
       ),
     );
+  },
+  async meetings({ userId }) {
+    const rows = await require("../models/Meeting")
+        .find({
+          $or: [{ organizer: userId }, { participants: userId }],
+          status: { $in: ["scheduled", "ongoing"] },
+          endTime: { $gte: new Date() },
+        })
+        .sort({ startTime: 1 })
+        .limit(3)
+        .populate("participants", "name")
+        .lean(),
+      at = (date, locale) =>
+        new Date(date).toLocaleString(locale, {
+          timeZone: "Asia/Kolkata",
+          day: "numeric",
+          month: "long",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+    if (!rows.length)
+      return [fact("No meeting is planned.", "திட்டமிட்ட கூட்டம் எதுவும் இல்லை.", "Your action rooms")];
+    return rows.map((m) => {
+      const people = (m.participants || []).map((p) => clip(p?.name, 40)).filter(Boolean),
+        place = m.location ? clip(m.location, 60) : "";
+      return fact(
+        `${clip(m.title)}: ${at(m.startTime, "en-IN")}${place ? `, ${place}` : ""}. Taking part: ${people.join(", ") || "not recorded"}.`,
+        `${clip(m.title)}: ${at(m.startTime, "ta-IN")}${place ? `, ${place}` : ""}. பங்கேற்பவர்கள்: ${people.join(", ") || "பதிவு இல்லை"}.`,
+        "Your action rooms",
+        day(m.startTime),
+      );
+    });
   },
   async market({ farm, product, question = "", district = askedDistrict(question).district, day: on }) {
     const named = product || (farm?.cropType && saleName(farm.cropType));
@@ -774,6 +829,7 @@ const guideCrop = (product) => {
 };
 module.exports = {
   tools,
+  rankedPrices,
   fact,
   rupees,
   eventFact,

@@ -4,6 +4,7 @@ import L from "leaflet";
 import "leaflet-draw";
 import type { Farm } from "@/services/types";
 import { useLanguage } from "@/components/providers/Language";
+import { cropInTamil } from "@/services/crops";
 import "leaflet/dist/leaflet.css";
 import "leaflet-draw/dist/leaflet.draw.css";
 const icon = new L.Icon({
@@ -119,7 +120,9 @@ export default function FarmMap({
     if (!map || !showTiles) return;
     const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       referrerPolicy: "strict-origin-when-cross-origin",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' +
+        (language === "ta" ? " பங்களிப்பாளர்கள்" : " contributors"),
     });
     tiles.on({
       loading: () => {
@@ -138,7 +141,21 @@ export default function FarmMap({
       /* Leaflet detaches a layer through its own remove event, so listeners are cleared afterwards. */
       tiles.remove().off();
     };
-  }, [map, showTiles, tileAttempt]);
+  }, [map, showTiles, tileAttempt, language]);
+
+  // Leaflet writes its own English names on the zoom buttons.
+  useEffect(() => {
+    if (!map) return;
+    const names = language === "ta" ? ["பெரிதாக்கு", "சிறிதாக்கு"] : ["Zoom in", "Zoom out"];
+    map
+      .getContainer()
+      .querySelectorAll<HTMLElement>(".leaflet-control-zoom-in, .leaflet-control-zoom-out")
+      .forEach((button) => {
+        const name = names[button.classList.contains("leaflet-control-zoom-in") ? 0 : 1];
+        button.title = name;
+        button.setAttribute("aria-label", name);
+      });
+  }, [map, language]);
 
   const latestOverlay = useRef(overlay);
   const image = useRef<L.ImageOverlay | null>(null);
@@ -173,6 +190,20 @@ export default function FarmMap({
   }, [onPolygonCreated]);
   useEffect(() => {
     if (!map || readOnly) return;
+    if (language === "ta") {
+      const { draw, edit } = L.drawLocal;
+      draw.toolbar.buttons.polygon = "வயல் எல்லையை வரையவும்";
+      draw.toolbar.actions = { title: "வரைவதை ரத்து செய்", text: "ரத்து" };
+      draw.toolbar.finish = { title: "வரைவதை முடி", text: "முடி" };
+      draw.toolbar.undo = { title: "கடைசிப் புள்ளியை நீக்கு", text: "கடைசிப் புள்ளியை நீக்கு" };
+      draw.handlers.polygon.tooltip = {
+        start: "எல்லையைத் தொடங்க ஒரு மூலையை அழுத்தவும்.",
+        cont: "அடுத்த மூலையை அழுத்தவும்.",
+        end: "முடிக்க முதல் மூலையை அழுத்தவும்.",
+      };
+      edit.toolbar.buttons.remove = "எல்லையை நீக்கு";
+      edit.toolbar.buttons.removeDisabled = "நீக்க எல்லை இல்லை";
+    }
     const drawn = new L.FeatureGroup().addTo(map);
     const control = new L.Control.Draw({
       position: "topleft",
@@ -204,7 +235,7 @@ export default function FarmMap({
       control.remove();
       drawn.remove();
     };
-  }, [map, readOnly]);
+  }, [map, readOnly, language]);
 
   const hasOverlay = Boolean(overlay);
   useEffect(() => {
@@ -215,7 +246,9 @@ export default function FarmMap({
         : "Registered boundary. Use the satellite legend to interpret saved layers.";
     const layers = L.layerGroup(
       fields.flatMap((field) => [
-        L.marker(field.centre, { icon }).bindPopup(popupText(`${field.name} / ${field.crop}`)),
+        L.marker(field.centre, { icon, alt: field.name, title: field.name }).bindPopup(
+          popupText(`${field.name} / ${language === "ta" ? cropInTamil(field.crop) : field.crop}`),
+        ),
         L.polygon(field.ring, {
           color: hasOverlay ? "#e8b84a" : "#007a61",
           weight: 3,

@@ -34,6 +34,19 @@ type Source = {
   persistence: { snapshots: number; lastSuccessAt?: string };
 };
 
+/** The official English name stays beside each, because the portals use it. */
+const tamilSchemes: Record<string, string> = {
+  "pm-kisan": "பிரதம மந்திரி கிசான் சம்மான் நிதி",
+  pmfby: "பிரதம மந்திரி பயிர்க் காப்பீட்டுத் திட்டம்",
+  pdmc: "ஒரு துளி நீரில் அதிகப் பயிர்: நுண்ணீர்ப் பாசனம்",
+  "tn-solar-pump": "முதலமைச்சரின் சூரிய சக்தி பம்புசெட் திட்டம்",
+  "tn-electric-motor": "மானியத்துடன் மின்மோட்டார் பம்புசெட்",
+  kcc: "கிசான் கடன் அட்டை",
+  "farm-machinery": "வேளாண் இயந்திரமயமாக்கலுக்கான நேரடி மானியம்",
+  "soil-health-card": "மண் வள அட்டை",
+  "tn-agrisnet": "தமிழ்நாடு வேளாண் திட்டப் பட்டியலும் பதிவும்",
+};
+
 export default function Support() {
   const day = useDay();
   const { text, language } = useLanguage(),
@@ -115,7 +128,18 @@ export default function Support() {
                       {topics[s.topic]} ·{" "}
                       {s.level === "state" ? text("Tamil Nadu", "தமிழ்நாடு") : text("National", "தேசிய அளவு")}
                     </p>
-                    <h3>{s.name}</h3>
+                    <h3>
+                      {language === "ta" && tamilSchemes[s.id] ? (
+                        <>
+                          {tamilSchemes[s.id]}
+                          <span lang="en" className="block text-sm font-normal">
+                            {s.name}
+                          </span>
+                        </>
+                      ) : (
+                        s.name
+                      )}
+                    </h3>
                     {s.benefit ? (
                       <>
                         <p className="vision-scheme-benefit">
@@ -140,7 +164,9 @@ export default function Support() {
                         )}
                       </p>
                     )}
-                    <p className="text-sm text-muted-foreground">{s.authority}</p>
+                    <p lang="en" className="text-sm text-muted-foreground">
+                      {s.authority}
+                    </p>
                     <p className="vision-scheme-links">
                       <a href={s.link} target="_blank" rel="noopener noreferrer">
                         {text("Official site", "அதிகாரப்பூர்வ தளம்")}

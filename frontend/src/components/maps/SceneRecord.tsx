@@ -12,7 +12,13 @@ export default function SceneRecord({
   age: number | null;
   acquired: string;
 }) {
-  const { text } = useLanguage();
+  const { language, text } = useLanguage();
+  const day = (value: string) =>
+    new Intl.DateTimeFormat(language === "ta" ? "ta-IN" : "en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "UTC",
+    }).format(new Date(value)) + " UTC";
   const detail = scene.coverage_detail;
   return (
     <section className="vision-scene-record" aria-label={text("Acquisition record", "பதிவின் விவரம்")}>
@@ -55,10 +61,7 @@ export default function SceneRecord({
                   ],
                 ]
               : []),
-            [
-              text("Processed", "செயலாக்கப்பட்ட நேரம்"),
-              scene.processed_at.slice(0, 16).replace("T", " ") + " UTC",
-            ],
+            [text("Processed", "செயலாக்கப்பட்ட நேரம்"), day(scene.processed_at)],
           ] as string[][]
         ).map(([label, value]) => (
           <div key={label}>
@@ -77,8 +80,9 @@ export default function SceneRecord({
           </p>
           {scene.within_field?.groups.map((g) => (
             <p key={g.rank}>
-              {text("Relative group", "ஒப்பீட்டுக் குழு")} {g.rank}: {g.pixels} pixels ·{" "}
-              {g.valid_raster_area_ha.toFixed(4)} ha
+              {text("Relative group", "ஒப்பீட்டுக் குழு")} {g.rank}: {g.pixels}{" "}
+              {text(g.pixels === 1 ? "pixel" : "pixels", "படப்புள்ளிகள்")} · {g.valid_raster_area_ha.toFixed(2)}{" "}
+              ha
             </p>
           ))}
         </>
@@ -86,7 +90,7 @@ export default function SceneRecord({
         <p>
           {text(
             "Red is below the observed field median, neutral near the median and teal above it. The baseline is this image, not a historical or crop-health norm. Missing pixels are transparent.",
-            "கவனித்த வயல் இடைநிலை மதிப்புக்குக் கீழே சிவப்பு, அருகில் நடுநிறம், மேலே பச்சை. அடிப்படை இந்தப் படம் மட்டுமே; வரலாற்று அல்லது பயிர்நலத் தரநிலை அல்ல. தரவில்லாத பிக்சல்கள் வெளிப்படையாக இருக்கும்.",
+            "கவனித்த வயல் இடைநிலை மதிப்புக்குக் கீழே சிவப்பு, அருகில் நடுநிறம், மேலே பச்சை. அடிப்படை இந்தப் படம் மட்டுமே; வரலாற்று அல்லது பயிர்நலத் தரநிலை அல்ல. தரவு இல்லாத படப்புள்ளிகள் வெளிப்படையாக இருக்கும்.",
           )}
         </p>
       ) : activeLayer === "RGB" ? (

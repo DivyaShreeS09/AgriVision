@@ -45,14 +45,18 @@ export default function AccountRecovery({ mode }: { mode: Mode }) {
   const [success, setSuccess] = useState(false);
 
   // Known before anyone types an address: a site without a mail service must not look as if it could send one.
-  const [emailOff, setEmailOff] = useState(false);
+  const [email, setEmail] = useState<"checking" | "on" | "off" | "unknown">(
+    mode === "forgot" ? "checking" : "on",
+  );
   useEffect(() => {
     if (mode !== "forgot") return;
     const controller = new AbortController();
     backendApi
       .get<{ account_email?: boolean }>("/health", { signal: controller.signal })
-      .then(({ data }) => setEmailOff(data.account_email === false))
-      .catch(() => {});
+      .then(({ data }) => setEmail(data.account_email === false ? "off" : "on"))
+      .catch(() => {
+        if (!controller.signal.aborted) setEmail("unknown");
+      });
     return () => controller.abort();
   }, [mode]);
 
@@ -148,10 +152,19 @@ export default function AccountRecovery({ mode }: { mode: Mode }) {
             </p>
           )}
 
-          {emailOff ? (
+          {email === "checking" ? (
+            <p role="status">
+              {text("Checking whether recovery is available…", "கணக்கை மீட்க முடியுமா எனச் சரிபார்க்கிறது…")}
+            </p>
+          ) : email !== "on" ? (
             <>
               <p role="status" className="rounded-lg border border-border px-4 py-3">
-                {t("emailOff")}
+                {email === "off"
+                  ? t("emailOff")
+                  : text(
+                      "Account recovery cannot be reached right now. Reload the page to try again.",
+                      "கணக்கு மீட்பு வசதியை இப்போது அணுக முடியவில்லை. பக்கத்தை மீண்டும் ஏற்றி முயலவும்.",
+                    )}
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <ExploreDemo />

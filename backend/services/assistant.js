@@ -8,7 +8,7 @@ const { understand } = require("./assistantPlan"),
 const { askedProducts, saleName, tamilName } = require("./marketNames");
 const { askedDay, askedDistrict } = require("./questionDetails");
 const { normalizeCrop } = require("./cropWater");
-const farmless = new Set(["tasks", "schemes", "alerts"]);
+const farmless = new Set(["tasks", "meetings", "schemes", "alerts"]);
 // These answer for a crop rather than for the field, so a crop named in the question replaces the field's.
 const cropTools = new Set(["market", "pests", "storage", "suitability"]);
 const needsField = new Set(["suitability"]);
@@ -37,6 +37,7 @@ const keywords = {
   checks:
     /what should i|check|next|today|attention|how (is|are) my|what.{0,12}changed|என்ன செய்ய|கவனி|இன்று|அடுத்து|எப்படி (இருக்|உள்ள)|என்ன மாற/i,
   tasks: /task|action room|பணி/i,
+  meetings: /\bmeetings?\b|கூட்டம்|கூட்டத்/i,
   market:
     /price|\brates?\b|market|\bsell|\bfetch|\btraders?\b|வியாபாரி|\b(pay|paid|paying|buying|buyers?)\b|mandi|விலை(?!ச)|சந்தை|மண்டி|விற்க/i,
   suitability:

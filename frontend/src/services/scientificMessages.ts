@@ -23,6 +23,9 @@ const scientificMessages: Record<string, string> = {
   "Coarse model estimates, not direct farm measurements. Q0.05/Q0.95 are model prediction quantiles.":
     "இவை பெரிய பரப்புக்கான மாதிரி மதிப்பீடுகள்; உங்கள் வயலில் அளந்தவை அல்ல. Q0.05, Q0.95 என்பவை மாதிரியின் கீழ், மேல் வரம்புகள்.",
   "No matching prices have been stored.": "பொருந்தும் விலைப் பதிவுகள் எதுவும் சேமிக்கப்படவில்லை.",
+  "Your planting date": "உங்கள் நடவுத் தேதி",
+  "Open-Meteo / underlying forecast or reanalysis models": "Open-Meteo மற்றும் அது பயன்படுத்தும் வானிலை மாதிரிகள்",
+  "AGMARKNET via India Mandi API": "AGMARKNET, India Mandi API வழியாக",
   "Stored satellite observations": "சேமித்த செயற்கைக்கோள் பதிவுகள்",
   "Review recorded irrigation alongside modeled water balance":
     "பாசனப் பதிவையும் நீர்க் கணக்கையும் ஒப்பிட்டுப் பாருங்கள்",
@@ -389,6 +392,9 @@ export function translateScientific(language: "en" | "ta", message: string): str
   if (Object.hasOwn(scientificMessages, message)) {
     return scientificMessages[message];
   }
+
+  const soil = message.trim().toLowerCase();
+  if (Object.hasOwn(soilTextures, soil)) return soilTextures[soil];
 
   const temperature = message.match(
     /^Forecast temperatures range from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?) degrees Celsius\. Compare with locally recommended conditions for your crop and growth stage\.$/,

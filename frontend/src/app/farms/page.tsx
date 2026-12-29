@@ -1,4 +1,6 @@
 "use client";
+import { translateScientific } from "@/services/scientificMessages";
+import { districtLabel } from "@/services/districts";
 import { cropInTamil } from "@/services/crops";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -18,7 +20,7 @@ const districts =
     ",",
   );
 export default function Farms() {
-  const { text, t } = useLanguage();
+  const { language, text, t } = useLanguage();
   const farms = useApi<Farm[]>("/farms"),
     profile = useSession();
   const [boundary, setBoundary] = useState<[number, number][]>([]),
@@ -180,7 +182,7 @@ export default function Farms() {
                     </Link>
                     <p>
                       {text(f.cropType, cropInTamil(f.cropType))}
-                      {f.district && " · " + f.district} ·{" "}
+                      {f.district && " · " + districtLabel(language, f.district)} ·{" "}
                       <span className="agri-number">
                         {f.areaUnit === "hectares" && Number.isFinite(f.area)
                           ? f.area.toFixed(2) + " ha"
@@ -191,7 +193,9 @@ export default function Farms() {
                       </span>
                     </p>
                     <p>
-                      {text("Soil type", "மண் வகை")}: {f.soilType || text("Not entered", "பதிவு செய்யப்படவில்லை")}{" "}
+                      {text("Soil type", "மண் வகை")}:{" "}
+                      {translateScientific(language, f.soilType ?? "") ||
+                        text("Not entered", "பதிவு செய்யப்படவில்லை")}{" "}
                       · {text("User entered", "பயனர் பதிவு")}
                     </p>
                   </li>

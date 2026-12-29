@@ -1,4 +1,5 @@
 "use client";
+import { districtLabel } from "@/services/districts";
 import { useState, type FormEvent } from "react";
 import { useApi } from "@/hooks/useApi";
 import { backendApi, errorMessage } from "@/services/api";
@@ -118,8 +119,8 @@ export default function YieldEstimate({
           </p>
           <p>
             {text(
-              `This is what ${past.recorded_district} district harvested in ${past.years} recorded years from ${past.period[0]} to ${past.period[1]}. The middle year gave ${num.format(past.median)} kg/ha.`,
-              `${past.period[0]} முதல் ${past.period[1]} வரை பதிவான ${past.years} ஆண்டுகளில் ${past.recorded_district} மாவட்டத்தில் கிடைத்த மகசூல் இது. நடு ஆண்டின் அளவு ${num.format(past.median)} kg/ha.`,
+              `This is what ${past.recorded_district} district harvested in ${past.years} recorded years from ${past.period[0]} to ${past.period[1]}. The median was ${num.format(past.median)} kg/ha: about half the years gave more and half gave less.`,
+              `${past.period[0]} முதல் ${past.period[1]} வரை பதிவான ${past.years} ஆண்டுகளில் ${districtLabel("ta", past.recorded_district)} மாவட்டத்தில் கிடைத்த மகசூல் இது. இடைநிலை அளவு ${num.format(past.median)} kg/ha: ஏறக்குறைய பாதி ஆண்டுகளில் இதைவிட அதிகமும், மீதி ஆண்டுகளில் குறைவும் கிடைத்தது.`,
             )}
           </p>
           <p>

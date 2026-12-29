@@ -1,5 +1,6 @@
 "use client";
 
+import { cropInTamil } from "@/services/crops";
 import { useLanguage } from "@/components/providers/Language";
 import { useState } from "react";
 import { useDay } from "@/components/FieldFindings";
@@ -146,7 +147,7 @@ export default function SupplyChainTrace({
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <dt className="text-sm text-muted-foreground">{t("crop")}</dt>
-                  <dd>{trace.crop}</dd>
+                  <dd>{text(trace.crop, cropInTamil(trace.crop))}</dd>
                 </div>
 
                 <div>

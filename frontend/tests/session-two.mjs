@@ -536,7 +536,7 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     await page.screenshot({ path: path.join(root, "frontend", ".next-e2e", "cooperative-error-ta-390.png") });
     await page.unroute(/\/api\/cooperative-lots\?roomId=/);
     await page.getByRole("button", { name: "தொகுப்புத் தடத்தைப் புதுப்பிக்கவும்", exact: true }).click();
-    await page.getByRole("heading", { name: "Browser cooperative lot · Rice", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Browser cooperative lot · அரிசி", exact: true }).waitFor();
     for (const width of [320, 390, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(

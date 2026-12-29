@@ -95,6 +95,8 @@ AgriVision reads public satellite images. The calculation and its checks are des
 | SAVI | Soil-Adjusted Vegetation Index | Vegetation analysis accounting for soil background |
 | NDBI | Normalized Difference Built-up Index | Built-up surface characteristics |
 
+NDMI and NDBI use the same two bands in opposite order, so one is always the exact negative of the other. They are one measurement, not two pieces of evidence.
+
 ### Processing pipeline
 
 ```mermaid

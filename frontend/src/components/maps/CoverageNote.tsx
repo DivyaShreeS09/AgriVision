@@ -19,8 +19,8 @@ export default function CoverageNote({ scene }: { scene: Preview }) {
     <p className="vision-coverage" data-grade={grade}>
       <strong>{label}.</strong>{" "}
       {text(
-        `This image shows ${seen}% of the field (${pixels} pixels, each ${scene.resolution_m} m wide).`,
-        `இந்தப் படம் வயலின் ${seen}% பகுதியைக் காட்டுகிறது (${pixels} படப்புள்ளிகள்; ஒவ்வொன்றும் ${scene.resolution_m} மீ அகலம்).`,
+        `This image shows ${seen}% of the field (${pixels} ${pixels === 1 ? "pixel" : "pixels, each"} ${scene.resolution_m} m wide).`,
+        `இந்தப் படம் வயலின் ${seen}% பகுதியைக் காட்டுகிறது (${pixels === 1 ? "ஒரே படப்புள்ளி;" : `${pixels} படப்புள்ளிகள்; ஒவ்வொன்றும்`} ${scene.resolution_m} மீ அகலம்).`,
       )}{" "}
       {grade === "adequate"
         ? text(

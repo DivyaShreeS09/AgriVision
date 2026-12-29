@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { useApi } from "@/hooks/useApi";
@@ -224,7 +225,7 @@ export default function CropCases({ farmId }: { farmId?: string }) {
           <li key={c._id} className="my-5">
             <details>
               <summary className="cursor-pointer font-semibold">
-                {c.crop} · {day(c.symptoms.startedDate)} · {kind(c.status)}
+                {text(c.crop, cropInTamil(c.crop))} · {day(c.symptoms.startedDate)} · {kind(c.status)}
               </summary>
               <p>{c.symptoms.description}</p>
               {c.photoRef && (

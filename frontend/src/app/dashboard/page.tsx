@@ -1,5 +1,6 @@
 "use client";
 
+import { districtLabel } from "@/services/districts";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -19,6 +20,7 @@ import { useLanguage } from "@/components/providers/Language";
 import { useSession } from "@/components/providers/Session";
 import type { Farm } from "@/services/types";
 import { cropInTamil } from "@/services/crops";
+import { sampleIn } from "@/services/sampleTamil";
 import { orderStage } from "@/services/orders";
 import { translateScientific } from "@/services/scientificMessages";
 import { Workspace, Message, actionClass, fieldClass, quietActionClass } from "@/components/ui/Workspace";
@@ -162,12 +164,12 @@ export default function Dashboard() {
             <div>
               <p>
                 {text("Welcome", "வணக்கம்")}
-                {profile.data?.name && ", " + profile.data.name}.
+                {profile.data?.name && ", " + sampleIn(language, profile.data.name)}.
               </p>
               <h2 className="vision-display break-words">{field.farmName}</h2>
               <p>
                 {text(field.cropType ?? "", cropInTamil(field.cropType ?? ""))}
-                {field.district && ` · ${field.district}`} ·{" "}
+                {field.district && ` · ${districtLabel(language, field.district)}`} ·{" "}
                 {field.areaUnit === "hectares" && Number.isFinite(field.area)
                   ? number.format(field.area) + " ha"
                   : text("Area unavailable", "பரப்பளவு கிடைக்கவில்லை")}
@@ -185,8 +187,8 @@ export default function Dashboard() {
                     )
                   : checking
                     ? text(
-                        "Nothing urgent so far. Still loading some sources.",
-                        "இதுவரை அவசரம் எதுவும் இல்லை. சில தகவல்கள் இன்னும் வருகின்றன.",
+                        "Still checking. Some information has not arrived yet.",
+                        "இன்னும் சரிபார்க்கிறது. சில தகவல்கள் வந்து சேரவில்லை.",
                       )
                     : brief.items.some((item) => ["weather", "water", "vegetation"].includes(item.category))
                       ? text("Nothing urgent in the evidence we have.", "கிடைத்த தகவல்களில் அவசரம் எதுவும் இல்லை.")
@@ -328,7 +330,7 @@ export default function Dashboard() {
           <div>
             <p className="text-muted-foreground break-words">
               {text("Welcome", "வணக்கம்")}
-              {profile.data?.name && ", " + profile.data.name}.
+              {profile.data?.name && ", " + sampleIn(language, profile.data.name)}.
             </p>
             <h2>
               {trader

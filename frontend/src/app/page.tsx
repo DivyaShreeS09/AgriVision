@@ -65,7 +65,7 @@ const footerLinks = [
   {
     title: ["Open now", "இப்போதே பாருங்கள்"],
     links: [
-      ["/#explore", "Worked examples", "எடுத்துக்காட்டுகள்"],
+      ["/#evidence", "Worked examples", "எடுத்துக்காட்டுகள்"],
       ["/support#schemes", "Government schemes", "அரசுத் திட்டங்கள்"],
       ["/support#alerts", "Official alerts", "அதிகாரப்பூர்வ எச்சரிக்கைகள்"],
       ["/loans", "Loan calculator", "கடன் கணக்கீடு"],
@@ -179,7 +179,7 @@ export default function Home() {
           )}
           <nav aria-label={text("Preview real evidence", "உண்மைத் தரவு முன்னோட்டம்")} className={s.heroEvidence}>
             {tools.map(({ id, label, icon: Icon }) => (
-              <a href="#explore" key={id} onClick={() => setActive(id)}>
+              <a href="#evidence" key={id} onClick={() => setActive(id)}>
                 <Icon size={17} aria-hidden="true" />
                 {text(label[0], label[1])}
                 <ArrowUpRight size={15} aria-hidden="true" />
@@ -209,7 +209,7 @@ export default function Home() {
               "வரப்பிலிருந்து அருகிலுள்ள வரிசைகளே தெரியும். தெளிவான செயற்கைக்கோள் படம் முழு வயலையும் ஒரே பார்வையில் காட்டும். செயற்கைக்கோள்கள் அடிக்கடி கடந்து சென்றாலும், மழைக்காலத்தில் மேகம் வாரக்கணக்கில் வயலை மறைக்கலாம்; எனவே ஒவ்வொரு படமும் எவ்வளவு பகுதியைக் கண்டது என்பதை இங்கே சொல்கிறோம். ஒரு பகுதியின் பசுமை மற்றதைவிடக் குறைவாகத் தெரிந்தால், முதலில் எங்கு நடப்பது என்று தெரியும். அதன் பொருளை உங்கள் கண்களும் மண் பரிசோதனையும் உள்ளூர் நிபுணரும் முடிவு செய்ய வேண்டும்.",
             )}
           </p>
-          <a href="#explore" className={s.textLink}>
+          <a href="#evidence" className={s.textLink}>
             {text("Explore the evidence", "ஆதாரங்களை ஆராயுங்கள்")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
@@ -231,7 +231,7 @@ export default function Home() {
             />
           </figure>
         </div>
-        <div className={s.demo}>
+        <div id="evidence" tabIndex={-1} className={s.demo}>
           <div
             className={s.demoNav}
             role="group"
@@ -370,7 +370,7 @@ export default function Home() {
               "அறுவடை அளவையும் செலவையும் பதிவு செய்யுங்கள். சந்தையைத் தேர்ந்தெடுக்கும் முன், அறிக்கையிடப்பட்ட விலைகளை உங்கள் போக்குவரத்துச் செலவுடன் ஒப்பிடுங்கள்.",
             )}
           </p>
-          <a href="#explore" className={s.textLink} onClick={() => setActive("market")}>
+          <a href="#evidence" className={s.textLink} onClick={() => setActive("market")}>
             {text("Try a market comparison", "சந்தை ஒப்பீட்டைப் பாருங்கள்")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>

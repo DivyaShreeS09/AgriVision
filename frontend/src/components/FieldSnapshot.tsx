@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -208,7 +209,10 @@ export function FieldSnapshot({ farm, data }: { farm: Farm; data: Assessment | n
             <div className="mt-3 space-y-3">
               <p>
                 {selectedSeason.crops
-                  .map((crop) => crop.crop + (crop.variety ? " / " + crop.variety : ""))
+                  .map(
+                    (crop) =>
+                      text(crop.crop, cropInTamil(crop.crop)) + (crop.variety ? " / " + crop.variety : ""),
+                  )
                   .join(" · ")}{" "}
                 · {day(selectedSeason.startDate)}
               </p>

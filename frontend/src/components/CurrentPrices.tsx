@@ -1,4 +1,5 @@
 "use client";
+import { districtLabel } from "@/services/districts";
 import { useState } from "react";
 import { useApi } from "@/hooks/useApi";
 import { commonCrops as common, cropInTamil } from "@/services/crops";
@@ -190,7 +191,7 @@ export default function CurrentPrices({ farms }: { farms: Farm[] | null }) {
                     <th scope="row">
                       {marketLabel(r.market)}
                       <small>
-                        {r.official_district}
+                        {districtLabel(language, r.official_district)}
                         {" · "}
                         {nearby(r)
                           ? text("your district", "உங்கள் மாவட்டம்")

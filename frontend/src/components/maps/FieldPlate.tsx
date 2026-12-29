@@ -47,7 +47,7 @@ export default function FieldPlate({
                   [box[3], box[2]],
                 ],
                 opacity: drawn === "RGB" ? 1 : 0.88,
-                label: drawn + " " + shown.acquired_at,
+                label: drawn + " · " + date,
                 onError: () => setFailed(shown.id),
               }
             : undefined
@@ -144,7 +144,7 @@ function ZoneNote({ image }: { image: BriefImage }) {
                 `வயலின் ${hidden}% மேகத்தால் மறைந்துள்ளது. தெரியும் பகுதியை மட்டும் வரிசைப்படுத்தினால் தவறான எண்ணம் தரும்; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
               )
             : text(
-                `Only ${image.indices.NDVI.valid_pixels} clear pixels cover this field. That is too few to compare its parts, so the greenness map is shown.`,
+                `Only ${image.indices.NDVI.valid_pixels} clear ${image.indices.NDVI.valid_pixels === 1 ? "pixel covers" : "pixels cover"} this field. That is too few to compare its parts, so the greenness map is shown.`,
                 `இந்த வயலில் ${image.indices.NDVI.valid_pixels} தெளிவான படப்புள்ளிகள் மட்டுமே உள்ளன. பகுதிகளை ஒப்பிட இது போதாது; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
               )}
       </span>

@@ -1,4 +1,6 @@
 "use client";
+import { translateScientific } from "@/services/scientificMessages";
+import { districtLabel } from "@/services/districts";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -61,6 +63,7 @@ const tools: Record<string, [string, string]> = {
   cases: ["crop health cases", "பயிர்நலப் பதிவுகள்"],
   checks: ["suggested field checks", "பரிந்துரைத்த வயல் சோதனைகள்"],
   tasks: ["assigned tasks", "ஒதுக்கிய பணிகள்"],
+  meetings: ["planned meetings", "திட்டமிட்ட கூட்டங்கள்"],
   market: ["market reports for this crop", "இப்பயிருக்கான சந்தை அறிக்கைகள்"],
   suitability: ["crop comparison", "பயிர் ஒப்பீடு"],
   pests: ["pest guide", "பூச்சி வழிகாட்டி"],
@@ -408,11 +411,16 @@ export default function Assistant() {
               </div>
               <div>
                 <dt>{text("District", "மாவட்டம்")}</dt>
-                <dd>{farm.district || text("Not entered", "பதிவு செய்யப்படவில்லை")}</dd>
+                <dd>
+                  {districtLabel(language, farm.district ?? "") || text("Not entered", "பதிவு செய்யப்படவில்லை")}
+                </dd>
               </div>
               <div>
                 <dt>{text("Soil type", "மண் வகை")}</dt>
-                <dd>{farm.soilType || text("Not entered", "பதிவு செய்யப்படவில்லை")}</dd>
+                <dd>
+                  {translateScientific(language, farm.soilType ?? "") ||
+                    text("Not entered", "பதிவு செய்யப்படவில்லை")}
+                </dd>
               </div>
             </dl>
           )}

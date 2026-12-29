@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useState } from "react";
 import Link from "next/link";
 import { useApi } from "@/hooks/useApi";
@@ -89,7 +90,8 @@ export default function FarmAccounts() {
               <h3>
                 {name}
                 <small>
-                  {crops.map((c) => c.crop).join(", ")} · {text("from", "தொடக்கம்")} {day(startDate)}
+                  {crops.map((c) => text(c.crop, cropInTamil(c.crop))).join(", ")} · {text("from", "தொடக்கம்")}{" "}
+                  {day(startDate)}
                 </small>
               </h3>
               <dl>

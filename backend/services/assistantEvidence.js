@@ -5,6 +5,7 @@ const { indianDate } = require("./localDates"),
   { evaluate } = require("./assistantPlan"),
   {
     tools,
+    rankedPrices,
     fact,
     rupees,
     eventFact,
@@ -549,6 +550,14 @@ async function soil(ctx) {
 const monthName = (n, locale) =>
   new Date(Date.UTC(2026, n - 1, 1)).toLocaleString(locale, { month: "long", timeZone: "UTC" });
 async function cropChoice(ctx) {
+  if (ctx.row.measure === "window")
+    return [
+      lead(
+        "I do not have the published sowing or transplanting dates here. They are in the crop calendar under Crop planning. Ask your agriculture officer about this year's water release and your variety.",
+        "விதைப்பு அல்லது நடவுக்கான வெளியிடப்பட்ட தேதிகள் என்னிடம் இல்லை. பயிர்த் திட்டமிடல் பக்கத்திலுள்ள பயிர் நாட்காட்டியில் அவை உள்ளன. இந்த ஆண்டின் நீர்த் திறப்பையும் உங்கள் ரகத்தையும் பற்றி வேளாண் அலுவலரிடம் கேளுங்கள்.",
+        "Crop calendar",
+      ),
+    ];
   const { row, product, farm } = ctx,
     month = row.month || Number(indianDate().slice(5, 7)),
     subject = product ? { ...farm, cropType: guideCrop(product) } : farm,
@@ -574,6 +583,46 @@ async function cropChoice(ctx) {
       dry.reference.retrieved_on || null,
     ),
     ...rows,
+  ];
+}
+/** Which part of the field to look at. The map holds the place; words here give only what was measured. */
+async function greenness(ctx) {
+  if (ctx.row.measure !== "where") return tools.satellite(ctx);
+  const rows = await require("../models/SatellitePreview")
+      .find({ farmId: ctx.farm._id })
+      .select("metadata.acquired_at metadata.indices.NDVI metadata.provider")
+      .sort({ "metadata.acquired_at": -1 })
+      .limit(40)
+      .lean(),
+    seen = rows.find(({ metadata: { indices } }) => {
+      const n = indices?.NDVI;
+      return n?.valid_coverage >= 0.5 && n.valid_pixels >= 30 && n.p10 != null && n.p90 != null;
+    })?.metadata;
+  if (!seen)
+    return [
+      lead(
+        "No saved image shows enough of this field to compare its parts. Walk the field and look for shorter or paler plants.",
+        "வயலின் பகுதிகளை ஒப்பிடப் போதுமான படம் எதுவும் இல்லை. வயலில் நடந்து, குட்டையான அல்லது வெளிறிய செடிகளைப் பாருங்கள்.",
+        "Stored satellite observations",
+      ),
+    ];
+  const { p10, p90 } = seen.indices.NDVI,
+    on = indianDate(new Date(seen.acquired_at)),
+    span = [fixed(p10, 2), fixed(p90, 2)];
+  return [
+    p90 - p10 < 0.1
+      ? lead(
+          `On ${on} the field looked even: most of it had greenness (NDVI) from ${span[0]} to ${span[1]}. No part stands out.`,
+          `${on} அன்று வயல் சீராகத் தெரிந்தது: பெரும்பாலான பகுதியின் பசுமை (NDVI) ${span[0]} முதல் ${span[1]} வரை. தனியாகத் தெரியும் பகுதி இல்லை.`,
+          seen.provider,
+          on,
+        )
+      : lead(
+          `On ${on} greenness (NDVI) ran from ${span[0]} to ${span[1]} across the field. The palest third is marked on the “Where to look” map on your dashboard. Walk there first. The image cannot tell the cause.`,
+          `${on} அன்று வயலின் பசுமை (NDVI) ${span[0]} முதல் ${span[1]} வரை இருந்தது. மிக வெளிறிய மூன்றில் ஒரு பகுதி முகப்பிலுள்ள “எங்கு பார்க்க வேண்டும்” வரைபடத்தில் குறிக்கப்பட்டுள்ளது. முதலில் அங்கு செல்லுங்கள். காரணத்தைப் படம் சொல்லாது.`,
+          seen.provider,
+          on,
+        ),
   ];
 }
 const hectares = (farm) => (farm.areaUnit && farm.areaUnit !== "hectares" ? null : farm.area);
@@ -613,11 +662,18 @@ const own = {
   seasons: seasonRecords,
   soil,
   suitability: cropChoice,
+  satellite: greenness,
   farm: field,
   pests,
   schemes: ({ row, question }) => tools.schemes({ question: schemeWords[row.item] || question }),
-  market: ({ farm, product, row }) =>
-    tools.market({ farm, product, district: row.district, day: row.from, question: "" }),
+  market: async ({ farm, product, row }) => {
+    const named = product || (farm?.cropType && saleName(farm.cropType)),
+      ranked =
+        named &&
+        ["highest", "lowest"].includes(row.measure) &&
+        (await rankedPrices(named, row.measure === "lowest"));
+    return ranked || tools.market({ farm, product, district: row.district, day: row.from, question: "" });
+  },
   storage: ({ farm, product }) =>
     tools.storage({ farm: product ? { ...farm, cropType: guideCrop(product) } : farm }),
 };
@@ -691,7 +747,7 @@ function sumFact({ expression, unit }, values, given, season = null) {
   );
 }
 const cropTools = new Set(["market", "pests", "storage", "suitability"]),
-  farmless = new Set(["tasks", "schemes", "alerts"]);
+  farmless = new Set(["tasks", "meetings", "schemes", "alerts"]);
 /** Whether a named crop is simply the field's own crop under another name. */
 const isOwn = (crop, farm) =>
   Boolean(farm) &&

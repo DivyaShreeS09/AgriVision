@@ -1,5 +1,7 @@
 "use client";
 
+import { cropInTamil } from "@/services/crops";
+import { districtLabel } from "@/services/districts";
 import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
 import type { ScienceResult } from "@/services/types";
@@ -220,7 +222,8 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
 
           {data.farm && (
             <p>
-              {data.farm.name} | {data.farm.crop} | {data.farm.district}
+              {data.farm.name} | {text(data.farm.crop, cropInTamil(data.farm.crop))} |{" "}
+              {districtLabel(language, data.farm.district)}
               {typeof data.farm.area_hectares === "number" && (
                 <> · {formatNumber(data.farm.area_hectares)} ha</>
               )}
@@ -550,7 +553,7 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
                         <tr key={i} className="border-b border-border">
                           <td className="p-2">
                             {row.market}
-                            <p className="text-xs">{row.district}</p>
+                            <p className="text-xs">{districtLabel(language, row.district)}</p>
                           </td>
                           <td className="p-2">{formatNumber(row.min_price_per_kg)}</td>
                           <td className="p-2">{formatNumber(row.modal_price_per_kg)}</td>

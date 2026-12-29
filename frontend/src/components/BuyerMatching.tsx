@@ -1,4 +1,6 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
+import { districtLabel } from "@/services/districts";
 import { useState, type FormEvent } from "react";
 import { backendApi, errorMessage } from "@/services/api";
 import { useApi } from "@/hooks/useApi";
@@ -136,7 +138,7 @@ export function BuyerPreference() {
 }
 
 export function BuyerMatches({ listingId }: { listingId: string }) {
-  const { text } = useLanguage();
+  const { language, text } = useLanguage();
   const [result, setResult] = useState<{
     data: { businessName: string; crop: string; district: string; minimumKg: number; grade: string | null }[];
     reason?: string;
@@ -175,7 +177,8 @@ export function BuyerMatches({ listingId }: { listingId: string }) {
               <ul>
                 {result.data.map((match, index) => (
                   <li key={index}>
-                    {match.businessName} · {match.crop} · {match.district} · {text("minimum", "குறைந்தபட்சம்")}{" "}
+                    {match.businessName} · {text(match.crop, cropInTamil(match.crop))} ·{" "}
+                    {districtLabel(language, match.district)} · {text("minimum", "குறைந்தபட்சம்")}{" "}
                     {match.minimumKg} / {result.availableQuantityKg} kg ·{" "}
                     {match.grade
                       ? text("Preferred grade", "விரும்பும் தரம்") + " " + match.grade

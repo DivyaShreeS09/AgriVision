@@ -18,7 +18,7 @@
   overflow: hidden;
   display: grid;
   grid-template-rows: auto auto 1fr;
-  min-height: max(100svh, 620px);
+  min-height: clamp(620px, 100svh, 900px);
   background: #8fb47a;
 }
 :global(.dark) .hero {
@@ -247,6 +247,7 @@
   max-width: 20ch;
 }
 .demo {
+  scroll-margin-top: 16px;
   padding: 10px;
   border: 1px solid transparent;
   border-radius: 16px;
@@ -711,6 +712,7 @@
   line-height: 1.32;
 }
 :global(html[lang="ta"]) .heroText h1 {
+  max-width: 14.5em;
   font-size: clamp(1.75rem, min(4vw, 7.4svh), 4rem);
   line-height: 1.24;
 }
@@ -777,6 +779,32 @@
     padding: 8px 4px;
     font-size: 0.88rem;
     line-height: 1.25;
+  }
+}
+/* Wide screens centre the message over the photograph, so no empty band is left under the buttons. */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .hero {
+    --veil:
+      linear-gradient(180deg, rgb(250 249 243/0.9), rgb(250 249 243/0) 26%),
+      radial-gradient(
+        76% 84% at 10% 46%,
+        rgb(250 249 243/0.94),
+        rgb(250 249 243/0.76) 52%,
+        rgb(250 249 243/0) 100%
+      );
+    grid-template-rows: auto 1fr auto;
+  }
+  :global(.dark) .hero {
+    --veil:
+      linear-gradient(180deg, rgb(6 24 16/0.86), rgb(6 24 16/0) 30%),
+      radial-gradient(78% 84% at 10% 46%, rgb(6 24 16/0.9), rgb(6 24 16/0.66) 52%, rgb(6 24 16/0) 100%);
+  }
+  .heroText {
+    align-self: center;
+    padding-block: 12px 28px;
+  }
+  .heroFoot {
+    margin-top: 0;
   }
 }
 /* Upright screens get a portrait photograph (page.tsx), with the headline over its sky. */

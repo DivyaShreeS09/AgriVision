@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useLanguage } from "@/components/providers/Language";
 
 import { useApi } from "@/hooks/useApi";
@@ -142,7 +143,7 @@ export default function MarketplaceIntelligence() {
                     {rows.map((row) => (
                       <tr key={row.crop} className="border-b border-border">
                         <th scope="row" className="p-3">
-                          {row.crop}
+                          {text(row.crop, cropInTamil(row.crop))}
                         </th>
                         {[
                           row.available_kg,

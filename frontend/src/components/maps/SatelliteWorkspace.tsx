@@ -345,7 +345,7 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
         [north, east],
       ],
       opacity,
-      label: activeLayer + " " + item.acquired_at,
+      label: activeLayer + " · " + acquisitionTime(item),
       onLoad: image.onLoad,
       onError: image.onError,
     };
@@ -656,9 +656,11 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
             </p>
           </div>
         )}
+        {scene && <CoverageNote scene={scene} />}
         {scene && (
           <div
             className="vision-index-rail"
+            data-grade={grade(scene)}
             role="group"
             aria-label={text("Field mean of each index", "ஒவ்வொரு குறியீட்டின் வயல் சராசரி")}
           >
@@ -700,7 +702,6 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
             )}
           </div>
         )}
-        {scene && <CoverageNote scene={scene} />}
         {age !== null && age > 30 && (
           <p role="status" className="vision-stale">
             {text(

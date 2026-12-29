@@ -1,4 +1,5 @@
 "use client";
+import { cropInTamil } from "@/services/crops";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { qrcodegen } from "@/vendor/qrcodegen";
 import { useApi } from "@/hooks/useApi";
@@ -217,7 +218,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
       {lots.map((lot) => (
         <article className="my-5" key={lot._id}>
           <h4 className="font-semibold">
-            {lot.name} · {lot.crop}
+            {lot.name} · {text(lot.crop, cropInTamil(lot.crop))}
           </h4>
           <p>
             {text("Mutually consented, uncancelled quantity", "இருவரும் ஒப்புக்கொண்ட, ரத்தாகாத அளவு")}:{" "}
@@ -283,7 +284,7 @@ export default function CooperativeLots({ roomId }: { roomId?: string }) {
           <ul>
             {lot.links.map((link) => (
               <li key={link.id} className="my-3">
-                {link.crop} · {link.grade} · {link.quantityKg} kg ·{" "}
+                {text(link.crop, cropInTamil(link.crop))} · {link.grade} · {link.quantityKg} kg ·{" "}
                 {text(...(linkStage[link.status] ?? [link.status, link.status]))} ·{" "}
                 {text(...(orderStage[link.orderStatus] ?? [link.orderStatus, link.orderStatus]))}
                 {link.canAccept && (

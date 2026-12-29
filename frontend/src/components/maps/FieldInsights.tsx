@@ -4,6 +4,8 @@ import { daysSince, percent, type Preview } from "./satellitePreview";
 
 export default function FieldInsights({ scene, viewedAt }: { scene: Preview; viewedAt: number }) {
   const { text } = useLanguage();
+  const fragment =
+    evidenceGrade(scene.indices.NDVI?.valid_coverage, scene.indices.NDVI?.valid_pixels) === "insufficient";
 
   const metrics = [
     {
@@ -83,7 +85,7 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
   const age = daysSince(scene.acquired_at, viewedAt);
 
   return (
-    <section className="space-y-4 pt-3">
+    <section className="space-y-4 pt-3" data-fragment={fragment || undefined}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="agri-eyebrow">{text("Satellite observations", "செயற்கைக்கோள் பதிவுகள்")}</p>
@@ -102,6 +104,14 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
         </span>
       </div>
 
+      {fragment && (
+        <p className="vision-stale">
+          {text(
+            "Almost none of the field was seen in this image. The numbers below describe a fragment, not your field. Choose another date.",
+            "இந்தப் படத்தில் வயலின் மிகச் சிறிய பகுதியே தெரிந்தது. கீழுள்ள எண்கள் அந்தத் துண்டை மட்டும் குறிக்கும்; உங்கள் வயலை அல்ல. வேறு தேதியைத் தேர்ந்தெடுக்கவும்.",
+          )}
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {metrics.map((metric) => {
           const stat = scene.indices[metric.key];
@@ -115,7 +125,11 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
                 <span className="text-xs text-muted-foreground">{metric.key}</span>
               </div>
 
-              <p className="agri-number text-3xl">{available ? mean.toFixed(3) : "—"}</p>
+              <p
+                className={fragment ? "agri-number text-base text-muted-foreground" : "agri-number text-3xl"}
+              >
+                {available ? mean.toFixed(3) : "—"}
+              </p>
 
               <p className="text-xs text-muted-foreground">
                 {text("Usable coverage", "பயன்படக்கூடிய பரப்பு")}: {percent(stat?.valid_coverage)}
@@ -159,6 +173,12 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
         })}
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        {text(
+          "NDMI and NDBI come from the same two bands with the sign reversed, so one is always the negative of the other. When both change, that is one piece of evidence, not two.",
+          "NDMI, NDBI இரண்டும் ஒரே இரு பட்டைகளிலிருந்து, குறி மட்டும் மாற்றிக் கணக்கிடப்படுகின்றன; ஒன்று எப்போதும் மற்றதன் எதிர்மறை. இரண்டும் மாறினால் அது ஒரே ஆதாரம்; இரண்டு அல்ல.",
+        )}
+      </p>
       <p className="text-sm text-muted-foreground">
         {text(
           "These are satellite-derived indices, not disease diagnoses or irrigation prescriptions. Coverage describes usable pixels, not measurement accuracy.",

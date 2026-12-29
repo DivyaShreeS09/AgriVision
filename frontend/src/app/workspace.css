@@ -1003,6 +1003,14 @@ p.vision-tag {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* A fragment of a field must not look like a reading of it. */
+.vision-index-rail[data-grade="insufficient"] button strong {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.vision-index-rail[data-grade="insufficient"] .vision-raster-legend b {
+  display: none;
+}
 .vision-index-rail button:disabled {
   opacity: 0.5;
 }
@@ -3301,4 +3309,11 @@ button.vision-row[aria-current] {
 }
 .vision-layer-meaning p:first-child {
   font-size: 1.12rem;
+}
+
+/* The menu button already opens the same pages, and both do not fit. */
+@media (max-width: 359px) {
+  .vision-topbar .as-deck {
+    display: none;
+  }
 }
