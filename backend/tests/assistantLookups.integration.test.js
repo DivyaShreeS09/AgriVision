@@ -107,6 +107,14 @@ test("Best-price, planting-date and future-harvest questions are read by rule wh
     "On which day were the seedlings planted?",
   );
   assert.ok(nursery.lookups.some((l) => l.tool === "diary" && l.activity === "planting" && !l.item));
+  const seen = { tool: "satellite", measure: "summary" };
+  for (const q of ["Which side of my field looks weakest?", "என் வயலில் எந்தப் பக்கம் பசுமை குறைவு?"])
+    assert.equal((await planned(q, seen)).lookups[0].measure, "where", q);
+  assert.equal((await planned("How green is my field?", seen)).lookups[0].measure, "summary");
+  const choice = { tool: "suitability", measure: "summary", month: 10 };
+  const last = (await planned("Samba nadavu ku kadaisi thethi enna?", choice)).lookups[0];
+  assert.deepEqual([last.measure, last.month ?? null], ["window", null]);
+  assert.equal((await planned("What can I grow in October?", choice)).lookups[0].measure, "summary");
   const seasons = { tool: "seasons", measure: "own_yield" };
   assert.equal((await planned("சம்பாவில் எத்தனை டன் கிடைக்கும்?", seasons)).refuse, "yield_forecast");
   assert.equal((await planned("What did my last harvest give?", seasons)).refuse, "none");

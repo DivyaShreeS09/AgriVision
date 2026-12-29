@@ -308,8 +308,8 @@ const tools = {
       };
       return [
         fact(
-          `${en} was ${fixed(last.value, 2)} on ${last.date}${before ? `; it was ${fixed(before.value, 2)} on ${before.date}` : ""}. ${Math.round(last.coverage * 100)}% of the field was clear.${passes && key === "ndvi" ? ` ${passes} later satellite passes were too cloudy to use.` : ""}`,
-          `${ta}: ${last.date} அன்று ${fixed(last.value, 2)}${before ? `; ${before.date} அன்று ${fixed(before.value, 2)}` : ""}. வயலின் ${Math.round(last.coverage * 100)}% தெளிவாகத் தெரிந்தது.${passes && key === "ndvi" ? ` அதன் பிறகு வந்த ${passes} பதிவுகளில் மேகம் மறைத்தது.` : ""}`,
+          `${en} was ${fixed(last.value, 2)} on ${last.date}${before ? `; it was ${fixed(before.value, 2)} on ${before.date}` : ""}. ${Math.round(last.coverage * 100)}% of the field was clear.${passes && key === "ndvi" ? ` ${passes} later satellite ${passes === 1 ? "pass was" : "passes were"} too cloudy to use.` : ""}`,
+          `${ta}: ${last.date} அன்று ${fixed(last.value, 2)}${before ? `; ${before.date} அன்று ${fixed(before.value, 2)}` : ""}. வயலின் ${Math.round(last.coverage * 100)}% தெளிவாகத் தெரிந்தது.${passes && key === "ndvi" ? ` அதன் பிறகு வந்த ${passes === 1 ? "ஒரு பதிவில்" : passes + " பதிவுகளில்"} மேகம் மறைத்தது.` : ""}`,
           v.source,
           last.date,
         ),

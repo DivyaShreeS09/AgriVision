@@ -270,6 +270,22 @@ function tidy(row, question, reread, previous) {
     /without irrigat|rain-?fed|rain alone|மானாவாரி|ma+na+va+ri/i.test(question + reread)
   )
     row.measure = "rain_only";
+  const asked = question + " " + reread;
+  if (
+    row.tool === "suitability" &&
+    /\b(last|latest|right|best|correct) (date|day|time)\b|\btoo late\b|கடைசி (தேதி|நாள்)|(சரியான|ஏற்ற) (நாள்|நேரம்|காலம்)|kadaisi (thethi|naal)/i.test(
+      asked,
+    ) &&
+    /plant|\bsow|நடவு|நட|விதை|nada|vithai/i.test(asked)
+  )
+    Object.assign(row, { measure: "window", month: null });
+  if (
+    row.tool === "satellite" &&
+    /\b(which|what|where)\b.{0,20}\b(side|part|corner|area|patch|end|portion)\b|(எந்த|எங்கே|எங்கு).{0,8}(பக்கம்|பகுதி|மூலை|இடம்)|endha (pakkam|pagudhi|moolai|idam)|entha (pakkam|paguthi|moolai|idam)/i.test(
+      asked,
+    )
+  )
+    row.measure = "where";
   if (row.tool === "market") {
     const extreme =
       /\b(highest|best|top) (\w+ )?(price|rate)|\b(pay|fetch|sell|get)\w* (the )?(most|highest|best)|(அதிக|உயர்ந்த|நல்ல) விலை|adhiga vilai/i.test(
