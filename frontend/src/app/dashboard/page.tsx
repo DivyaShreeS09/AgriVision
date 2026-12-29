@@ -1,5 +1,6 @@
 "use client";
 
+import { landArea } from "@/services/area";
 import { districtLabel } from "@/services/districts";
 import Link from "next/link";
 import { useState } from "react";
@@ -89,7 +90,7 @@ export default function Dashboard() {
           },
           {
             label: text("Estimated boundary area", "மதிப்பிடப்பட்ட எல்லைப் பரப்பளவு"),
-            value: area !== undefined && measured?.length ? number.format(area) + " ha" : "—",
+            value: area !== undefined && measured?.length ? landArea(language, area) : "—",
             detail:
               measured && farms.data
                 ? `${measured.length}/${farms.data.length} ` + text("fields with area", "பரப்பளவுள்ள வயல்கள்")
@@ -171,7 +172,7 @@ export default function Dashboard() {
                 {text(field.cropType ?? "", cropInTamil(field.cropType ?? ""))}
                 {field.district && ` · ${districtLabel(language, field.district)}`} ·{" "}
                 {field.areaUnit === "hectares" && Number.isFinite(field.area)
-                  ? number.format(field.area) + " ha"
+                  ? landArea(language, field.area!)
                   : text("Area unavailable", "பரப்பளவு கிடைக்கவில்லை")}
               </p>
             </div>
@@ -423,9 +424,7 @@ export default function Dashboard() {
                     <small>
                       {text(farm.cropType ?? "", cropInTamil(farm.cropType ?? ""))} ·{" "}
                       {farm.areaUnit === "hectares" && Number.isFinite(farm.area)
-                        ? number.format(farm.area) +
-                          " " +
-                          text("ha (boundary estimate)", "ஹெக்டேர் (எல்லை மதிப்பீடு)")
+                        ? landArea(language, farm.area!) + text(", from the boundary", ", எல்லையிலிருந்து")
                         : text("Area unavailable", "பரப்பளவு கிடைக்கவில்லை")}
                     </small>
                   </div>

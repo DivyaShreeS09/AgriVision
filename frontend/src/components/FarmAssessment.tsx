@@ -1,5 +1,6 @@
 "use client";
 
+import { landArea } from "@/services/area";
 import { cropInTamil } from "@/services/crops";
 import { districtLabel } from "@/services/districts";
 import { useLanguage } from "@/components/providers/Language";
@@ -225,7 +226,7 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
               {data.farm.name} | {text(data.farm.crop, cropInTamil(data.farm.crop))} |{" "}
               {districtLabel(language, data.farm.district)}
               {typeof data.farm.area_hectares === "number" && (
-                <> · {formatNumber(data.farm.area_hectares)} ha</>
+                <> · {landArea(language, data.farm.area_hectares)}</>
               )}
             </p>
           )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { landArea } from "@/services/area";
 import { cropInTamil } from "@/services/crops";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { Workspace, Panel, Message, fieldClass } from "@/components/ui/Workspace
 const FarmMap = dynamic(() => import("@/components/maps/FarmMap"), { ssr: false });
 
 export default function Monitoring() {
-  const { text } = useLanguage();
+  const { language, text } = useLanguage();
   const farms = useApi<Farm[]>("/farms");
   const [selected, setSelected] = useState("");
   const [fieldMapOpened, setFieldMapOpened] = useState(false);
@@ -89,7 +90,7 @@ export default function Monitoring() {
               <dt>{text("Boundary area", "எல்லைப் பரப்பளவு")}</dt>
               <dd>
                 {currentFarm.areaUnit === "hectares" && Number.isFinite(currentFarm.area)
-                  ? currentFarm.area.toFixed(2) + " ha"
+                  ? landArea(language, currentFarm.area!)
                   : text("Unavailable", "கிடைக்கவில்லை")}
               </dd>
             </div>

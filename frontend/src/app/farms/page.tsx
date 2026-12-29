@@ -1,4 +1,5 @@
 "use client";
+import { landArea } from "@/services/area";
 import { translateScientific } from "@/services/scientificMessages";
 import { districtLabel } from "@/services/districts";
 import { cropInTamil } from "@/services/crops";
@@ -185,7 +186,7 @@ export default function Farms() {
                       {f.district && " · " + districtLabel(language, f.district)} ·{" "}
                       <span className="agri-number">
                         {f.areaUnit === "hectares" && Number.isFinite(f.area)
-                          ? f.area.toFixed(2) + " ha"
+                          ? landArea(language, f.area!)
                           : text("Unit unverified", "அலகு சரிபார்க்கப்படவில்லை")}
                       </span>{" "}
                       <span className="text-sm">
