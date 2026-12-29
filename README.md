@@ -2,116 +2,655 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/logo-dark.webp">
-  <img src="frontend/public/brand/logo-light.webp" alt="AgriVision" width="400">
+  <img src="frontend/public/brand/logo-light.webp" alt="AgriVision" width="380">
 </picture>
 
-**Satellite, weather, soil and market evidence for one farm field, in Tamil and English.**
+# AgriVision
 
-[**Open the live site**](https://agrivision-tn.vercel.app/) · [Case study](docs/case-study.md) · [Features and status](docs/features.md) · [Satellite method](docs/satellite-method.md) · [Test results](docs/testing.md) · [Run it yourself](docs/setup.md)
+### Beyond the Field. Ahead of the Future.
+
+**From satellite intelligence to decisions on the ground.**
+
+An evidence-driven agricultural intelligence platform integrating remote sensing, geospatial analytics, artificial intelligence, climate intelligence, farm management and agricultural market insights into a unified bilingual workspace for Tamil Nadu.
+
+[**Explore Live Platform**](https://agrivision-tn.vercel.app/) · [**Case Study**](docs/case-study.md) · [**Documentation**](docs/features.md) · [**Research**](docs/research.md)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Languages](https://img.shields.io/badge/Languages-English%20%7C%20Tamil-C6A047?style=flat-square)
 
 </div>
 
-![Landing page](docs/screenshots/landing-evidence.webp)
+![AgriVision — Agricultural Intelligence Platform](docs/screenshots/landing-evidence.webp)
 
-**Try it without an account.** Choose **Explore demo** on the live site. It opens a read-only sample farm in Thanjavur. The farmer, diary, costs, orders and meetings are invented for the demo; the weather, satellite images and reported market prices are real. The free servers sleep when idle, so the first visit can take up to a minute.
+> A satellite can observe an entire field. A farmer understands what happens within it. AgriVision connects these perspectives to support more informed agricultural decisions.
 
-## The problem
+---
 
-A farmer in Tamil Nadu who wants to know which part of a field to walk first, whether rain is coming, or what paddy fetched yesterday has to look in several places. Most of them are in English, and few say how old or how certain their numbers are.
+## Overview
 
-AgriVision puts those answers on one page for one field. Every figure carries its source and date. When data is missing or too weak to use, the page says so.
+Agriculture generates information across satellite missions, weather services, soil databases, government reports, market systems and farmers' own experiences. Yet bringing these sources together to make a practical decision about an individual field remains challenging.
 
-Services such as Plantix, Fasal and EOSDA already offer some of these parts, often with more data. What AgriVision adds is putting them together for one field in Tamil and English, and refusing to show results the evidence does not support. The [comparison](docs/comparison.md) lists the sources.
+AgriVision brings this fragmented information into a geographically aware agricultural workspace.
 
-## What it does
+Designed with Tamil Nadu's agricultural context in mind, the platform helps users understand their fields, identify areas requiring inspection, evaluate environmental conditions, plan agricultural activities, compare market opportunities and manage farm records.
 
-| | |
+Its guiding principle is simple:
+
+**Agricultural intelligence should not merely present information. It should communicate what that information means, where it comes from and what remains uncertain.**
+
+### Experience AgriVision
+
+Visit [agrivision-tn.vercel.app](https://agrivision-tn.vercel.app/) and select **Explore Demo**.
+
+No registration is required.
+
+The read-only demonstration combines fictional farm records with real satellite imagery, weather data and reported agricultural market prices.
+
+---
+
+## Platform at a Glance
+
+<div align="center">
+
+| 3 | 6 | 20,131 | 8 |
+|:---:|:---:|:---:|:---:|
+| Satellite missions | Spectral indices | Historical market reports | UN sustainability goals addressed |
+
+| 26 | 15 | 12 | 2 |
+|:---:|:---:|:---:|:---:|
+| Archived markets | Archived districts | Archived commodities | Interface languages |
+
+</div>
+
+Historical market archive coverage extends through 28 September 2026. Sustainability alignment represents intended contributions rather than measured impact.
+
+---
+
+## The AgriVision Ecosystem
+
+```mermaid
+flowchart TD
+    A["Agricultural Data Sources"] --> B["Scientific & Geospatial Intelligence"]
+    C["Farm Records & Field Boundaries"] --> B
+    B --> D["Field-Level Evidence"]
+    D --> E["Agricultural Decision Support"]
+
+    E --> F["Field Monitoring"]
+    E --> G["Crop & Water Planning"]
+    E --> H["Market Intelligence"]
+    E --> I["Farm Economics"]
+    E --> J["Ask AgriVision"]
+    E --> K["Collaborative Action Rooms"]
+
+    F --> L["Informed Agricultural Decisions"]
+    G --> L
+    H --> L
+    I --> L
+    J --> L
+    K --> L
+```
+
+---
+
+## Core Capabilities
+
+### 01 — Satellite & Earth Observation Intelligence
+
+Observe agricultural fields beyond what is immediately visible from the ground.
+
+AgriVision processes public satellite imagery using geographic field boundaries, cloud masking, pixel-quality analysis, spatial alignment and spectral-index calculations.
+
+- Sentinel-2 multispectral observations.
+- Landsat 8 and 9 imagery.
+- Sentinel-1 radar observations.
+- Interactive satellite maps and historical acquisitions.
+- Field-specific coverage and quality assessment.
+- Natural-colour and spectral-index visualization.
+- Temporal comparisons and vegetation observations.
+- Relative field-zone ranking through the **Where to Look** layer.
+
+| Satellite Intelligence | Where to Look |
 |---|---|
-| **Field from space** | Finds Sentinel-2, Landsat and Sentinel-1 passes over a drawn boundary, masks cloud and shadow, clips to the field and measures six spectral indices |
-| **Where to look** | Ranks the parts of one field in one image so a farmer knows where to walk first. An even field is not ranked, and a lower rank is never called poor health |
-| **Weather and water** | Seven-day forecast with a second provider as backup, rainfall history, and crop water need compared with rain |
-| **Soil** | The farmer's own laboratory test comes first. The 250 m soil map is shown as an estimate |
-| **Markets** | Dated AGMARKNET prices, a 20,131-report Tamil Nadu archive, and a comparison of markets after the farmer's own transport cost |
-| **Farm diary and accounts** | Seasons, costs, harvest and sales. Profit is withheld until the season's records are confirmed complete |
-| **Ask AgriVision** | Typed or spoken questions in English, Tamil or a mix, answered from the field's own records, with optional read-aloud |
-| **Selling and working together** | Listings, auctions, traceability and shared rooms. All trading is simulated; no money moves |
+| ![Satellite monitoring workspace](docs/screenshots/satellite-studio.webp) | ![Relative vegetation zones](docs/screenshots/where-to-look.webp) |
 
-| Where to look | Ask AgriVision |
+#### Spectral Intelligence
+
+| Index | Application |
 |---|---|
-| ![One field ranked into three parts](docs/screenshots/where-to-look.webp) | ![An answer with its sources](docs/screenshots/assistant.webp) |
-| **Dashboard** | **Tamil, dark theme** |
-| ![What to check today](docs/screenshots/dashboard-light.webp) | ![The dashboard in Tamil](docs/screenshots/dashboard-tamil.webp) |
+| NDVI | Vegetation greenness |
+| NDWI | Surface-water observation |
+| NDMI | Canopy moisture characteristics |
+| EVI | Vegetation observation in dense canopies |
+| SAVI | Vegetation observation accounting for soil background |
+| NDBI | Built-up and bare-surface characteristics |
 
-## How it is built
+NDMI and NDBI are mathematical opposites under the implemented formulas and are not independent measurements.
+
+Satellite observations support field inspection; they do not independently diagnose crop diseases or identify the causes of vegetation differences.
+
+[Explore the scientific methodology →](docs/satellite-method.md)
+
+---
+
+### 02 — Intelligent Farm Management
+
+Transform individual fields into organized agricultural workspaces.
+
+- Geographic field registration and polygon mapping.
+- Server-side field-area estimation.
+- Crop and planting profiles.
+- Seasonal agricultural records.
+- Field diaries and observations.
+- Irrigation and pest-check records.
+- Harvest, expenditure and sales management.
+- Farm-specific assessments and tasks.
+
+![Interactive farm management and field boundaries](docs/screenshots/farm-fields.webp)
+
+---
+
+### 03 — Climate, Soil & Water Intelligence
+
+Connect environmental evidence with agricultural planning.
+
+- Seven-day weather forecasts and rainfall outlooks.
+- Historical rainfall and temperature analysis.
+- Provider-aware weather fallback.
+- Crop-water requirements and rainfall-balance calculations.
+- Soil-property estimates through SoilGrids.
+- User-entered laboratory soil reports.
+- Crop calendars and growth-stage estimation.
+- Crop suitability and reference-based planning.
+- Storage and post-harvest guidance.
+
+Laboratory soil measurements take precedence over coarse soil-map estimates when available.
+
+| Weather Intelligence | Crop Water Outlook |
+|---|---|
+| ![Weather and climate workspace](docs/screenshots/weather.webp) | ![Crop water requirements](docs/screenshots/crop-water.webp) |
+
+![Crop planning workspace](docs/screenshots/crop-planning.webp)
+
+---
+
+### 04 — Ask AgriVision
+
+A multilingual, context-aware agricultural assistant designed to interpret questions using available field evidence.
+
+Users can explore:
+
+- Satellite observations and field conditions.
+- Weather forecasts and rainfall.
+- Crop stages and planting records.
+- Laboratory soil results.
+- Reported commodity prices.
+- Farm expenses, harvests and seasonal accounts.
+- Collaborative tasks and meetings.
+
+The assistant supports English and Tamil text interaction, including mixed-language and transliterated Tamil questions. Browser-supported speech input and answer read-aloud provide additional interaction options.
+
+![Ask AgriVision — Evidence-based agricultural assistant](docs/screenshots/assistant.webp)
+
+#### Evidence-Grounded AI Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser] --> F[Next.js 16 on Vercel]
-    F --> B[Express 5 API on Render]
-    B --> D[(MongoDB Atlas)]
-    B -->|internal key| S[FastAPI science service on Render]
-    B -->|redacted question only| L[Cloudflare Workers AI]
-    S --> P[Satellite, weather, soil and price providers]
+    A["User Question"] --> B["Personal Data Redaction"]
+    B --> C["LLM Intent Extraction"]
+    C --> D["Validated Structured Request"]
+    D --> E["Farm Records & Data Sources"]
+    E --> F["Deterministic Calculations"]
+    F --> G["Source-Attributed Answer"]
+    C -->|Provider unavailable| H["Rule-Based Fallback"]
+    H --> D
 ```
 
-- **Frontend:** TypeScript, React 19, Tailwind CSS, Leaflet, Recharts.
-- **API:** Node.js, Mongoose, Zod, Socket.IO, background workers.
-- **Science:** Python, Rasterio, PyProj, Shapely, NumPy, scikit-learn.
-- **Checks:** GitHub Actions runs the backend, science, lint, type, translation and build checks on every push.
+Unlike unrestricted answer generation, the language model interprets the question rather than generating the final factual response.
 
-## Decisions worth reading about
+Validated application logic retrieves records, performs calculations and constructs answers with relevant evidence.
 
-**The language model never writes an answer.** It turns a question into a structured request: topic, crop, place, dates. Code checks that request, looks up the records, does the arithmetic and words the reply. The model cannot invent a price or a rainfall figure because it is never asked for one. Names, phone numbers, coordinates and farm records are kept out of what it receives. When the free daily allowance runs out, fixed rules take over and the page says so.
+This architecture reduces the opportunity for unsupported figures while preserving transparency when the assistant misunderstands a question or encounters unavailable information.
 
-**Two trained models are switched off.**
+[Assistant evaluation and voice benchmarks →](docs/testing.md)
 
-| Model | On familiar data | On independent data | Decision |
-|---|---|---|---|
-| Paddy disease from a photo | 91.7% of held-out images from its own source | 34.0% of 433 and 8.8% of 80 images from two other sources | Off |
-| District yield forecast, 10 crops | Rice error 308 kg/ha against 325 kg/ha for a simple average | No crop reliably better than an average of recent years | Off; past records are shown instead |
+---
 
-A disease model that is right nine times in ten on its own photographs, and one time in three on other people's, would mislead the people who rely on it. The method and full figures are in [model research](docs/research.md).
+### 05 — Agricultural Market Intelligence
 
-**Satellite measurements are checked, and are not treated as diagnoses.** A second implementation, written without the application's processing code, gives the same six indices on 20 real scenes and on made-up fields with cloud, mixed pixels and missing bands. That proves the arithmetic. It says nothing about the crop, so each finding gives something to check on foot. See [satellite method](docs/satellite-method.md).
+Support informed selling decisions through transparent agricultural market information.
 
-**Failures are planned for.** Tests cut downloads short, damage images and stop the database. The page then shows a dated saved copy or a reason, never an invented value. See [test results](docs/testing.md).
+- Reported minimum, modal and maximum wholesale prices.
+- Commodity, market and district filtering.
+- Historical price and arrival comparisons.
+- Variety and grade compatibility.
+- Unit conversions between kilograms and quintals.
+- Transportation-adjusted market comparisons.
+- Source attribution and report dates.
 
-**The demo is read-only on the server, too.** The interface hides forms that change records, and the API refuses every such request from a demo session. Sample listings and auctions are kept out of what registered users see.
+The historical Tamil Nadu market archive contains 20,131 underlying reports across 12 commodities, 26 markets and 15 districts.
 
-## What this is not
+| Reported Market Prices | Historical Market Intelligence |
+|---|---|
+| ![Agricultural wholesale market prices](docs/screenshots/market-prices.webp) | ![Historical prices and arrivals](docs/screenshots/market-history.webp) |
 
-- It is a portfolio and research project with no claim of farmer adoption. No field trial has been run; the [protocol and bilingual forms](docs/field-trial.md) are ready.
-- It gives no diagnosis, pesticide dose, loan decision, or price or yield prediction.
-- Weather and soil-map values are model estimates for an area, not readings from the field.
-- Assistant accuracy has been measured only on question sets written for this project, so no accuracy figure is claimed.
-- Speech uses the browser's own recogniser. In small tests it got about 7% of words wrong in short farm questions read by a computer voice, 39% when Tamil and English were mixed, and 54% in general Tamil sentences read by people.
-- The Tamil text has not been reviewed by an independent native-speaking agronomist.
-- The live site has no email sender, so password reset links cannot be sent.
+Reported prices are reference information, not guaranteed purchase offers or future price predictions.
 
-## Run it
+---
 
-You need Node.js 24, Python 3.12 and MongoDB. [Setup](docs/setup.md) covers installation, configuration and tests.
+### 06 — Digital Marketplace & Agricultural Auctions
+
+Explore structured agricultural trading workflows connecting farm inventory with potential buyers.
+
+- Crop listings and inventory management.
+- Buyer discovery and compatibility matching.
+- Inventory reservation.
+- Order lifecycle management.
+- Auction creation and bid tracking.
+- Socket.IO-powered updates.
+- Dispatch and delivery records.
+- Cancellation and stock restoration.
+- Supply-chain event traceability.
+
+| Agricultural Marketplace | Auctions |
+|---|---|
+| ![Marketplace listings and orders](docs/screenshots/marketplace-listings.webp) | ![Agricultural auction workspace](docs/screenshots/auctions.webp) |
+
+Trading workflows are simulations. They do not execute commercial transactions or transfer money.
+
+---
+
+### 07 — Farm Economics & Financial Education
+
+Connect agricultural activity with structured financial planning.
+
+- Seasonal expenditure and revenue records.
+- Farm profitability analysis.
+- Transportation-cost comparisons.
+- Break-even price and yield calculations.
+- User-defined financial scenarios.
+- Illustrative interest and repayment calculations.
+
+![Farm accounts and seasonal financial analysis](docs/screenshots/farm-accounts.webp)
+
+Financial tools are intended for educational and planning purposes rather than credit scoring, lending decisions or financial transactions.
+
+---
+
+### 08 — Collaboration, Alerts & Government Resources
+
+Translate information into organized agricultural activities.
+
+**Collaborative Action Rooms**
+
+- Shared agricultural workspaces.
+- Assigned tasks and responsibility tracking.
+- Meeting coordination.
+- Recorded decisions.
+- Farm-related planning and follow-up.
+
+**Public Agricultural Resources**
+
+- Official alerts and advisories.
+- Government scheme references.
+- Agricultural information sources.
+- In-app notifications.
+- Source and licence transparency.
+
+| Collaborative Action Rooms | Alerts & Government Schemes |
+|---|---|
+| ![Collaborative agricultural action rooms](docs/screenshots/action-rooms.webp) | ![Official alerts and government resources](docs/screenshots/alerts-schemes.webp) |
+
+---
+
+## Designed Around the User
+
+AgriVision presents complex agricultural information through two complementary workspace experiences.
+
+| Farmer View | Professional View |
+|---|---|
+| Practical observations and suggested field checks | Detailed evidence, scientific context and technical measurements |
+| ![Farmer experience](docs/screenshots/farmer-view.webp) | ![Professional experience](docs/screenshots/professional-view.webp) |
+
+The interface incorporates:
+
+- English and Tamil localization.
+- Responsive layouts.
+- Interactive maps and data visualization.
+- Light and dark themes.
+- Keyboard navigation.
+- Source and date disclosures.
+- Explicit loading and unavailable-data states.
+
+| Light Theme | Dark Theme |
+|---|---|
+| ![Light dashboard](docs/screenshots/dashboard-light.webp) | ![Dark dashboard](docs/screenshots/dashboard-dark.webp) |
+
+![Tamil agricultural intelligence workspace](docs/screenshots/dashboard-tamil.webp)
+
+---
+
+## Scientific & AI Research
+
+AgriVision approaches agricultural intelligence as an engineering and validation problem, rather than simply integrating an AI model into an application.
+
+### Satellite Validation
+
+The satellite-processing pipeline was compared against a separately implemented reference calculation.
+
+| Evaluation | Result |
+|---|---|
+| Real satellite scenes evaluated | 20 |
+| Sentinel-2 scenes | 10 |
+| Landsat scenes | 10 |
+| Spectral indices compared | 6 |
+| Clear-pixel counts using identical sampling | Exact agreement |
+| Field-average calculations using identical sampling | Agreement to reported numerical precision |
+
+Additional tests cover cloud contamination, missing bands, mixed pixels, field boundaries and coordinate transformations.
+
+These comparisons validate the processing implementation for the evaluated cases. They do not establish agreement with ground-level agricultural measurements.
+
+[Satellite methodology and evaluation →](docs/satellite-method.md)
+
+### Machine Learning Research
+
+Two agricultural prediction areas were investigated using empirical datasets and explicit release criteria.
+
+| Research Area | Methodology | Current Status |
+|---|---|---|
+| Agricultural yield prediction | Historical district data, statistical baselines, regression and geographic/temporal evaluation | Research only |
+| Paddy disease classification | Image classification, held-out evaluation, abstention and external-dataset evaluation | Research only; disabled |
+| Agricultural assistant | LLM-based question interpretation, deterministic evidence retrieval and rule-based fallback | Available |
+| Satellite intelligence | Geospatial raster processing, spectral calculations and reference validation | Available |
+
+The paddy disease classifier achieved 91.7% accuracy on held-out images from its original dataset, but only 34.0% and 8.8% on two independent image collections.
+
+Recent-year yield experiments across ten crops did not reliably outperform simple historical baselines.
+
+Both prediction capabilities remain disabled because their evidence did not satisfy the project's release criteria.
+
+**A model that cannot generalize should not become a feature simply because its internal evaluation looks impressive.**
+
+[Read the complete research methodology →](docs/research.md)
+
+---
+
+## System Architecture
+
+AgriVision follows a modular, distributed architecture separating presentation, application logic, scientific computation and persistent data.
+
+```mermaid
+flowchart TD
+    U["Farmers, Traders & Researchers"] --> F["Next.js Frontend · Vercel"]
+
+    F <-->|"REST API / Socket.IO"| B["Express Backend · Render"]
+
+    B <--> D[("MongoDB Atlas")]
+
+    B <-->|"Authenticated API"| S["FastAPI Scientific Service · Render"]
+
+    B --> A["Assistant Intent Processing"]
+    B --> W["Background Workers"]
+    W --> D
+    W --> S
+
+    A --> L["Cloudflare Workers AI"]
+
+    S --> G["Satellite & Geospatial Processing"]
+    S --> C["Weather & Climate"]
+    S --> O["Soil Intelligence"]
+    S --> M["Market Data"]
+    S --> R["Scientific Research"]
+
+    G --> P["External Data Providers"]
+    C --> P
+    O --> P
+    M --> P
+```
+
+### Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, Framer Motion |
+| Mapping & visualization | Leaflet, Recharts |
+| Backend | Node.js, Express 5, Mongoose, Zod, Socket.IO |
+| Database | MongoDB Atlas |
+| Scientific computing | Python, NumPy, Pandas, SciPy |
+| Geospatial processing | Rasterio, PyProj, Shapely |
+| Machine learning | Scikit-learn |
+| Scientific API | FastAPI, Pydantic |
+| Language model | SEA-LION through Cloudflare Workers AI |
+| Authentication | JWT, bcrypt |
+| Testing | Playwright, Python unittest, Node.js test runner |
+| Infrastructure | Vercel, Render, Docker, GitHub Actions |
+
+[Detailed architecture and security controls →](docs/architecture.md)
+
+---
+
+## Engineering & Reliability
+
+The system incorporates:
+
+- Authenticated and role-aware API access.
+- Farm ownership and record-level authorization.
+- Server-enforced read-only demonstration sessions.
+- Request validation and rate limiting.
+- Password hashing and session revocation.
+- Authenticated internal service communication.
+- Provider fallback and dated cached data.
+- Background processing and checkpoint recovery.
+- Atomic inventory operations and duplicate-request protection.
+- Automated testing and continuous integration.
+
+The platform is designed to distinguish unavailable information from valid observations rather than silently replacing missing values with invented data.
+
+### Testing & Validation
+
+| Test Suite | Documented Results |
+|---|---:|
+| Backend and API | 257 / 257 passed |
+| Scientific service | 134 / 134 passed |
+| Browser journeys | 37 / 37 passed |
+| Automated accessibility evaluation | 1,176 page views; one minor open finding. |
+| Real-scene satellite reference comparisons | 20 |
+
+#### Assistant Evaluation
+
+| Evaluation | First-attempt result |
+|---|---:|
+| Initial 121-question evaluation | 82.6% |
+| Fresh question set of 111 questions | 83.8% |
+| Internal accuracy target | 90% |
+
+The question sets were created and graded by the project. The published scores precede subsequent assistant corrections and should not be interpreted as independently established accuracy for the current release.
+
+Voice recognition performance varies across browsers, languages and speakers. The expanded human Tamil evaluation reported a 33.0% word error rate, while synthetic mixed-language speech reported 38.9%.
+
+[Complete test results, evaluation details and limitations →](docs/testing.md)
+
+---
+
+## Data Sources
+
+AgriVision integrates attributable scientific and agricultural information.
+
+| Source | Application |
+|---|---|
+| Copernicus Sentinel | Optical and radar satellite observations |
+| USGS Landsat | Earth observation imagery |
+| Element 84 Earth Search | Satellite acquisition discovery |
+| Microsoft Planetary Computer | Geospatial imagery access |
+| Open-Meteo | Weather forecasts and historical climate |
+| MET Norway | Backup weather forecasts |
+| ISRIC SoilGrids | Modeled soil properties |
+| AGMARKNET | Agricultural wholesale market reports |
+| India Mandi API | Distribution of reported commodity prices |
+| India Data Portal | Historical agricultural production records |
+| MandiLens | Historical market archive |
+| Tamil Nadu Agricultural University | Agricultural references |
+| FAO | Crop-water reference methodologies |
+| SACHET | Official alerts |
+
+[Data provenance and research references →](docs/research.md)
+
+---
+
+## Sustainable Development Goals
+
+AgriVision's capabilities are aligned with eight United Nations Sustainable Development Goals.
+
+| SDG | Intended Contribution |
+|---|---|
+| 02 — Zero Hunger | Agricultural monitoring and crop planning |
+| 04 — Quality Education | Accessible bilingual agricultural information |
+| 06 — Clean Water and Sanitation | Crop-water and rainfall analysis |
+| 08 — Decent Work and Economic Growth | Market information and economic planning |
+| 12 — Responsible Consumption and Production | Production planning and traceability workflows |
+| 13 — Climate Action | Weather and historical climate intelligence |
+| 15 — Life on Land | Vegetation and soil observations |
+| 17 — Partnerships for the Goals | Collaborative agricultural workspaces |
+
+![AgriVision sustainability goals](docs/screenshots/sustainability.webp)
+
+These represent the platform's intended contributions. Environmental, economic and agricultural outcomes have not yet been measured through field trials.
+
+---
+
+## What Makes AgriVision Different?
+
+AgriVision's contribution lies in the integration of agricultural evidence, scientific safeguards and practical application workflows within a single field-aware bilingual platform.
+
+Rather than presenting isolated satellite images, weather statistics or market prices, it connects those observations with farm records, agricultural planning and collaborative action.
+
+Key engineering contributions include:
+
+- Field-boundary-aware multisatellite processing.
+- Quality-gated interpretation of agricultural imagery.
+- Relative field-zone ranking without unsupported diagnoses.
+- Independent computational checks of spectral calculations.
+- Evidence-grounded multilingual assistant architecture.
+- Integration of agricultural, geospatial and economic workflows.
+- Explicit model-release decisions based on evaluation evidence.
+
+These capabilities build upon established agricultural and scientific methods. AgriVision does not claim to invent remote sensing or outperform existing commercial platforms without comparative field studies.
+
+[Comparison with existing agricultural platforms →](docs/comparison.md)
+
+---
+
+## Project Structure
+
+```text
+AgriVision/
+├── frontend/          # Next.js application and browser tests
+├── backend/           # Express API, authentication and workflows
+├── ai-service/        # Scientific computing, ML and remote sensing
+├── docs/              # Architecture, research and screenshots
+├── scripts/           # Development and operational utilities
+├── .github/           # Continuous integration workflows
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24
+- Python 3.12
+- MongoDB
+- Git
+- Optional Docker and Mailpit
 
 ```bash
 git clone https://github.com/DivyaShreeS09/AgriVision.git
+cd AgriVision
 ```
 
-| Folder | Contents |
+The application consists of three independently running services.
+
+| Service | Local Address |
 |---|---|
-| `frontend/` | Website and browser tests |
-| `backend/` | API, workers and integration tests |
-| `ai-service/` | Satellite, weather, soil and model code, with evaluation results |
-| `docs/` | Reference documents and screenshots |
+| Frontend | `http://localhost:3000` |
+| Backend | `http://127.0.0.1:5000` |
+| Scientific service | `http://127.0.0.1:8000` |
 
-## Next steps
+Follow the [complete setup guide](docs/setup.md) for dependency installation, environment configuration, database setup, provider credentials and test execution.
 
-1. The [field trial](docs/field-trial.md), starting with whether "Where to look" points at something real.
-2. Expert-labelled leaf photographs from Tamil Nadu fields, before the disease model is reconsidered.
-3. Village-level yield records with permission to use them.
-4. Review of the Tamil by a native-speaking agronomist.
+---
 
-## Credits
+## Scope & Responsible Use
 
-Data terms and attributions are in [third-party notices](THIRD_PARTY_NOTICES.md). Contains modified Copernicus Sentinel data 2026.
+AgriVision is a deployed agricultural technology and research portfolio project.
 
-Built by **Divya Shree S.**, B.E. Computer Science and Engineering (AI & ML), Sathyabama Institute of Science and Technology, Chennai · [GitHub](https://github.com/DivyaShreeS09)
+- Satellite-derived observations have not been validated against simultaneous ground measurements.
+- Farmer usability and agricultural outcomes require field trials.
+- Yield prediction and disease diagnosis remain disabled.
+- Marketplace, auction and financial transaction workflows are simulations.
+- Voice capabilities depend on browser support and recognition quality.
+- Production email verification and recovery delivery are currently unavailable.
+- Free-tier infrastructure may introduce cold starts and service limits.
+
+The platform is intended to complement agricultural expertise and field observations, not replace them.
+
+[Field validation protocol →](docs/field-trial.md)
+
+---
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Case Study](docs/case-study.md) | Project context and implementation decisions |
+| [Feature Reference](docs/features.md) | Complete capabilities and operational status |
+| [System Architecture](docs/architecture.md) | Services, APIs and security controls |
+| [Satellite Methodology](docs/satellite-method.md) | Remote-sensing calculations and quality checks |
+| [Research](docs/research.md) | Data sources and machine-learning experiments |
+| [Testing & Evaluation](docs/testing.md) | Test coverage, benchmarks and known limitations |
+| [Platform Comparison](docs/comparison.md) | Existing agricultural solutions and project contribution |
+| [Field Trial Protocol](docs/field-trial.md) | Proposed agricultural validation methodology |
+| [Setup Guide](docs/setup.md) | Installation, configuration and deployment |
+| [Third-Party Notices](THIRD_PARTY_NOTICES.md) | Attribution and applicable data terms |
+
+---
+
+## Credits & Attribution
+
+AgriVision uses publicly available agricultural information, scientific datasets and open-source technologies subject to their respective terms.
+
+Contains modified Copernicus Sentinel data 2026.
+
+Refer to the [Third-Party Notices](THIRD_PARTY_NOTICES.md) for applicable licences and attributions.
+
+---
+
+<div align="center">
+
+## Developed by
+
+### DIVYA SHREE.S
+
+B.E. Computer Science and Engineering — Artificial Intelligence & Machine Learning
+
+Sathyabama Institute of Science and Technology, Chennai
+
+[GitHub](https://github.com/DivyaShreeS09) · [Live Project](https://agrivision-tn.vercel.app/)
+
+---
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/logo-dark.webp">
+  <img src="frontend/public/brand/logo-light.webp" alt="AgriVision" width="180">
+</picture>
+
+**Observe intelligently. Understand scientifically. Decide responsibly.**
+
+*Beyond the Field. Ahead of the Future.*
+
+</div>
