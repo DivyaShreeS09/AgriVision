@@ -8,6 +8,7 @@ import { Message, Panel, Workspace } from "@/components/ui/Workspace";
 import WorkspaceLinks from "@/components/ui/WorkspaceLinks";
 import DataTableRegion from "@/components/ui/DataTableRegion";
 import OfficialAlerts from "@/components/OfficialAlerts";
+import { useDay } from "@/components/FieldFindings";
 type Bi = { en: string; ta: string };
 type Scheme = {
   id: string;
@@ -34,6 +35,7 @@ type Source = {
 };
 
 export default function Support() {
+  const day = useDay();
   const { text, language } = useLanguage(),
     farms = useApi<Farm[]>(useSession().data?.role === "farmer" ? "/farms" : null),
     schemes = useApi<{ verified_on: string; schemes: Scheme[] }>("/planning/schemes"),
@@ -146,7 +148,7 @@ export default function Support() {
                       {s.source_url !== s.link && (
                         <a href={s.source_url} target="_blank" rel="noopener noreferrer">
                           {text("Rules we read", "படித்த விதிகள்")}
-                          {s.document_date ? " (" + s.document_date + ")" : ""}
+                          {s.document_date ? " (" + day(s.document_date) + ")" : ""}
                         </a>
                       )}
                     </p>
@@ -154,7 +156,7 @@ export default function Support() {
                 ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              {text("Checked on", "சரிபார்த்த தேதி")} {schemes.data.verified_on}.{" "}
+              {text("Checked on", "சரிபார்த்த தேதி")} {day(schemes.data.verified_on)}.{" "}
               {text(
                 "Scheme rules change; confirm on the official site before you apply or spend.",
                 "திட்ட விதிகள் மாறும்; விண்ணப்பிக்கும் அல்லது செலவிடும் முன் அதிகாரப்பூர்வ தளத்தில் உறுதி செய்யவும்.",

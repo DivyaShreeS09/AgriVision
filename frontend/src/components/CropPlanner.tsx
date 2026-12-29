@@ -119,6 +119,7 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
     [error, setError] = useState(""),
     [all, setAll] = useState(false),
     [water, setWater] = useState("rain");
+  const day = useDay();
   const months = Array.from({ length: 12 }, (_, i) =>
     new Intl.DateTimeFormat(language === "ta" ? "ta-IN" : "en-IN", { month: "long", timeZone: "UTC" }).format(
       new Date(Date.UTC(2026, i, 1)),
@@ -281,8 +282,8 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
                 )
               : result.soil_ph.basis === "laboratory_report"
                 ? text(
-                    `Uses pH ${result.soil_ph.value} from your soil test of ${result.soil_ph.sample_date}.`,
-                    `${result.soil_ph.sample_date} மண் பரிசோதனையின் pH ${result.soil_ph.value} பயன்படுத்தப்பட்டது.`,
+                    `Uses pH ${result.soil_ph.value} from your soil test of ${day(result.soil_ph.sample_date)}.`,
+                    `${day(result.soil_ph.sample_date)} மண் பரிசோதனையின் pH ${result.soil_ph.value} பயன்படுத்தப்பட்டது.`,
                   )
                 : text(
                     `Uses a map estimate of pH ${result.soil_ph.value.toFixed(1)}. Add a soil test for a better comparison.`,
@@ -311,7 +312,7 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
                     </b>
                   ) : (
                     <b>
-                      {c.score_range[0] === c.score_range[1] ? c.score : c.score_range.join("–")}
+                      {c.score}
                       <small>/100</small>
                     </b>
                   )}
@@ -321,6 +322,12 @@ export function CropSuitability({ farmId, crop }: { farmId: string; crop?: strin
                 </div>
                 <ul className="vision-fit-reasons">
                   {[
+                    c.verdict !== "conditional" &&
+                      c.score_range[0] !== c.score_range[1] &&
+                      text(
+                        `Could be ${c.score_range.join(" to ")}, depending on the variety's length and the soil`,
+                        `ரகத்தின் காலத்தையும் மண்ணையும் பொறுத்து ${c.score_range.join(" முதல் ")} வரை மாறலாம்`,
+                      ),
                     c.limiting.length
                       ? text("Limited by ", "கட்டுப்படுத்துவது: ") + c.limiting.map((k) => limits[k]).join(", ")
                       : c.factors.ph.value !== null &&

@@ -161,12 +161,13 @@ export default function FieldSensors({ farmId }: { farmId: string }) {
           {text("Register a sensor", "உணர்வியைப் பதிவு செய்யவும்")}
         </button>
       </form>
-      <p className="mt-4">
+      <details className="mt-4">
+        <summary>{text("For the person who installs the device", "கருவியை நிறுவுபவருக்கு")}</summary>
         {text(
           "Protocol: POST /api/sensors/measurements with X-Device-Key. Send deviceId and readings containing a unique sampleId, observedAt (ISO8601) and value. Rainfall also needs periodMinutes. Retry with identical IDs and values.",
           "நெறிமுறை: X-Device-Key உடன் POST /api/sensors/measurements. deviceId மற்றும் தனித்த sampleId, observedAt (ISO8601), value கொண்ட readings அனுப்பவும். மழைக்கு periodMinutes தேவை. மீண்டும் அனுப்பும்போது அதே அடையாளங்களையும் மதிப்புகளையும் பயன்படுத்தவும்.",
         )}
-      </p>
+      </details>
       <ul>
         {data.data?.devices.map((device) => (
           <li key={device._id} className="my-4">

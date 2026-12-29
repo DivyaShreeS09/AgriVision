@@ -5,6 +5,7 @@ import { backendApi, errorMessage } from "@/services/api";
 import { translateScientific } from "@/services/scientificMessages";
 import { useLanguage } from "@/components/providers/Language";
 import { Panel, Message, actionClass, quietActionClass, fieldClass } from "@/components/ui/Workspace";
+import { useDay } from "@/components/FieldFindings";
 import ActionOutcomes, { type RecordedOutcome } from "./ActionOutcomes";
 
 type Source = {
@@ -88,6 +89,7 @@ export default function FarmTwin({ farmId }: { farmId: string }) {
 
 function FarmTwinContent({ farmId }: { farmId: string }) {
   const { language, text } = useLanguage();
+  const day = useDay();
   const path = "/intelligence/" + farmId + "/twin";
   const [twin, setTwin] = useState<Twin | null>(null);
   const [loading, setLoading] = useState(true);
@@ -192,7 +194,9 @@ function FarmTwinContent({ farmId }: { farmId: string }) {
   const historicalValue = (entry: HistoricalValue) =>
     entry.value == null
       ? status(entry.status || "unavailable")
-      : [science(String(entry.value)), entry.unit].filter(Boolean).join(" ");
+      : /^\d{4}-\d\d-\d\d$/.test(String(entry.value))
+        ? day(entry.value)
+        : [science(String(entry.value)), entry.unit].filter(Boolean).join(" ");
   return (
     <Panel>
       <p className="text-sm text-muted-foreground">

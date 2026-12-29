@@ -721,7 +721,6 @@ async function verifySmallField(page, api, startApi, apiEnv) {
   await page.locator("select[name=monitoringFarm]").selectOption({ label: "Small field acceptance" });
   await page.getByRole("button", { name: "Satellite intelligence", exact: true }).click();
   await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
-  await page.getByRole("button", { name: "Open satellite imagery", exact: true }).click();
   await page.getByLabel("Map layer", { exact: true }).selectOption("QUALITY");
   const overlay = page.locator('img.leaflet-image-layer[src*="/QUALITY?"]');
   await page.waitForFunction(
@@ -1048,7 +1047,6 @@ async function test() {
         assert.equal(response.status(), 200, "Persist controlled spatial fixture");
       }
       await page.getByRole("button", { name: "Satellite intelligence", exact: true }).click();
-      await page.getByRole("button", { name: "Open satellite imagery", exact: true }).click();
       await page.getByLabel("Map layer", { exact: true }).selectOption("NDMI");
       const mapChrome = page.locator(".vision-acquisition-maps section>div>.bg-card").first();
       assert.equal(
@@ -1529,7 +1527,7 @@ async function test() {
     await page
       .getByText("Mean daily minimum / maximum temperature 20.00 / 28.00 °C", { exact: true })
       .waitFor();
-    await page.getByText("Provider retrieval: 2025-03-01T00:00:00Z · cached", { exact: true }).waitFor();
+    await page.getByText("Provider retrieval: 1 Mar 2025 · cached", { exact: true }).waitFor();
     await page.getByLabel("Display language").selectOption("ta");
     await page.getByText("சராசரி தினசரி குறைந்த / அதிக வெப்பநிலை 20.00 / 28.00 °C", { exact: true }).waitFor();
     await page.getByLabel("காட்சி மொழி", { exact: true }).selectOption("en");
@@ -1708,18 +1706,18 @@ async function test() {
     await page.getByText("Inspect all daily weather estimates (90)", { exact: true }).click();
     await page
       .getByRole("table", { name: "Modeled daily weather (UTC)", exact: true })
-      .getByRole("rowheader", { name: "2025-09-07", exact: true })
+      .getByRole("rowheader", { name: "7 Sept 2025", exact: true })
       .waitFor();
     await page.getByText("Inspect hourly weather estimates", { exact: true }).click();
     const hourlyDate = page.getByLabel("Hourly weather date", { exact: true });
     await hourlyDate.selectOption("2025-06-10");
     await page
-      .getByRole("table", { name: "Modeled hourly weather · 2025-06-10 · UTC" })
+      .getByRole("table", { name: "Modeled hourly weather · 10 Jun 2025 · UTC" })
       .getByRole("cell", { name: "0", exact: true })
       .waitFor();
     await hourlyDate.selectOption("2025-09-07");
     await page
-      .getByRole("table", { name: "Modeled hourly weather · 2025-09-07 · UTC" })
+      .getByRole("table", { name: "Modeled hourly weather · 7 Sept 2025 · UTC" })
       .getByRole("cell", { name: "Not reported", exact: true })
       .waitFor();
     await page.goto(origin + "/loans");
@@ -2063,7 +2061,6 @@ async function test() {
       false,
     );
     console.log("PASS farm-owner satellite collection controls");
-    await page.getByRole("button", { name: "Open satellite imagery", exact: true }).click();
     await page.getByLabel("Map layer", { exact: true }).selectOption("NDMI");
     const spatial = page.locator("img.leaflet-image-layer").filter({ visible: true });
     await spatial.waitFor();

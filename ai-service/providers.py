@@ -8,7 +8,7 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime, timedelta, timezone
-from http.client import HTTPException, HTTPSConnection
+from http.client import HTTPException, HTTPSConnection, IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -70,6 +70,10 @@ def _get_json(url, body, timeout):
         raw = response.read(8_000_001)
         if len(raw) > 8_000_000:
             raise ProviderUnavailable("Provider response exceeds budget")
+        # A bounded read ends quietly when the connection drops, so half a reply would look like bad data.
+        missing = getattr(response, "length", None)
+        if isinstance(missing, int) and missing > 0:
+            raise IncompleteRead(raw, missing)
         return json.loads(raw)
 
 

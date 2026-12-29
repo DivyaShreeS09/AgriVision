@@ -10,6 +10,7 @@ const CommodityPrice = require("../models/CommodityPrice");
 const { indianDate } = require("./localDates");
 const { inside } = require("./geometry");
 const { buildFindings } = require("./farmFindings");
+const { soilTests, currentSoilTest } = require("./planning");
 
 const finite = (value) => typeof value === "number" && Number.isFinite(value);
 
@@ -418,6 +419,8 @@ async function assessFarm(farm, dependencies = {}) {
   const readVegetation = dependencies.vegetationAssessment || vegetationAssessment;
   const loadProfile = dependencies.loadProfile || ((id) => CropProfile.findOne({ farmId: id }).lean());
 
+  const loadTests = dependencies.soilTests || soilTests;
+
   const error = validateFarm(farm);
 
   if (error) return unavailable(error);
@@ -439,7 +442,7 @@ async function assessFarm(farm, dependencies = {}) {
     return { ...result, source: result.source || name, elapsed_ms: Math.round(performance.now() - start) };
   };
 
-  const [rawWeather, soil, vegetation, market, yieldDomain, profile] = await Promise.all([
+  const [rawWeather, soil, vegetation, market, yieldDomain, profile, tests] = await Promise.all([
     measure("Weather forecast", () => request("/weather", coords)),
     measure("ISRIC SoilGrids 2.0", async () => soilAssessment(await request("/soil", coords))),
     measure("Stored satellite observations", () => readVegetation(farm.id)),
@@ -456,6 +459,7 @@ async function assessFarm(farm, dependencies = {}) {
       : Promise.resolve(unavailable("Specify the farm crop.")),
     safe(() => request("/yield-domain")),
     farm._id ? safe(() => loadProfile(farm._id)) : null,
+    farm._id ? safe(() => loadTests(farm._id)) : null,
   ]);
 
   // A provider can timestamp its response after this assessment request started.
@@ -665,7 +669,15 @@ async function assessFarm(farm, dependencies = {}) {
     crop_development: cropDevelopment,
     crop_water: cropWater,
     findings: [
-      ...buildFindings(weather, soil, vegetation, market, cropWater, cropDevelopment),
+      ...buildFindings(
+        weather,
+        soil,
+        vegetation,
+        market,
+        cropWater,
+        cropDevelopment,
+        Array.isArray(tests) ? currentSoilTest(tests)?.ph : null,
+      ),
       ...diaryFindings,
     ],
     lifecycle,

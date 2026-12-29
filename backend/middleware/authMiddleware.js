@@ -54,7 +54,10 @@ const protect = async (req, res, next) => {
     }
     req.user = user;
     return next();
-  } catch {
+  } catch (error) {
+    // A lost database says nothing about the session, so nobody is signed out. Access is still refused.
+    if (/^Mongo/.test(error?.name))
+      return res.status(503).json({ message: "Your records cannot be reached right now. Try again in a minute." });
     return res.status(401).json({
       message: "Invalid or expired token",
     });

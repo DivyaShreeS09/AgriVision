@@ -130,6 +130,28 @@ test("the demo reads sample records, changes nothing and stays apart from genuin
     assert.deepEqual(await crops(demo), ["Sample paddy"]);
     assert.deepEqual(await crops(trader.cookie), ["Genuine paddy"]);
 
+    // Sample lots show a believable timetable to demo visitors only; the stored record keeps its own times.
+    const Auction = require("../models/Auction");
+    const stored = { startTime: new Date(Date.now() - 1000), endTime: new Date(Date.now() + 45 * 86400000) };
+    await Auction.collection.insertOne({
+      farmerId: new mongoose.Types.ObjectId(sample.id),
+      farmId: farms[sample.id].insertedId,
+      cropName: "Sample lot",
+      quantity: 100,
+      startingBid: 10,
+      currentHighestBid: 10,
+      status: "active",
+      ...stored,
+    });
+    const [lot] = (await call("/auctions/all", { cookie: demo })).data.data;
+    assert.ok(Date.parse(lot.startTime) < Date.now() && Date.parse(lot.endTime) > Date.now());
+    assert.ok(Date.parse(lot.endTime) - Date.now() < 3 * 86400000);
+    const [own] = (await call("/auctions/all", { cookie: sample.cookie })).data.data;
+    assert.equal(Date.parse(own.endTime), +stored.endTime);
+    assert.deepEqual((await call("/auctions/all", { cookie: trader.cookie })).data.data, []);
+    // The recovery page asks this before it shows a form.
+    assert.equal((await call("/health")).data.account_email, false);
+
     // Opening the demo never replaces a genuine session.
     assert.equal((await call("/users/demo", { method: "POST", cookie: genuine.cookie })).status, 409);
     assert.equal((await call("/users/me", { cookie: genuine.cookie })).data.data.demo, undefined);

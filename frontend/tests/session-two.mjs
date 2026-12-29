@@ -397,7 +397,6 @@ export async function sessionTwoAcceptance(page, origin, root, mongo, waitForGlo
     await waitForGlobalQuota(await page.request.get(origin + "/api/notifications"), 60);
     await page.reload();
     await page.getByRole("button", { name: "Satellite intelligence", exact: true }).click();
-    await page.getByRole("button", { name: "Open satellite imagery", exact: true }).click();
     await page.getByRole("heading", { name: "Satellite imagery and index maps", exact: true }).waitFor();
     await page.locator("#preview-layer").selectOption("NDVI_ZONES");
     await page

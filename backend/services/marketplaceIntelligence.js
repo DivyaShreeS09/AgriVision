@@ -7,16 +7,16 @@ function analyzeActivity(listings, now = new Date()) {
   for (const listing of listings) {
     if (listing.unit !== "kg") continue;
 
-    const crop = String(listing.cropName || "")
+    const name = String(listing.cropName || "")
       .normalize("NFKC")
-      .trim()
-      .toLowerCase();
+      .trim();
+    const crop = name.toLowerCase();
 
     if (!crop) continue;
 
     if (!crops.has(crop)) {
       crops.set(crop, {
-        crop,
+        crop: name,
         available_kg: 0,
         reserved_kg: 0,
         dispatched_kg: 0,

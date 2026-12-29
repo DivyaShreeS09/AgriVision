@@ -14,6 +14,8 @@ export function WeekAhead({ days, source, at }: { days: BriefDay[]; source?: str
   const { text, language } = useLanguage(),
     day = useDay();
   if (!days.length) return null;
+  // Added before rounding, the same way the findings and the monitoring page add it.
+  const total = days.reduce((sum, d) => sum + d.rain_mm, 0);
   const icon = (rain: number) => (rain >= 15 ? CloudRain : rain >= 2.5 ? Cloud : rain > 0.2 ? CloudSun : Sun);
   return (
     <section
@@ -40,15 +42,23 @@ export function WeekAhead({ days, source, at }: { days: BriefDay[]; source?: str
                 </strong>
               )}
               <span>
-                {d.rain_mm < 0.2
+                {d.rain_mm < 0.05
                   ? text("No rain", "மழை இல்லை")
-                  : text(`${d.rain_mm} mm rain`, `${d.rain_mm} மி.மீ. மழை`)}
+                  : text(`${d.rain_mm.toFixed(1)} mm rain`, `${d.rain_mm.toFixed(1)} மி.மீ. மழை`)}
               </span>
             </li>
           );
         })}
       </ol>
       <p>
+        <strong>
+          {text(
+            `${total.toFixed(1)} mm of rain in total over these ${days.length} days.`,
+            `இந்த ${days.length} நாட்களில் மொத்தம் ${total.toFixed(1)} மி.மீ. மழை.`,
+          )}
+        </strong>{" "}
+        {days[0].partial &&
+          text("Today counts only the hours that are left.", "இன்றைய அளவில் மீதமுள்ள நேரம் மட்டுமே சேரும்.") + " "}
         {text("Area weather model, not a gauge in your field", "பகுதிக்கான வானிலை மாதிரி; வயலில் அளந்தது அல்ல")}
         {source && <> · {translateScientific(language, source)}</>}
         {at && <> · {day(at)}</>}

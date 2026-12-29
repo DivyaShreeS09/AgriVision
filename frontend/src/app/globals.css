@@ -564,15 +564,17 @@ html[data-experience="farmer"]
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 24px;
-  margin-bottom: 18px;
-  padding: 8px 16px;
+  gap: 0 20px;
+  margin-bottom: 14px;
+  padding: 0 14px;
   border: 1px solid var(--gold-line);
   border-radius: 10px;
   background: hsl(var(--card));
+  font-size: 0.94rem;
 }
 .vision-demo-notice p {
   flex: 1 1 24rem;
+  padding-block: 6px;
 }
 .vision-demo-notice > div {
   display: flex;

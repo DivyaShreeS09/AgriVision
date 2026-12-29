@@ -18,6 +18,9 @@ const rated = (test) => ({
 async function soilTests(farmId) {
   return (await SoilTest.find({ farmId }).sort({ sampleDate: -1, _id: -1 }).limit(100).lean()).map(rated);
 }
+/** The newest usable laboratory pH for the whole field. */
+const currentSoilTest = (tests) =>
+  tests.find((t) => !t.voidedAt && !t.plotId && Number.isFinite(t.ph) && t.age_days <= TEST_VALID_DAYS);
 async function soilEvidence(farm) {
   const [tests, modeled] = await Promise.all([
     soilTests(farm._id),
@@ -45,9 +48,7 @@ async function suitability(farm, { sowingMonth, irrigated, waterMm }, dependenci
       status: "unavailable",
       reason: climate?.reason || "Climate averages could not be reached. Suitability needs them.",
     };
-  const test = evidence.tests.find(
-    (t) => !t.voidedAt && !t.plotId && Number.isFinite(t.ph) && t.age_days <= TEST_VALID_DAYS,
-  );
+  const test = currentSoilTest(evidence.tests);
   const modeled = evidence.modeled?.properties?.find(
     (p) => p.property === "phh2o" && Number.isFinite(p.mean),
   );
@@ -101,4 +102,4 @@ async function suitability(farm, { sowingMonth, irrigated, waterMm }, dependenci
     ],
   };
 }
-module.exports = { coordinatesOf, soilTests, soilEvidence, suitability, TEST_VALID_DAYS };
+module.exports = { coordinatesOf, currentSoilTest, soilTests, soilEvidence, suitability, TEST_VALID_DAYS };

@@ -18,6 +18,10 @@ const plainEnglish: Record<string, string> = {
 const scientificMessages: Record<string, string> = {
   "No clear satellite view of this field is saved yet.":
     "இவ்வயலின் தெளிவான செயற்கைக்கோள் படம் இன்னும் சேமிக்கப்படவில்லை.",
+  "Grid model estimates; not a farm weather station. Check provider model resolution.":
+    "இவை ஒரு பரப்புக்கான மாதிரி மதிப்பீடுகள்; உங்கள் வயலின் வானிலை நிலையம் அல்ல.",
+  "Coarse model estimates, not direct farm measurements. Q0.05/Q0.95 are model prediction quantiles.":
+    "இவை பெரிய பரப்புக்கான மாதிரி மதிப்பீடுகள்; உங்கள் வயலில் அளந்தவை அல்ல. Q0.05, Q0.95 என்பவை மாதிரியின் கீழ், மேல் வரம்புகள்.",
   "No matching prices have been stored.": "பொருந்தும் விலைப் பதிவுகள் எதுவும் சேமிக்கப்படவில்லை.",
   "Stored satellite observations": "சேமித்த செயற்கைக்கோள் பதிவுகள்",
   "Review recorded irrigation alongside modeled water balance":

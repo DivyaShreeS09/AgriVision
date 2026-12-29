@@ -1,7 +1,7 @@
 // The farmer's daily brief: every source answers within a short budget or is reported as still loading,
 // and each finding states what was seen, on which date, and what to check in the field.
 const { assessFarm } = require("./farmAssessment");
-const { soilTests, TEST_VALID_DAYS } = require("./planning");
+const { soilTests, currentSoilTest } = require("./planning");
 const { intelligence } = require("./intelligenceService");
 const { refreshLatestImage } = require("./latestImage");
 const { indianDate } = require("./localDates");
@@ -335,7 +335,7 @@ async function farmBrief(
     fetch = progressive(budget, pending, request, memory);
   const crop = farm.cropType?.trim();
   const [assessment, state] = await Promise.all([
-    assess(farm, { intelligence: fetch }),
+    assess(farm, { intelligence: fetch, soilTests: tests }),
     crop
       ? fetch("/commodity?" + new URLSearchParams({ state: "Tamil Nadu", crop: saleName(crop) })).catch(
           () => null,
@@ -347,9 +347,7 @@ async function farmBrief(
   const old = !seen || Date.parse(indianDate()) - Date.parse(seen) > 4 * 86400000;
   if (old && look(farm)) pending.add("satellite");
   const forecast = assessment.sources.weather?.forecast;
-  const test = (await tests(farm._id)).find(
-    (row) => !row.voidedAt && finite(row.ph) && row.age_days <= TEST_VALID_DAYS,
-  );
+  const test = currentSoilTest(await tests(farm._id));
   return {
     ...assessment,
     pending: [...pending],

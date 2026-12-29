@@ -132,6 +132,8 @@ app.get(["/health", "/api/health"], (req, res) => {
     service: "AgriVision Backend",
     status: ready ? "healthy" : "unavailable",
     database: ready ? "connected" : "disconnected",
+    // The recovery page says so before anyone enters an address.
+    account_email: process.env.EMAIL_ENABLED === "true",
     ...(process.env.ACCEPTANCE_DATABASE ? { acceptance_mode: true } : {}),
   });
 });

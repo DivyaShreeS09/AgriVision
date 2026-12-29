@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/components/providers/Language";
 import { useState } from "react";
+import { useDay } from "@/components/FieldFindings";
 import type { FormEvent } from "react";
 import { backendApi, errorMessage } from "@/services/api";
 import { actionClass, quietActionClass, Message } from "@/components/ui/Workspace";
@@ -53,6 +54,7 @@ export default function SupplyChainTrace({
 }) {
   const [trace, setTrace] = useState<Trace | null>(null);
   const { t, text, language } = useLanguage();
+  const day = useDay();
   const timestamp = (value: string) =>
     new Date(value).toLocaleString(language === "ta" ? "ta-IN" : "en-IN", { timeZone: "Asia/Kolkata" });
   const [open, setOpen] = useState(false);
@@ -154,14 +156,14 @@ export default function SupplyChainTrace({
 
                 <div>
                   <dt className="text-sm text-muted-foreground">{text("Harvest date", "அறுவடை தேதி")}</dt>
-                  <dd>{trace.harvest_date ? trace.harvest_date.slice(0, 10) : "Not recorded"}</dd>
+                  <dd>{trace.harvest_date ? day(trace.harvest_date) : text("Not recorded", "பதிவு இல்லை")}</dd>
                 </div>
 
                 <div>
                   <dt className="text-sm text-muted-foreground">
                     {text("Declared quality", "தெரிவித்த தரம்")}
                   </dt>
-                  <dd>{trace.quality.grade ?? "Not recorded"}</dd>
+                  <dd>{trace.quality.grade ?? text("Not recorded", "பதிவு இல்லை")}</dd>
                 </div>
 
                 <div className="sm:col-span-2">

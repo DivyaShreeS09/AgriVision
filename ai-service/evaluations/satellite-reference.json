@@ -1,0 +1,1874 @@
+{
+ "purpose": "satellite.py against satellite_reference.py on real scenes",
+ "run_at": "2026-12-28T23:23:40.328783+00:00",
+ "places": "Open farmland near five Tamil Nadu towns; no registered field",
+ "contains": "Modified Copernicus Sentinel data 2026; USGS Landsat Collection 2",
+ "rows": [
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PKS_20261225T050719_L2A",
+   "day": "2026-12-25",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2A_T44PKS_20261222T050633_L2A",
+   "day": "2026-12-22",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2A_T44PKT_20261222T050633_L2A",
+   "day": "2026-12-22",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PKT_20261215T050704_L2A",
+   "day": "2026-12-15",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2C_T44PKS_20261210T051038_L2A",
+   "day": "2026-12-10",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PKS_20261205T050601_L2A",
+   "day": "2026-12-05",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2C_T44PKS_20261130T050952_L2A",
+   "day": "2026-11-30",
+   "reference_item": "S2C_MSIL2A_20261130T050151_R119_T44PKS_20261130T094503",
+   "field_pixels": 399,
+   "coverage": 0.276,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 110,
+     "mean": 0.562395
+    },
+    "NDWI": {
+     "valid_pixels": 110,
+     "mean": -0.464897
+    },
+    "NDMI": {
+     "valid_pixels": 110,
+     "mean": 0.265972
+    },
+    "NDBI": {
+     "valid_pixels": 110,
+     "mean": -0.265972
+    },
+    "EVI": {
+     "valid_pixels": 110,
+     "mean": 0.478113
+    },
+    "SAVI": {
+     "valid_pixels": 110,
+     "mean": 0.357506
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 110,
+     "mean": 0.562395
+    },
+    "NDWI": {
+     "valid_pixels": 110,
+     "mean": -0.464897
+    },
+    "NDMI": {
+     "valid_pixels": 110,
+     "mean": 0.265972
+    },
+    "NDBI": {
+     "valid_pixels": 110,
+     "mean": -0.265972
+    },
+    "EVI": {
+     "valid_pixels": 110,
+     "mean": 0.478113
+    },
+    "SAVI": {
+     "valid_pixels": 110,
+     "mean": 0.357506
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 111,
+     "mean": 0.568189
+    },
+    "NDWI": {
+     "valid_pixels": 111,
+     "mean": -0.468034
+    },
+    "NDMI": {
+     "valid_pixels": 111,
+     "mean": 0.262997
+    },
+    "NDBI": {
+     "valid_pixels": 111,
+     "mean": -0.262997
+    },
+    "EVI": {
+     "valid_pixels": 111,
+     "mean": 0.475029
+    },
+    "SAVI": {
+     "valid_pixels": 111,
+     "mean": 0.35933
+    }
+   }
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "sentinel-2",
+   "item": "S2C_T44PKT_20261130T050952_L2A",
+   "day": "2026-11-30",
+   "reference_item": "S2C_MSIL2A_20261130T050151_R119_T44PKT_20261130T094503",
+   "field_pixels": 399,
+   "coverage": 0.566,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 226,
+     "mean": 0.555973
+    },
+    "NDWI": {
+     "valid_pixels": 226,
+     "mean": -0.450788
+    },
+    "NDMI": {
+     "valid_pixels": 226,
+     "mean": 0.304703
+    },
+    "NDBI": {
+     "valid_pixels": 226,
+     "mean": -0.304703
+    },
+    "EVI": {
+     "valid_pixels": 226,
+     "mean": 0.459253
+    },
+    "SAVI": {
+     "valid_pixels": 226,
+     "mean": 0.33545
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 226,
+     "mean": 0.555973
+    },
+    "NDWI": {
+     "valid_pixels": 226,
+     "mean": -0.450788
+    },
+    "NDMI": {
+     "valid_pixels": 226,
+     "mean": 0.304703
+    },
+    "NDBI": {
+     "valid_pixels": 226,
+     "mean": -0.304703
+    },
+    "EVI": {
+     "valid_pixels": 226,
+     "mean": 0.459253
+    },
+    "SAVI": {
+     "valid_pixels": 226,
+     "mean": 0.33545
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 223,
+     "mean": 0.553371
+    },
+    "NDWI": {
+     "valid_pixels": 223,
+     "mean": -0.448891
+    },
+    "NDMI": {
+     "valid_pixels": 223,
+     "mean": 0.300428
+    },
+    "NDBI": {
+     "valid_pixels": 223,
+     "mean": -0.300428
+    },
+    "EVI": {
+     "valid_pixels": 223,
+     "mean": 0.452081
+    },
+    "SAVI": {
+     "valid_pixels": 223,
+     "mean": 0.333446
+    }
+   }
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_142053_20261223_02_T1",
+   "day": "2026-12-23",
+   "reference_item": "LC09_L2SP_142053_20261223_02_T1",
+   "field_pixels": 179,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.681164
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.617393
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.287518
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.287518
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.448184
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.427284
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.681164
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.617393
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.287518
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.287518
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.448184
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.427284
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 178,
+     "mean": 0.678237
+    },
+    "NDWI": {
+     "valid_pixels": 178,
+     "mean": -0.615409
+    },
+    "NDMI": {
+     "valid_pixels": 178,
+     "mean": 0.288023
+    },
+    "NDBI": {
+     "valid_pixels": 178,
+     "mean": -0.288023
+    },
+    "EVI": {
+     "valid_pixels": 178,
+     "mean": 0.44658
+    },
+    "SAVI": {
+     "valid_pixels": 178,
+     "mean": 0.425659
+    }
+   }
+  },
+  {
+   "place": "Thanjavur delta",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_143052_20261214_02_T1",
+   "day": "2026-12-14",
+   "reference_item": "LC09_L2SP_143052_20261214_02_T1",
+   "field_pixels": 179,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.710006
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.644714
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.323297
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.323297
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.464698
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.447341
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.710006
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.644714
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.323297
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.323297
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.464698
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.447341
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 178,
+     "mean": 0.709541
+    },
+    "NDWI": {
+     "valid_pixels": 178,
+     "mean": -0.644301
+    },
+    "NDMI": {
+     "valid_pixels": 178,
+     "mean": 0.32274
+    },
+    "NDBI": {
+     "valid_pixels": 178,
+     "mean": -0.32274
+    },
+    "EVI": {
+     "valid_pixels": 178,
+     "mean": 0.464842
+    },
+    "SAVI": {
+     "valid_pixels": 178,
+     "mean": 0.447468
+    }
+   }
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PLS_20261225T050719_L2A",
+   "day": "2026-12-25",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "sentinel-2",
+   "item": "S2C_T44PLS_20261220T051123_L2A",
+   "day": "2026-12-20",
+   "reference_item": "S2C_MSIL2A_20261220T050221_R119_T44PLS_20261220T075705",
+   "field_pixels": 399,
+   "coverage": 0.83,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 331,
+     "mean": 0.779311
+    },
+    "NDWI": {
+     "valid_pixels": 331,
+     "mean": -0.687162
+    },
+    "NDMI": {
+     "valid_pixels": 331,
+     "mean": 0.385495
+    },
+    "NDBI": {
+     "valid_pixels": 331,
+     "mean": -0.385495
+    },
+    "EVI": {
+     "valid_pixels": 331,
+     "mean": 0.676332
+    },
+    "SAVI": {
+     "valid_pixels": 331,
+     "mean": 0.587152
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 331,
+     "mean": 0.779311
+    },
+    "NDWI": {
+     "valid_pixels": 331,
+     "mean": -0.687162
+    },
+    "NDMI": {
+     "valid_pixels": 331,
+     "mean": 0.385495
+    },
+    "NDBI": {
+     "valid_pixels": 331,
+     "mean": -0.385495
+    },
+    "EVI": {
+     "valid_pixels": 331,
+     "mean": 0.676332
+    },
+    "SAVI": {
+     "valid_pixels": 331,
+     "mean": 0.587152
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 336,
+     "mean": 0.780467
+    },
+    "NDWI": {
+     "valid_pixels": 336,
+     "mean": -0.687426
+    },
+    "NDMI": {
+     "valid_pixels": 336,
+     "mean": 0.386684
+    },
+    "NDBI": {
+     "valid_pixels": 336,
+     "mean": -0.386684
+    },
+    "EVI": {
+     "valid_pixels": 336,
+     "mean": 0.676939
+    },
+    "SAVI": {
+     "valid_pixels": 336,
+     "mean": 0.588651
+    }
+   }
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PLS_20261215T050704_L2A",
+   "day": "2026-12-15",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "sentinel-2",
+   "item": "S2C_T44PLS_20261210T051038_L2A",
+   "day": "2026-12-10",
+   "reference_item": "S2C_MSIL2A_20261210T050211_R119_T44PLS_20261210T075744",
+   "field_pixels": 399,
+   "coverage": 0.341,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 136,
+     "mean": 0.64475
+    },
+    "NDWI": {
+     "valid_pixels": 136,
+     "mean": -0.536065
+    },
+    "NDMI": {
+     "valid_pixels": 136,
+     "mean": 0.360191
+    },
+    "NDBI": {
+     "valid_pixels": 136,
+     "mean": -0.360191
+    },
+    "EVI": {
+     "valid_pixels": 136,
+     "mean": 0.685162
+    },
+    "SAVI": {
+     "valid_pixels": 136,
+     "mean": 0.470088
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 136,
+     "mean": 0.64475
+    },
+    "NDWI": {
+     "valid_pixels": 136,
+     "mean": -0.536065
+    },
+    "NDMI": {
+     "valid_pixels": 136,
+     "mean": 0.360191
+    },
+    "NDBI": {
+     "valid_pixels": 136,
+     "mean": -0.360191
+    },
+    "EVI": {
+     "valid_pixels": 136,
+     "mean": 0.685162
+    },
+    "SAVI": {
+     "valid_pixels": 136,
+     "mean": 0.470088
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 130,
+     "mean": 0.642461
+    },
+    "NDWI": {
+     "valid_pixels": 130,
+     "mean": -0.53404
+    },
+    "NDMI": {
+     "valid_pixels": 130,
+     "mean": 0.358582
+    },
+    "NDBI": {
+     "valid_pixels": 130,
+     "mean": -0.358582
+    },
+    "EVI": {
+     "valid_pixels": 130,
+     "mean": 0.682594
+    },
+    "SAVI": {
+     "valid_pixels": 130,
+     "mean": 0.467853
+    }
+   }
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_142053_20261223_02_T1",
+   "day": "2026-12-23",
+   "reference_item": "LC09_L2SP_142053_20261223_02_T1",
+   "field_pixels": 179,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.773382
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.667524
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.397265
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.397265
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.515462
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.492868
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 179,
+     "mean": 0.773382
+    },
+    "NDWI": {
+     "valid_pixels": 179,
+     "mean": -0.667524
+    },
+    "NDMI": {
+     "valid_pixels": 179,
+     "mean": 0.397265
+    },
+    "NDBI": {
+     "valid_pixels": 179,
+     "mean": -0.397265
+    },
+    "EVI": {
+     "valid_pixels": 179,
+     "mean": 0.515462
+    },
+    "SAVI": {
+     "valid_pixels": 179,
+     "mean": 0.492868
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 176,
+     "mean": 0.773128
+    },
+    "NDWI": {
+     "valid_pixels": 176,
+     "mean": -0.667256
+    },
+    "NDMI": {
+     "valid_pixels": 176,
+     "mean": 0.396745
+    },
+    "NDBI": {
+     "valid_pixels": 176,
+     "mean": -0.396745
+    },
+    "EVI": {
+     "valid_pixels": 176,
+     "mean": 0.514064
+    },
+    "SAVI": {
+     "valid_pixels": 176,
+     "mean": 0.491816
+    }
+   }
+  },
+  {
+   "place": "Tiruvarur delta",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_142053_20261129_02_T1",
+   "day": "2026-11-29",
+   "reference_item": "LC08_L2SP_142053_20261129_02_T1",
+   "field_pixels": 179,
+   "coverage": 0.196,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 35,
+     "mean": 0.753619
+    },
+    "NDWI": {
+     "valid_pixels": 35,
+     "mean": -0.610479
+    },
+    "NDMI": {
+     "valid_pixels": 35,
+     "mean": 0.388149
+    },
+    "NDBI": {
+     "valid_pixels": 35,
+     "mean": -0.388149
+    },
+    "EVI": {
+     "valid_pixels": 35,
+     "mean": 0.426638
+    },
+    "SAVI": {
+     "valid_pixels": 35,
+     "mean": 0.421097
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 35,
+     "mean": 0.753619
+    },
+    "NDWI": {
+     "valid_pixels": 35,
+     "mean": -0.610479
+    },
+    "NDMI": {
+     "valid_pixels": 35,
+     "mean": 0.388149
+    },
+    "NDBI": {
+     "valid_pixels": 35,
+     "mean": -0.388149
+    },
+    "EVI": {
+     "valid_pixels": 35,
+     "mean": 0.426638
+    },
+    "SAVI": {
+     "valid_pixels": 35,
+     "mean": 0.421097
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 36,
+     "mean": 0.754324
+    },
+    "NDWI": {
+     "valid_pixels": 36,
+     "mean": -0.605225
+    },
+    "NDMI": {
+     "valid_pixels": 36,
+     "mean": 0.391735
+    },
+    "NDBI": {
+     "valid_pixels": 36,
+     "mean": -0.391735
+    },
+    "EVI": {
+     "valid_pixels": 36,
+     "mean": 0.414978
+    },
+    "SAVI": {
+     "valid_pixels": 36,
+     "mean": 0.41111
+    }
+   }
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "sentinel-2",
+   "item": "S2C_T43PGN_20261223T052016_L2A",
+   "day": "2026-12-23",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "sentinel-2",
+   "item": "S2A_T43PGN_20261215T051747_L2A",
+   "day": "2026-12-15",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "sentinel-2",
+   "item": "S2C_T43PGN_20261213T051949_L2A",
+   "day": "2026-12-13",
+   "reference_item": "S2C_MSIL2A_20261213T051221_R019_T43PGN_20261213T080954",
+   "field_pixels": 400,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 400,
+     "mean": 0.57278
+    },
+    "NDWI": {
+     "valid_pixels": 400,
+     "mean": -0.545592
+    },
+    "NDMI": {
+     "valid_pixels": 400,
+     "mean": 0.146438
+    },
+    "NDBI": {
+     "valid_pixels": 400,
+     "mean": -0.146438
+    },
+    "EVI": {
+     "valid_pixels": 400,
+     "mean": 0.463577
+    },
+    "SAVI": {
+     "valid_pixels": 400,
+     "mean": 0.403881
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 400,
+     "mean": 0.57278
+    },
+    "NDWI": {
+     "valid_pixels": 400,
+     "mean": -0.545592
+    },
+    "NDMI": {
+     "valid_pixels": 400,
+     "mean": 0.146438
+    },
+    "NDBI": {
+     "valid_pixels": 400,
+     "mean": -0.146438
+    },
+    "EVI": {
+     "valid_pixels": 400,
+     "mean": 0.463577
+    },
+    "SAVI": {
+     "valid_pixels": 400,
+     "mean": 0.403881
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 398,
+     "mean": 0.575073
+    },
+    "NDWI": {
+     "valid_pixels": 398,
+     "mean": -0.548022
+    },
+    "NDMI": {
+     "valid_pixels": 398,
+     "mean": 0.149392
+    },
+    "NDBI": {
+     "valid_pixels": 398,
+     "mean": -0.149392
+    },
+    "EVI": {
+     "valid_pixels": 398,
+     "mean": 0.464764
+    },
+    "SAVI": {
+     "valid_pixels": 398,
+     "mean": 0.405732
+    }
+   }
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "sentinel-2",
+   "item": "S2B_T43PGN_20261208T052441_L2A",
+   "day": "2026-12-08",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "sentinel-2",
+   "item": "S2C_T43PGN_20261123T052047_L2A",
+   "day": "2026-11-23",
+   "reference_item": "S2C_MSIL2A_20261123T051121_R019_T43PGN_20261123T095510",
+   "field_pixels": 400,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 400,
+     "mean": 0.540872
+    },
+    "NDWI": {
+     "valid_pixels": 400,
+     "mean": -0.496935
+    },
+    "NDMI": {
+     "valid_pixels": 400,
+     "mean": 0.130789
+    },
+    "NDBI": {
+     "valid_pixels": 400,
+     "mean": -0.130789
+    },
+    "EVI": {
+     "valid_pixels": 400,
+     "mean": 0.443655
+    },
+    "SAVI": {
+     "valid_pixels": 400,
+     "mean": 0.370281
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 400,
+     "mean": 0.540872
+    },
+    "NDWI": {
+     "valid_pixels": 400,
+     "mean": -0.496935
+    },
+    "NDMI": {
+     "valid_pixels": 400,
+     "mean": 0.130789
+    },
+    "NDBI": {
+     "valid_pixels": 400,
+     "mean": -0.130789
+    },
+    "EVI": {
+     "valid_pixels": 400,
+     "mean": 0.443655
+    },
+    "SAVI": {
+     "valid_pixels": 400,
+     "mean": 0.370281
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 398,
+     "mean": 0.543474
+    },
+    "NDWI": {
+     "valid_pixels": 398,
+     "mean": -0.499318
+    },
+    "NDMI": {
+     "valid_pixels": 398,
+     "mean": 0.133997
+    },
+    "NDBI": {
+     "valid_pixels": 398,
+     "mean": -0.133997
+    },
+    "EVI": {
+     "valid_pixels": 398,
+     "mean": 0.445871
+    },
+    "SAVI": {
+     "valid_pixels": 398,
+     "mean": 0.372277
+    }
+   }
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_144053_20261221_02_T1",
+   "day": "2026-12-21",
+   "reference_item": "LC09_L2SP_144053_20261221_02_T1",
+   "field_pixels": 179,
+   "coverage": 0.899,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 161,
+     "mean": 0.55001
+    },
+    "NDWI": {
+     "valid_pixels": 161,
+     "mean": -0.532766
+    },
+    "NDMI": {
+     "valid_pixels": 161,
+     "mean": 0.171456
+    },
+    "NDBI": {
+     "valid_pixels": 161,
+     "mean": -0.171456
+    },
+    "EVI": {
+     "valid_pixels": 156,
+     "mean": 0.400534
+    },
+    "SAVI": {
+     "valid_pixels": 161,
+     "mean": 0.404139
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 161,
+     "mean": 0.55001
+    },
+    "NDWI": {
+     "valid_pixels": 161,
+     "mean": -0.532766
+    },
+    "NDMI": {
+     "valid_pixels": 161,
+     "mean": 0.171456
+    },
+    "NDBI": {
+     "valid_pixels": 161,
+     "mean": -0.171456
+    },
+    "EVI": {
+     "valid_pixels": 156,
+     "mean": 0.400534
+    },
+    "SAVI": {
+     "valid_pixels": 161,
+     "mean": 0.404139
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 157,
+     "mean": 0.547933
+    },
+    "NDWI": {
+     "valid_pixels": 157,
+     "mean": -0.531144
+    },
+    "NDMI": {
+     "valid_pixels": 157,
+     "mean": 0.172064
+    },
+    "NDBI": {
+     "valid_pixels": 157,
+     "mean": -0.172064
+    },
+    "EVI": {
+     "valid_pixels": 152,
+     "mean": 0.399416
+    },
+    "SAVI": {
+     "valid_pixels": 157,
+     "mean": 0.403448
+    }
+   }
+  },
+  {
+   "place": "Coimbatore plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_144052_20261221_02_T1",
+   "day": "2026-12-21",
+   "reference_item": "LC09_L2SP_144052_20261221_02_T1",
+   "field_pixels": 179,
+   "coverage": 0.944,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 169,
+     "mean": 0.593293
+    },
+    "NDWI": {
+     "valid_pixels": 168,
+     "mean": -0.566361
+    },
+    "NDMI": {
+     "valid_pixels": 169,
+     "mean": 0.170284
+    },
+    "NDBI": {
+     "valid_pixels": 169,
+     "mean": -0.170284
+    },
+    "EVI": {
+     "valid_pixels": 151,
+     "mean": 0.418277
+    },
+    "SAVI": {
+     "valid_pixels": 169,
+     "mean": 0.429772
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 169,
+     "mean": 0.593293
+    },
+    "NDWI": {
+     "valid_pixels": 168,
+     "mean": -0.566361
+    },
+    "NDMI": {
+     "valid_pixels": 169,
+     "mean": 0.170284
+    },
+    "NDBI": {
+     "valid_pixels": 169,
+     "mean": -0.170284
+    },
+    "EVI": {
+     "valid_pixels": 151,
+     "mean": 0.418277
+    },
+    "SAVI": {
+     "valid_pixels": 169,
+     "mean": 0.429772
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 165,
+     "mean": 0.593791
+    },
+    "NDWI": {
+     "valid_pixels": 164,
+     "mean": -0.566591
+    },
+    "NDMI": {
+     "valid_pixels": 165,
+     "mean": 0.170813
+    },
+    "NDBI": {
+     "valid_pixels": 165,
+     "mean": -0.170813
+    },
+    "EVI": {
+     "valid_pixels": 147,
+     "mean": 0.418562
+    },
+    "SAVI": {
+     "valid_pixels": 165,
+     "mean": 0.430609
+    }
+   }
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "sentinel-2",
+   "item": "S2B_T44PLU_20261225T050719_L2A",
+   "day": "2026-12-25",
+   "reference_item": "S2B_MSIL2A_20261225T050229_R119_T44PLU_20261225T084120",
+   "field_pixels": 397,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 397,
+     "mean": 0.582842
+    },
+    "NDWI": {
+     "valid_pixels": 397,
+     "mean": -0.529109
+    },
+    "NDMI": {
+     "valid_pixels": 397,
+     "mean": 0.118559
+    },
+    "NDBI": {
+     "valid_pixels": 397,
+     "mean": -0.118559
+    },
+    "EVI": {
+     "valid_pixels": 397,
+     "mean": 0.511685
+    },
+    "SAVI": {
+     "valid_pixels": 397,
+     "mean": 0.399175
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 397,
+     "mean": 0.582842
+    },
+    "NDWI": {
+     "valid_pixels": 397,
+     "mean": -0.529109
+    },
+    "NDMI": {
+     "valid_pixels": 397,
+     "mean": 0.118559
+    },
+    "NDBI": {
+     "valid_pixels": 397,
+     "mean": -0.118559
+    },
+    "EVI": {
+     "valid_pixels": 397,
+     "mean": 0.511685
+    },
+    "SAVI": {
+     "valid_pixels": 397,
+     "mean": 0.399175
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 398,
+     "mean": 0.583749
+    },
+    "NDWI": {
+     "valid_pixels": 398,
+     "mean": -0.528893
+    },
+    "NDMI": {
+     "valid_pixels": 398,
+     "mean": 0.11999
+    },
+    "NDBI": {
+     "valid_pixels": 398,
+     "mean": -0.11999
+    },
+    "EVI": {
+     "valid_pixels": 398,
+     "mean": 0.512137
+    },
+    "SAVI": {
+     "valid_pixels": 398,
+     "mean": 0.400122
+    }
+   }
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "sentinel-2",
+   "item": "S2A_T44PLU_20261222T050633_L2A",
+   "day": "2026-12-22",
+   "reference_item": "S2A_MSIL2A_20261222T050221_R119_T44PLU_20261222T100643",
+   "field_pixels": 397,
+   "coverage": 0.083,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 33,
+     "mean": 0.348794
+    },
+    "NDWI": {
+     "valid_pixels": 33,
+     "mean": -0.269187
+    },
+    "NDMI": {
+     "valid_pixels": 33,
+     "mean": 0.240696
+    },
+    "NDBI": {
+     "valid_pixels": 33,
+     "mean": -0.240696
+    },
+    "EVI": {
+     "valid_pixels": 33,
+     "mean": 0.363641
+    },
+    "SAVI": {
+     "valid_pixels": 33,
+     "mean": 0.213597
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 33,
+     "mean": 0.348794
+    },
+    "NDWI": {
+     "valid_pixels": 33,
+     "mean": -0.269187
+    },
+    "NDMI": {
+     "valid_pixels": 33,
+     "mean": 0.240696
+    },
+    "NDBI": {
+     "valid_pixels": 33,
+     "mean": -0.240696
+    },
+    "EVI": {
+     "valid_pixels": 33,
+     "mean": 0.363641
+    },
+    "SAVI": {
+     "valid_pixels": 33,
+     "mean": 0.213597
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 35,
+     "mean": 0.34898
+    },
+    "NDWI": {
+     "valid_pixels": 35,
+     "mean": -0.270447
+    },
+    "NDMI": {
+     "valid_pixels": 35,
+     "mean": 0.257098
+    },
+    "NDBI": {
+     "valid_pixels": 35,
+     "mean": -0.257098
+    },
+    "EVI": {
+     "valid_pixels": 35,
+     "mean": 0.364118
+    },
+    "SAVI": {
+     "valid_pixels": 35,
+     "mean": 0.215976
+    }
+   }
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_142052_20261223_02_T1",
+   "day": "2026-12-23",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_142052_20261207_02_T1",
+   "day": "2026-12-07",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_143052_20261206_02_T1",
+   "day": "2026-12-06",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_142052_20261129_02_T1",
+   "day": "2026-11-29",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_143052_20261128_02_T2",
+   "day": "2026-11-28",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_143051_20261128_02_T1",
+   "day": "2026-11-28",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_142052_20261121_02_T1",
+   "day": "2026-11-21",
+   "reference_item": "LC09_L2SP_142052_20261121_02_T1",
+   "field_pixels": 179,
+   "coverage": 0.955,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 171,
+     "mean": 0.561705
+    },
+    "NDWI": {
+     "valid_pixels": 171,
+     "mean": -0.504774
+    },
+    "NDMI": {
+     "valid_pixels": 171,
+     "mean": 0.144393
+    },
+    "NDBI": {
+     "valid_pixels": 171,
+     "mean": -0.144393
+    },
+    "EVI": {
+     "valid_pixels": 168,
+     "mean": 0.395324
+    },
+    "SAVI": {
+     "valid_pixels": 171,
+     "mean": 0.384382
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 171,
+     "mean": 0.561705
+    },
+    "NDWI": {
+     "valid_pixels": 171,
+     "mean": -0.504774
+    },
+    "NDMI": {
+     "valid_pixels": 171,
+     "mean": 0.144393
+    },
+    "NDBI": {
+     "valid_pixels": 171,
+     "mean": -0.144393
+    },
+    "EVI": {
+     "valid_pixels": 168,
+     "mean": 0.395324
+    },
+    "SAVI": {
+     "valid_pixels": 171,
+     "mean": 0.384382
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 168,
+     "mean": 0.556377
+    },
+    "NDWI": {
+     "valid_pixels": 168,
+     "mean": -0.501976
+    },
+    "NDMI": {
+     "valid_pixels": 168,
+     "mean": 0.141413
+    },
+    "NDBI": {
+     "valid_pixels": 168,
+     "mean": -0.141413
+    },
+    "EVI": {
+     "valid_pixels": 165,
+     "mean": 0.394148
+    },
+    "SAVI": {
+     "valid_pixels": 168,
+     "mean": 0.382242
+    }
+   }
+  },
+  {
+   "place": "Villupuram plain",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_143052_20261120_02_T1",
+   "day": "2026-11-20",
+   "reference_item": "LC08_L2SP_143052_20261120_02_T1",
+   "field_pixels": 179,
+   "coverage": 0.944,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 169,
+     "mean": 0.617397
+    },
+    "NDWI": {
+     "valid_pixels": 169,
+     "mean": -0.53962
+    },
+    "NDMI": {
+     "valid_pixels": 169,
+     "mean": 0.207773
+    },
+    "NDBI": {
+     "valid_pixels": 169,
+     "mean": -0.207773
+    },
+    "EVI": {
+     "valid_pixels": 169,
+     "mean": 0.399808
+    },
+    "SAVI": {
+     "valid_pixels": 169,
+     "mean": 0.387949
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 169,
+     "mean": 0.617397
+    },
+    "NDWI": {
+     "valid_pixels": 169,
+     "mean": -0.53962
+    },
+    "NDMI": {
+     "valid_pixels": 169,
+     "mean": 0.207773
+    },
+    "NDBI": {
+     "valid_pixels": 169,
+     "mean": -0.207773
+    },
+    "EVI": {
+     "valid_pixels": 169,
+     "mean": 0.399808
+    },
+    "SAVI": {
+     "valid_pixels": 169,
+     "mean": 0.387949
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 170,
+     "mean": 0.614851
+    },
+    "NDWI": {
+     "valid_pixels": 170,
+     "mean": -0.538617
+    },
+    "NDMI": {
+     "valid_pixels": 170,
+     "mean": 0.205049
+    },
+    "NDBI": {
+     "valid_pixels": 170,
+     "mean": -0.205049
+    },
+    "EVI": {
+     "valid_pixels": 170,
+     "mean": 0.39872
+    },
+    "SAVI": {
+     "valid_pixels": 170,
+     "mean": 0.387033
+    }
+   }
+  },
+  {
+   "place": "Madurai plain",
+   "sensor": "sentinel-2",
+   "item": "S2C_T43PHM_20261223T052016_L2A",
+   "day": "2026-12-23",
+   "reference_item": "S2C_MSIL2A_20261223T051231_R019_T43PHM_20261223T081340",
+   "field_pixels": 401,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 401,
+     "mean": 0.552239
+    },
+    "NDWI": {
+     "valid_pixels": 401,
+     "mean": -0.51299
+    },
+    "NDMI": {
+     "valid_pixels": 401,
+     "mean": 0.099348
+    },
+    "NDBI": {
+     "valid_pixels": 401,
+     "mean": -0.099348
+    },
+    "EVI": {
+     "valid_pixels": 401,
+     "mean": 0.385245
+    },
+    "SAVI": {
+     "valid_pixels": 401,
+     "mean": 0.347099
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 401,
+     "mean": 0.552239
+    },
+    "NDWI": {
+     "valid_pixels": 401,
+     "mean": -0.51299
+    },
+    "NDMI": {
+     "valid_pixels": 401,
+     "mean": 0.099348
+    },
+    "NDBI": {
+     "valid_pixels": 401,
+     "mean": -0.099348
+    },
+    "EVI": {
+     "valid_pixels": 401,
+     "mean": 0.385245
+    },
+    "SAVI": {
+     "valid_pixels": 401,
+     "mean": 0.347099
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 397,
+     "mean": 0.552926
+    },
+    "NDWI": {
+     "valid_pixels": 397,
+     "mean": -0.514107
+    },
+    "NDMI": {
+     "valid_pixels": 397,
+     "mean": 0.104483
+    },
+    "NDBI": {
+     "valid_pixels": 397,
+     "mean": -0.104483
+    },
+    "EVI": {
+     "valid_pixels": 397,
+     "mean": 0.385484
+    },
+    "SAVI": {
+     "valid_pixels": 397,
+     "mean": 0.347394
+    }
+   }
+  },
+  {
+   "place": "Madurai plain",
+   "sensor": "sentinel-2",
+   "item": "S2C_T43PHM_20261123T052047_L2A",
+   "day": "2026-11-23",
+   "reference_item": "S2C_MSIL2A_20261123T051121_R019_T43PHM_20261123T095510",
+   "field_pixels": 401,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 401,
+     "mean": 0.667274
+    },
+    "NDWI": {
+     "valid_pixels": 401,
+     "mean": -0.592133
+    },
+    "NDMI": {
+     "valid_pixels": 401,
+     "mean": 0.1908
+    },
+    "NDBI": {
+     "valid_pixels": 401,
+     "mean": -0.1908
+    },
+    "EVI": {
+     "valid_pixels": 401,
+     "mean": 0.449172
+    },
+    "SAVI": {
+     "valid_pixels": 401,
+     "mean": 0.415041
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 401,
+     "mean": 0.667274
+    },
+    "NDWI": {
+     "valid_pixels": 401,
+     "mean": -0.592133
+    },
+    "NDMI": {
+     "valid_pixels": 401,
+     "mean": 0.1908
+    },
+    "NDBI": {
+     "valid_pixels": 401,
+     "mean": -0.1908
+    },
+    "EVI": {
+     "valid_pixels": 401,
+     "mean": 0.449172
+    },
+    "SAVI": {
+     "valid_pixels": 401,
+     "mean": 0.415041
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 397,
+     "mean": 0.667232
+    },
+    "NDWI": {
+     "valid_pixels": 397,
+     "mean": -0.592528
+    },
+    "NDMI": {
+     "valid_pixels": 397,
+     "mean": 0.194183
+    },
+    "NDBI": {
+     "valid_pixels": 397,
+     "mean": -0.194183
+    },
+    "EVI": {
+     "valid_pixels": 397,
+     "mean": 0.447632
+    },
+    "SAVI": {
+     "valid_pixels": 397,
+     "mean": 0.414193
+    }
+   }
+  },
+  {
+   "place": "Madurai plain",
+   "sensor": "landsat",
+   "item": "LC09_L2SP_143053_20261214_02_T1",
+   "day": "2026-12-14",
+   "skipped": "field fully covered by cloud in the application result"
+  },
+  {
+   "place": "Madurai plain",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_143053_20261206_02_T1",
+   "day": "2026-12-06",
+   "reference_item": "LC08_L2SP_143053_20261206_02_T1",
+   "field_pixels": 180,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 180,
+     "mean": 0.675427
+    },
+    "NDWI": {
+     "valid_pixels": 180,
+     "mean": -0.617645
+    },
+    "NDMI": {
+     "valid_pixels": 180,
+     "mean": 0.237516
+    },
+    "NDBI": {
+     "valid_pixels": 180,
+     "mean": -0.237516
+    },
+    "EVI": {
+     "valid_pixels": 180,
+     "mean": 0.438752
+    },
+    "SAVI": {
+     "valid_pixels": 180,
+     "mean": 0.425557
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 180,
+     "mean": 0.675427
+    },
+    "NDWI": {
+     "valid_pixels": 180,
+     "mean": -0.617645
+    },
+    "NDMI": {
+     "valid_pixels": 180,
+     "mean": 0.237516
+    },
+    "NDBI": {
+     "valid_pixels": 180,
+     "mean": -0.237516
+    },
+    "EVI": {
+     "valid_pixels": 180,
+     "mean": 0.438752
+    },
+    "SAVI": {
+     "valid_pixels": 180,
+     "mean": 0.425557
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 178,
+     "mean": 0.674897
+    },
+    "NDWI": {
+     "valid_pixels": 178,
+     "mean": -0.617063
+    },
+    "NDMI": {
+     "valid_pixels": 178,
+     "mean": 0.237401
+    },
+    "NDBI": {
+     "valid_pixels": 178,
+     "mean": -0.237401
+    },
+    "EVI": {
+     "valid_pixels": 178,
+     "mean": 0.43741
+    },
+    "SAVI": {
+     "valid_pixels": 178,
+     "mean": 0.424517
+    }
+   }
+  },
+  {
+   "place": "Madurai plain",
+   "sensor": "landsat",
+   "item": "LC08_L2SP_143053_20261120_02_T1",
+   "day": "2026-11-20",
+   "reference_item": "LC08_L2SP_143053_20261120_02_T1",
+   "field_pixels": 180,
+   "coverage": 1.0,
+   "application": {
+    "NDVI": {
+     "valid_pixels": 180,
+     "mean": 0.667383
+    },
+    "NDWI": {
+     "valid_pixels": 180,
+     "mean": -0.589853
+    },
+    "NDMI": {
+     "valid_pixels": 180,
+     "mean": 0.265397
+    },
+    "NDBI": {
+     "valid_pixels": 180,
+     "mean": -0.265397
+    },
+    "EVI": {
+     "valid_pixels": 180,
+     "mean": 0.442544
+    },
+    "SAVI": {
+     "valid_pixels": 180,
+     "mean": 0.426685
+    }
+   },
+   "same_rule": {
+    "NDVI": {
+     "valid_pixels": 180,
+     "mean": 0.667383
+    },
+    "NDWI": {
+     "valid_pixels": 180,
+     "mean": -0.589853
+    },
+    "NDMI": {
+     "valid_pixels": 180,
+     "mean": 0.265397
+    },
+    "NDBI": {
+     "valid_pixels": 180,
+     "mean": -0.265397
+    },
+    "EVI": {
+     "valid_pixels": 180,
+     "mean": 0.442544
+    },
+    "SAVI": {
+     "valid_pixels": 180,
+     "mean": 0.426685
+    }
+   },
+   "native_grid": {
+    "NDVI": {
+     "valid_pixels": 178,
+     "mean": 0.667749
+    },
+    "NDWI": {
+     "valid_pixels": 178,
+     "mean": -0.589793
+    },
+    "NDMI": {
+     "valid_pixels": 178,
+     "mean": 0.265517
+    },
+    "NDBI": {
+     "valid_pixels": 178,
+     "mean": -0.265517
+    },
+    "EVI": {
+     "valid_pixels": 178,
+     "mean": 0.44192
+    },
+    "SAVI": {
+     "valid_pixels": 178,
+     "mean": 0.426226
+    }
+   }
+  }
+ ]
+}

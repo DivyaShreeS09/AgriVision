@@ -103,6 +103,17 @@ Farmer-uploaded photographs remain in the browser during the current photo-check
 
 A separately trained paddy disease classifier identified 91.7% of held-out images from its own source. On images from two other sources it identified only 34.0% of 433 and 8.8% of 80, so it is switched off.
 
-The rice classification research module is not released as a field disease-diagnosis service. Independent expert-labeled field validation is required before operational use.
+### What was built, and what would change the decision
 
-![A recorded crop symptom case, held for review without a diagnosis](screenshots/crop-health.webp)
+| | Paddy disease photo model | District yield models |
+|---|---|---|
+| Built | A classifier trained on one licensed photo collection, with abstention | Ridge regression, boosted trees and simple averages over 1997–2024 district records |
+| Looked good on | Held-out photos from the same collection: 91.7% | Rice: 308 kg/ha error against 325 for the best average |
+| Failed on | Two other collections: 34.0% of 433 and 8.8% of 80 | No crop beat the average by more than chance on 2021–2024 |
+| Likely reason | It learned the camera and background of one collection | A district total hides the field, variety and irrigation that decide yield |
+| Release would need | At least 300 expert-labelled photos per class from Tamil Nadu fields, from farms and phones not used in training; at least 85% correct on them in every class, and a tested "not sure" answer | Village or field yields for at least five seasons, used with permission; an error at least 10% below the simple average with a 95% interval that excludes zero, in years and districts left out of training |
+| Today | Off | Off; past district records are shown |
+
+The release figures are this project's own bar, set before any new data is collected. Meeting them would allow a supervised trial, not a diagnosis service.
+
+The rice classification research module is not released as a field disease-diagnosis service. Independent expert-labeled field validation is required before operational use.

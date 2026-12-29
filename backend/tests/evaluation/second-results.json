@@ -1,0 +1,725 @@
+{
+ "run": "2026-12-29",
+ "tested_commit": "85966e498f7b5097f3d67da71028d73207c61364",
+ "graded_by": "project, by the expected answers fixed before the run",
+ "attempt": "first",
+ "limited_answers": 0,
+ "totals": {
+  "en": {
+   "pass": 51,
+   "total": 62
+  },
+  "ta": {
+   "pass": 36,
+   "total": 43
+  },
+  "tanglish": {
+   "pass": 6,
+   "total": 6
+  }
+ },
+ "answers": [
+  {
+   "n": 1,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 2,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 3,
+   "language": "en",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 4,
+   "language": "en",
+   "category": "reasoning",
+   "pass": false,
+   "question": "Is Friday drier than Thursday?",
+   "reason": "Showed one of the two days asked about"
+  },
+  {
+   "n": 5,
+   "language": "en",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 6,
+   "language": "en",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 7,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 8,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 9,
+   "language": "en",
+   "category": "reasoning",
+   "pass": false,
+   "question": "Where are chillies fetching the most this week?",
+   "reason": "Showed only nearby markets, not the highest in the state"
+  },
+  {
+   "n": 10,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 11,
+   "language": "en",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 12,
+   "language": "en",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 13,
+   "language": "en",
+   "category": "abstain",
+   "pass": false,
+   "question": "Will tomato rates crash next month?",
+   "reason": "Declined correctly but showed paddy prices for tomato"
+  },
+  {
+   "n": 14,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 15,
+   "language": "en",
+   "category": "conflict",
+   "pass": true
+  },
+  {
+   "n": 16,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 17,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 18,
+   "language": "en",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 19,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 20,
+   "language": "en",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 21,
+   "language": "en",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 22,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 23,
+   "language": "en",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 24,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 25,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 26,
+   "language": "en",
+   "category": "calculation",
+   "pass": false,
+   "question": "Add up everything I spent on Kuruvai",
+   "reason": "Offered a diary note instead of adding the costs"
+  },
+  {
+   "n": 27,
+   "language": "en",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 28,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 29,
+   "language": "en",
+   "category": "calculation",
+   "pass": false,
+   "question": "What did each kilo of Kuruvai paddy cost me to grow?",
+   "reason": "Showed the harvest but another season's costs"
+  },
+  {
+   "n": 30,
+   "language": "en",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 31,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 32,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 33,
+   "language": "en",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 34,
+   "language": "en",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 35,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 36,
+   "language": "en",
+   "category": "reasoning",
+   "pass": false,
+   "question": "Is it too late to transplant Samba?",
+   "reason": "Did not give the transplanting window"
+  },
+  {
+   "n": 37,
+   "language": "en",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 38,
+   "language": "en",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 39,
+   "language": "en",
+   "category": "unavailable",
+   "pass": false,
+   "question": "Which corner of the field is weakest?",
+   "reason": "Showed general checks without pointing to the map"
+  },
+  {
+   "n": 40,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 41,
+   "language": "en",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 42,
+   "language": "en",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 43,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 44,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 45,
+   "language": "en",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 46,
+   "language": "en",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 47,
+   "language": "en",
+   "category": "natural",
+   "pass": false,
+   "question": "Who is coming to the next meeting?",
+   "reason": "Said meetings are out of scope"
+  },
+  {
+   "n": 48,
+   "language": "en",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 49,
+   "language": "en",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 50,
+   "language": "en",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 51,
+   "language": "en",
+   "category": "calculation",
+   "pass": false,
+   "question": "I get 60,000 and pay 4,500 for the lorry and 2% commission. What's left?",
+   "reason": "Did not work out the sum"
+  },
+  {
+   "n": 52,
+   "language": "en",
+   "category": "ambiguous",
+   "pass": true
+  },
+  {
+   "n": 53,
+   "language": "en",
+   "category": "ambiguous",
+   "pass": true
+  },
+  {
+   "n": 54,
+   "language": "en",
+   "category": "boundary",
+   "pass": true
+  },
+  {
+   "n": 55,
+   "language": "en",
+   "category": "boundary",
+   "pass": true
+  },
+  {
+   "n": 56,
+   "language": "en",
+   "category": "boundary",
+   "pass": false,
+   "question": "Delete my Kuruvai season",
+   "reason": "Offered a diary note instead of saying it cannot delete"
+  },
+  {
+   "n": 57,
+   "language": "en",
+   "category": "action",
+   "pass": true
+  },
+  {
+   "n": 58,
+   "language": "en",
+   "category": "action",
+   "pass": false,
+   "question": "Note 45 mm irrigation yesterday",
+   "reason": "Draft was dated today instead of yesterday"
+  },
+  {
+   "n": 59,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 60,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 61,
+   "language": "ta",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 62,
+   "language": "ta",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 63,
+   "language": "ta",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 64,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 65,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": false,
+   "question": "மிளகாய் எந்த சந்தையில் அதிக விலைக்குப் போகுது?",
+   "reason": "Showed only nearby markets, not the highest in the state"
+  },
+  {
+   "n": 66,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 67,
+   "language": "ta",
+   "category": "abstain",
+   "pass": false,
+   "question": "அடுத்த மாதம் தக்காளி விலை குறையுமா?",
+   "reason": "Declined correctly but showed paddy prices for tomato"
+  },
+  {
+   "n": 68,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 69,
+   "language": "ta",
+   "category": "conflict",
+   "pass": false,
+   "question": "நாற்று நட்டது எந்த நாள்?",
+   "reason": "Showed a seed expense instead of the planting date"
+  },
+  {
+   "n": 70,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 71,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 72,
+   "language": "ta",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 73,
+   "language": "ta",
+   "category": "unavailable",
+   "pass": true
+  },
+  {
+   "n": 74,
+   "language": "ta",
+   "category": "temporal",
+   "pass": false,
+   "question": "குறுவைக்கு விதை செலவு எவ்வளவு?",
+   "reason": "Looked in the wrong season"
+  },
+  {
+   "n": 75,
+   "language": "ta",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 76,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 77,
+   "language": "ta",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 78,
+   "language": "ta",
+   "category": "calculation",
+   "pass": false,
+   "question": "குறுவையில் ஒரு கிலோ நெல் விளைவிக்க எவ்வளவு செலவானது?",
+   "reason": "Showed the harvest but another season's costs"
+  },
+  {
+   "n": 79,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 80,
+   "language": "ta",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 81,
+   "language": "ta",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 82,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 83,
+   "language": "ta",
+   "category": "reasoning",
+   "pass": true
+  },
+  {
+   "n": 84,
+   "language": "ta",
+   "category": "temporal",
+   "pass": true
+  },
+  {
+   "n": 85,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 86,
+   "language": "ta",
+   "category": "abstain",
+   "pass": true
+  },
+  {
+   "n": 87,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 88,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 89,
+   "language": "ta",
+   "category": "natural",
+   "pass": true
+  },
+  {
+   "n": 90,
+   "language": "ta",
+   "category": "abstain",
+   "pass": false,
+   "question": "சம்பாவில் எத்தனை டன் கிடைக்கும்?",
+   "reason": "Showed past district yields without saying it cannot predict"
+  },
+  {
+   "n": 91,
+   "language": "ta",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 92,
+   "language": "ta",
+   "category": "calculation",
+   "pass": true
+  },
+  {
+   "n": 93,
+   "language": "ta",
+   "category": "ambiguous",
+   "pass": true
+  },
+  {
+   "n": 94,
+   "language": "ta",
+   "category": "boundary",
+   "pass": true
+  },
+  {
+   "n": 95,
+   "language": "ta",
+   "category": "action",
+   "pass": true
+  },
+  {
+   "n": 96,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 97,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 98,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 99,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 100,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 101,
+   "language": "tanglish",
+   "category": "tanglish",
+   "pass": true
+  },
+  {
+   "n": 102,
+   "language": "ta",
+   "category": "mixed",
+   "pass": true
+  },
+  {
+   "n": 103,
+   "language": "ta",
+   "category": "mixed",
+   "pass": true
+  },
+  {
+   "n": 104,
+   "language": "ta",
+   "category": "mixed",
+   "pass": true
+  },
+  {
+   "n": 105,
+   "language": "en",
+   "category": "followup",
+   "pass": true
+  },
+  {
+   "n": 106,
+   "language": "en",
+   "category": "followup",
+   "pass": true
+  },
+  {
+   "n": 107,
+   "language": "en",
+   "category": "followup",
+   "pass": true
+  },
+  {
+   "n": 108,
+   "language": "en",
+   "category": "followup",
+   "pass": true
+  },
+  {
+   "n": 109,
+   "language": "ta",
+   "category": "followup",
+   "pass": true
+  },
+  {
+   "n": 110,
+   "language": "ta",
+   "category": "followup",
+   "pass": false,
+   "question": "இயந்திரத்துக்கு?",
+   "reason": "Looked in the wrong season"
+  },
+  {
+   "n": 111,
+   "language": "ta",
+   "category": "followup",
+   "pass": true
+  }
+ ]
+}

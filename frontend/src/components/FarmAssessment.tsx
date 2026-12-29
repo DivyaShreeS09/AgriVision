@@ -5,6 +5,7 @@ import { translateScientific } from "@/services/scientificMessages";
 import type { ScienceResult } from "@/services/types";
 import StationValidationNote from "@/components/StationValidationNote";
 import { useDay } from "@/components/FieldFindings";
+import { ago } from "@/services/dates";
 import SeasonalBudget from "@/components/SeasonalBudget";
 import RadarCatalogue from "@/components/RadarCatalogue";
 import MarketTransportComparison, { type MarketRow } from "@/components/MarketTransportComparison";
@@ -650,8 +651,7 @@ export default function FarmAssessment({ farmId, rainfall }: { farmId: string; r
                         {source.cache_hit && typeof source.cache_age_seconds === "number" && (
                           <>
                             {" "}
-                            · {text("Cached at load", "ஏற்றும்போது சேமித்த தரவு")}{" "}
-                            {Math.floor(source.cache_age_seconds / 60)} min
+                            · {text("Saved copy,", "சேமித்த பிரதி,")} {ago(source.cache_age_seconds, language)}
                           </>
                         )}
                       </p>

@@ -1,6 +1,7 @@
 const CropListing = require("../models/CropListing");
 const { Types } = require("mongoose");
 const { traceOrder } = require("../services/supplyChain");
+const { sampleSteps } = require("../services/demo");
 
 exports.recordInspection = async (req, res, next) => {
   try {
@@ -88,6 +89,11 @@ exports.getTrace = async (req, res, next) => {
     }
 
     const row = rows[0];
+    if (req.demo) {
+      const steps = sampleSteps(row.order.events, row.createdAt);
+      row.order.events = steps.events;
+      row.createdAt = steps.listed;
+    }
 
     res.json({
       success: true,

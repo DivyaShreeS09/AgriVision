@@ -65,20 +65,29 @@ export default function CurrentPrices({ farms }: { farms: Farm[] | null }) {
   ]
     .sort((a, b) => b[1] - a[1])
     .map(([name]) => name);
-  const active = kinds.includes(variety) ? variety : kinds[0];
   const home = new Set(
     (farms ?? []).filter((f) => sold(f) === crop).map((f) => f.district?.trim().toLowerCase()),
   );
+  const nearby = (r: Row) => home.has(r.official_district.toLowerCase());
+  // Open on what the farmer's own district traded that day, when it reported anything.
+  const active = kinds.includes(variety)
+    ? variety
+    : (kinds.find((k) => today.some((r) => kind(r) === k && nearby(r))) ?? kinds[0]);
   const kg = Number(quantity) > 0 ? Number(quantity) : 0;
   const id = (r: Row) => r.market + "|" + r.district;
   const left = (r: Row) => kg * r.modal_inr_per_kg - (Number(trips[id(r)]) || 0);
   const rows = today
     .filter((r) => kind(r) === active)
-    .sort((a, b) => (kg ? left(b) - left(a) : b.modal_inr_per_kg - a.modal_inr_per_kg));
-  const near = rows.filter((r) => home.has(r.official_district.toLowerCase())),
+    .sort(
+      (a, b) =>
+        Number(nearby(b)) - Number(nearby(a)) ||
+        (kg ? left(b) - left(a) : b.modal_inr_per_kg - a.modal_inr_per_kg),
+    );
+  const near = rows.filter(nearby),
     best = rows[0],
     middle = [...rows].sort((a, b) => a.modal_inr_per_kg - b.modal_inr_per_kg)[Math.floor(rows.length / 2)];
-  const money = (v: number, d = 2) => "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: d }),
+  const money = (v: number, d = 2) =>
+      "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }),
     age = latest ? daysOld(latest) : 0;
   const label = (name: string) => text(name, cropInTamil(name));
   return (
@@ -182,9 +191,10 @@ export default function CurrentPrices({ farms }: { farms: Farm[] | null }) {
                       {marketLabel(r.market)}
                       <small>
                         {r.official_district}
-                        {home.has(r.official_district.toLowerCase()) && (
-                          <> · {text("your district", "உங்கள் மாவட்டம்")}</>
-                        )}
+                        {" · "}
+                        {nearby(r)
+                          ? text("your district", "உங்கள் மாவட்டம்")
+                          : text("another district", "வேறு மாவட்டம்")}
                       </small>
                     </th>
                     <td>

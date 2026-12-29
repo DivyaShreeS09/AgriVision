@@ -1,5 +1,6 @@
 "use client";
 
+import { useDay } from "@/components/FieldFindings";
 import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
 
@@ -99,6 +100,7 @@ const currency = new Intl.NumberFormat("en-IN", {
 const seriesKey = (r: Row) => [r.state, r.district, r.market, r.commodity, r.variety, r.grade].join(" / ");
 
 export default function CommodityIntel() {
+  const day = useDay();
   const { language, t, text } = useLanguage();
   const tr = (value?: string | null) => translateScientific(language, value ?? "");
   const [statistics, setStatistics] = useState<Statistics | null>(null);
@@ -444,7 +446,7 @@ export default function CommodityIntel() {
             {last.attribution && <p>{last.attribution}</p>}
             {last.provider_retrieved_at && (
               <p>
-                {text("Provider retrieval:", "மூலத்திலிருந்து பெற்ற நேரம்:")} {last.provider_retrieved_at}
+                {text("Provider retrieval:", "மூலத்திலிருந்து பெற்ற நேரம்:")} {day(last.provider_retrieved_at)}
               </p>
             )}
           </div>

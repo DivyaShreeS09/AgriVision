@@ -97,10 +97,14 @@ export default function Farms() {
   return (
     <Workspace
       title={text("My Farms", "என் வயல்கள்")}
-      description={text(
-        "Draw a field boundary to estimate its area and open location-based monitoring.",
-        "வயலின் எல்லையை வரைந்து பரப்பளவை மதிப்பிடவும், வயல் கண்காணிப்பைத் திறக்கவும்.",
-      )}
+      description={
+        profile.data?.demo
+          ? text("The sample field's boundary, area and records.", "மாதிரி வயலின் எல்லை, பரப்பளவு, பதிவுகள்.")
+          : text(
+              "Draw a field boundary to estimate its area and open location-based monitoring.",
+              "வயலின் எல்லையை வரைந்து பரப்பளவை மதிப்பிடவும், வயல் கண்காணிப்பைத் திறக்கவும்.",
+            )
+      }
       actions={
         <>
           <a data-writes="" href="#add-field" onClick={() => setAdding(true)} className={actionClass}>
@@ -250,7 +254,10 @@ export default function Farms() {
             )}
           </section>
           <section id="add-field" className="vision-map-aside space-y-4">
-            {!!farms.data?.length && !adding ? (
+            {!farms.data && farms.loading ? (
+              // Which of the two belongs here is known only once the fields have arrived.
+              <Message loading />
+            ) : farms.data?.length && !adding ? (
               <>
                 <p>
                   {text(

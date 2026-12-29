@@ -1,7 +1,7 @@
 const CropListing = require("../models/CropListing");
 const Farm = require("../models/Farm");
 const { Types } = require("mongoose");
-const { sameSide } = require("../services/demo");
+const { sameSide, sampleSteps } = require("../services/demo");
 const { sendNotification } = require("../services/notificationService");
 exports.createListing = async (req, res, next) => {
   try {
@@ -115,6 +115,8 @@ exports.getOrders = async (req, res, next) => {
       { $limit: 100 },
       { $project: { cropName: 1, farmerId: 1, order: "$orders" } },
     ]);
+    if (req.demo)
+      for (const { order } of data) order.events = sampleSteps(order.events).events;
     res.json({ success: true, simulation: true, data });
   } catch (error) {
     next(error);

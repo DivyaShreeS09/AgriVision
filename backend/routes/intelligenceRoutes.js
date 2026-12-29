@@ -277,7 +277,7 @@ router.post(
       .refine(
         (v) =>
           v.start_date <= v.end_date && Date.parse(v.end_date) - Date.parse(v.start_date) <= 31 * 86400000,
-        "Use a past UTC interval of at most31days",
+        "Use a past interval of at most 31 days",
       ),
   ),
   invoke("/radar/search", (req) => ({ ...req.body, geometry: req.farm.boundaries.toObject() })),

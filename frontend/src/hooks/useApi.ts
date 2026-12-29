@@ -1,5 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/providers/Language";
+import { sampleIn } from "@/services/sampleTamil";
 import { backendApi, errorMessage, failureStatus } from "@/services/api";
 import { remember, saved } from "@/services/apiCache";
 /** Shows the last answer for this path at once, then replaces it with a fresh one. A failed refresh keeps it on screen beside the error. */
@@ -13,6 +15,8 @@ export function useApi<T>(path: string | null) {
     nextCursor?: string | null;
   }>({ path: null, data: null, loading: !!path, error: "" });
   const [version, setVersion] = useState(0);
+  const { language } = useLanguage();
+  const data = useMemo(() => sampleIn(language, state.data), [language, state.data]);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -60,6 +64,7 @@ export function useApi<T>(path: string | null) {
   const { path: loadedPath, ...view } = state;
   return {
     ...view,
+    data,
     ...(loadedPath !== path
       ? { data: null, loading: !!path, error: "", status: undefined, nextCursor: null }
       : {}),

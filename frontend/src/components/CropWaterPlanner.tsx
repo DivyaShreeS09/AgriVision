@@ -1,6 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
+import { useDay } from "@/components/FieldFindings";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -45,6 +46,7 @@ const stages = ["Initial establishment", "Vegetative development", "Mid-season",
 
 export default function CropWaterPlanner({ farmId }: { farmId: string }) {
   const { language, text } = useLanguage();
+  const day = useDay();
   const tr = (value?: string | null) => translateScientific(language, value ?? "");
   const [crop, setCrop] = useState("");
   const [supported, setSupported] = useState(false);
@@ -201,6 +203,15 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
               </label>
             )}
 
+            {floodedRiceOption && !supported && (
+              <p>
+                {text(
+                  "The water outlook for paddy needs a flooded field. If yours is kept flooded, tick the box and save.",
+                  "நெல்லுக்கான நீர் மதிப்பீடு நீர் தேங்கிய வயலுக்கு மட்டுமே. உங்கள் வயலில் நீர் தேங்கியிருந்தால் பெட்டியைத் தேர்ந்தெடுத்துச் சேமிக்கவும்.",
+                )}
+              </p>
+            )}
+
             <label className="block">
               {text("Crop variety (optional)", "பயிர் வகை (விருப்பத்திற்கேற்ப)")}
               <input
@@ -309,7 +320,7 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
               </h3>
 
               <p>
-                {result.period_start} {text("to", "முதல்")} {result.period_end}
+                {day(result.period_start)} {text("to", "முதல்")} {day(result.period_end)}
               </p>
               {result.period_kind === "archive" && (
                 <p className="text-sm">
@@ -387,7 +398,7 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
                   <tbody>
                     {result.daily?.map((row) => (
                       <tr key={row.date} className="border-t border-border">
-                        <td className="p-2">{row.date}</td>
+                        <td className="p-2">{day(row.date)}</td>
                         <td className="p-2">{tr(row.estimated_stage)}</td>
                         <td className="p-2">{number(row.rainfall_mm)}</td>
                         <td className="p-2">{number(row.crop_et_mm)}</td>
@@ -408,7 +419,13 @@ export default function CropWaterPlanner({ farmId }: { farmId: string }) {
               {result.weather_retrieved_at && (
                 <p className="text-sm">
                   {text("Original retrieval", "முதலில் பெறப்பட்ட நேரம்")}{" "}
-                  <time dateTime={result.weather_retrieved_at}>{result.weather_retrieved_at}</time>
+                  <time dateTime={result.weather_retrieved_at}>
+                    {new Date(result.weather_retrieved_at).toLocaleString(
+                      language === "ta" ? "ta-IN" : "en-IN",
+                      { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" },
+                    )}{" "}
+                    IST
+                  </time>
                   {result.weather_cache_hit && <> · {text("cached", "சேமித்த தரவு")}</>}
                 </p>
               )}

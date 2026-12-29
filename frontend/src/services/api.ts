@@ -89,6 +89,8 @@ export function errorMessage(error: unknown): string {
       "அதே அளவீட்டு அடையாளம் வேறு மதிப்புகளுடன் ஏற்கெனவே பயன்படுத்தப்பட்டுள்ளது.",
     "Device credentials changed, revoked or10000sample storage limit reached":
       "சாதனச் சான்று மாறியுள்ளது, ரத்து செய்யப்பட்டுள்ளது அல்லது 10000 அளவீட்டு வரம்பை அடைந்தது.",
+    "Your records cannot be reached right now. Try again in a minute.":
+      "உங்கள் பதிவுகளை இப்போது அணுக முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.",
     "Field not found": "வயல் கிடைக்கவில்லை அல்லது இந்தக் கணக்கிற்கு அனுமதி இல்லை.",
     "Season not found": "பருவம் கிடைக்கவில்லை அல்லது இந்தக் கணக்கிற்கு அனுமதி இல்லை.",
   };

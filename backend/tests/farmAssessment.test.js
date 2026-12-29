@@ -349,6 +349,7 @@ test("Unified assessment uses a matched crop profile and Indian calendar at midn
       stageDurations: [20, 20, 20, 20],
       updatedAt: "2026-12-03T18:31:00Z",
     }),
+    soilTests: async () => [],
     vegetationAssessment: async () => ({ status: "unavailable" }),
     intelligence: async (path) =>
       path === "/weather"
@@ -467,4 +468,32 @@ test("The backup forecast is used for rain and leaves reference water loss missi
   });
   assert.equal(water.status, "unavailable");
   assert.match(water.reason, /reference water loss/);
+});
+
+test("A current laboratory pH replaces the regional map estimate", async () => {
+  const soil = {
+    status: "available",
+    source: "Map",
+    properties: [{ property: "phh2o", depth: "0-5cm", mean: 6.5, "Q0.05": 5, "Q0.95": 8 }],
+  };
+  const titles = async (tests) =>
+    (
+      await assessFarm(
+        { ...farm, _id: "test" },
+        {
+          loadProfile: async () => null,
+          loadSavedMarket: async () => null,
+          vegetationAssessment: async () => ({ status: "unavailable" }),
+          soilTests: async () => tests,
+          intelligence: async (path) => (path === "/soil" ? soil : { status: "unavailable" }),
+        },
+      )
+    ).findings.map((item) => item.title);
+  const lab = { ph: 7.1, age_days: 100 };
+  const mapped = (list) => list.some((title) => title.startsWith("Estimated surface soil pH"));
+  assert.equal(mapped(await titles([])), true);
+  assert.equal(mapped(await titles([lab])), false);
+  assert.equal(mapped(await titles([{ ...lab, voidedAt: new Date() }])), true);
+  assert.equal(mapped(await titles([{ ...lab, plotId: "one" }])), true);
+  assert.equal(mapped(await titles([{ ...lab, age_days: 5000 }])), true);
 });

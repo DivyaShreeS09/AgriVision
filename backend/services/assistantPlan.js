@@ -294,6 +294,14 @@ function tidy(row, question, reread, previous) {
     row.from = `${year}${row.from.slice(4)}`;
   }
 }
+const seasonNames = /kuruvai|samba|thaladi|navarai|குறுவை|சம்பா|தாளடி|நவரை/gi;
+/** The one season a question names. A short follow-up keeps the season named before it. */
+function askedSeason(question, previous) {
+  const own = question.match(seasonNames),
+    found = own || (question.trim().split(/\s+/).length <= 5 && previous.match(seasonNames)) || [],
+    names = new Set(found.map((name) => name.toLowerCase()));
+  return names.size === 1 ? [...names][0] : null;
+}
 /** Names the farmer wrote are read a second time by fixed rules, because a model can mistranslate them. */
 function reconcile(value, question, previous) {
   for (const row of value.lookups) tidy(row, question, value.question, previous);
@@ -314,6 +322,9 @@ function reconcile(value, question, previous) {
       Object.assign(row, { tool: "soil", measure: "last", item: null });
     if (row.tool === "accounts" && wholeCost.test(row.item || "")) row.item = null;
   }
+  const season = askedSeason(question, previous);
+  for (const row of rows)
+    if (season && !row.season && ["accounts", "diary", "seasons"].includes(row.tool)) row.season = season;
   if (products.length && crops.length && !crops.some((row) => products.includes(row.crop)))
     crops.forEach((row, i) => (row.crop = products[Math.min(i, products.length - 1)]));
   // A follow-up that names no crop keeps the one named before it.
@@ -325,7 +336,12 @@ function reconcile(value, question, previous) {
     if (row.tool === "weather") {
       if (span) Object.assign(row, span);
       else if (reread && row.from && row.from === row.to) row.from = row.to = reread;
-      else if (day >= indianDate() && !(row.from < indianDate())) {
+      // When two days are compared, the one already looked up must not replace the other.
+      else if (
+        day >= indianDate() &&
+        !(row.from < indianDate()) &&
+        !rows.some((r) => r !== row && r.tool === "weather" && r.from <= day && day <= r.to)
+      ) {
         const whole =
           !row.from && ["rain", "temperature", "wind", "humidity", "summary"].includes(row.measure);
         if (whole || (row.from && (day < row.from || day > row.to))) row.from = row.to = day;

@@ -199,6 +199,21 @@ export function VoiceInput({
 
 const rates = [0.75, 1, 1.25];
 
+/** Browsers load their voices late and first answer with an empty list, so wait briefly before saying there are none. */
+const installedVoices = () =>
+  new Promise<SpeechSynthesisVoice[]>((resolve) => {
+    const engine = window.speechSynthesis;
+    const ready = engine.getVoices();
+    if (ready.length) return resolve(ready);
+    const finish = () => {
+      clearTimeout(limit);
+      engine.removeEventListener?.("voiceschanged", finish);
+      resolve(engine.getVoices());
+    };
+    const limit = setTimeout(finish, 2000);
+    engine.addEventListener?.("voiceschanged", finish);
+  });
+
 /** Reads the visible answer aloud, one line at a time, only after the person asks. */
 export function ReadAloud({ answer }: { answer: () => string }) {
   const { language, text } = useLanguage();
@@ -219,22 +234,22 @@ export function ReadAloud({ answer }: { answer: () => string }) {
   );
 
   /** Prefers a voice stored on the device. An online one receives the words, so it needs a clear yes. */
-  function voice() {
-    const matching = window.speechSynthesis
-      .getVoices()
+  async function voice() {
+    const matching = (await installedVoices())
       .filter((entry) => entry.lang.toLowerCase().startsWith(language))
       .sort((a, b) => Number(/IN$/i.test(b.lang)) - Number(/IN$/i.test(a.lang)));
     return matching.find((entry) => entry.localService) ?? matching[0];
   }
-  function play(from: number, speed = rate, online = allowed) {
+  async function play(from: number, speed = rate, online = allowed) {
     if (!window.speechSynthesis) return setNotice("none");
-    const chosen = voice();
+    const mine = ++run.current;
+    setNotice("");
+    const chosen = await voice();
+    if (run.current !== mine) return;
     if (!chosen) return setNotice("none");
     if (!chosen.localService && !online) return setNotice("online");
     window.speechSynthesis.cancel();
-    const mine = ++run.current;
     if (from === 0) lines.current = answer().split("\n").filter(hasWords);
-    setNotice("");
     setState("playing");
     const speak = (index: number) => {
       line.current = index;
@@ -264,8 +279,8 @@ export function ReadAloud({ answer }: { answer: () => string }) {
 
   const notices: Record<string, string> = {
     none: text(
-      "No English voice is available in this browser, so the answer cannot be read aloud.",
-      "இந்த உலாவியில் தமிழ்க் குரல் இல்லை; எனவே பதிலை ஒலித்துப் படிக்க முடியவில்லை. கைபேசி அமைப்புகளில் தமிழ்க் குரலை நிறுவலாம்.",
+      "This browser has no English voice, so the answer stays as text. To add a free one: on Android, Settings, Text-to-speech, Install voice data. On Windows, Settings, Time and language, Speech, Add voices. Then reopen the browser.",
+      "இந்த உலாவியில் தமிழ்க் குரல் இல்லை; பதில் எழுத்தாகவே இருக்கும். இலவசக் குரலைச் சேர்க்க: Android-இல் Settings, Text-to-speech, Install voice data. Windows-இல் Settings, Time and language, Speech, Add voices. பிறகு உலாவியை மீண்டும் திறக்கவும்.",
     ),
     failed: text("Reading stopped. Try again.", "படிப்பது நின்றுவிட்டது. மீண்டும் முயலவும்."),
   };

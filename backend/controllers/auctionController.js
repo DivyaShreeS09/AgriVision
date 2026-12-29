@@ -1,6 +1,6 @@
 const Auction = require("../models/Auction");
 const Farm = require("../models/Farm");
-const { sameSide } = require("../services/demo");
+const { sameSide, sampleTimetable } = require("../services/demo");
 const { sendNotification } = require("../services/notificationService");
 exports.createAuction = async (req, res, next) => {
   try {
@@ -49,7 +49,7 @@ exports.getAllAuctions = async (req, res, next) => {
       .sort({ _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit);
-    res.json({ success: true, simulation: true, data });
+    res.json({ success: true, simulation: true, data: req.demo ? sampleTimetable(data) : data });
   } catch (error) {
     next(error);
   }

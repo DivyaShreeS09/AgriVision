@@ -1,7 +1,7 @@
 // Turns checked evidence into findings and field checks. It never adds a measurement of its own.
 const finite = (value) => typeof value === "number" && Number.isFinite(value);
 
-function buildFindings(weather, soil, vegetation, market, cropWater, cropDevelopment) {
+function buildFindings(weather, soil, vegetation, market, cropWater, cropDevelopment, labPh = null) {
   const findings = [];
 
   function add(category, title, explanation, evidence) {
@@ -59,7 +59,8 @@ function buildFindings(weather, soil, vegetation, market, cropWater, cropDevelop
   if (["available", "partial"].includes(soil.status)) {
     const ph = soil.properties.find((p) => p.property === "phh2o" && finite(p.mean));
 
-    if (ph) {
+    // A current laboratory result makes the regional pH estimate irrelevant for this field.
+    if (ph && !finite(labPh)) {
       add(
         "soil",
         "Estimated surface soil pH: " + ph.mean,

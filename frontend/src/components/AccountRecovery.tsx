@@ -1,7 +1,7 @@
 "use client";
 import { BrandLogo } from "@/components/ui/Brand";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { isAxiosError } from "axios";
@@ -11,6 +11,7 @@ import { AccountShell } from "@/components/AccountEntry";
 import { fieldClass, actionClass } from "@/components/ui/Workspace";
 import type { MessageKey } from "@/services/messages";
 import PasswordField from "@/components/ui/PasswordField";
+import ExploreDemo from "@/components/ExploreDemo";
 
 type Mode = "verify" | "forgot" | "reset";
 
@@ -42,6 +43,18 @@ export default function AccountRecovery({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey>();
   const [success, setSuccess] = useState(false);
+
+  // Known before anyone types an address: a site without a mail service must not look as if it could send one.
+  const [emailOff, setEmailOff] = useState(false);
+  useEffect(() => {
+    if (mode !== "forgot") return;
+    const controller = new AbortController();
+    backendApi
+      .get<{ account_email?: boolean }>("/health", { signal: controller.signal })
+      .then(({ data }) => setEmailOff(data.account_email === false))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [mode]);
 
   const settings = config[mode];
 
@@ -135,7 +148,19 @@ export default function AccountRecovery({ mode }: { mode: Mode }) {
             </p>
           )}
 
-          {success ? (
+          {emailOff ? (
+            <>
+              <p role="status" className="rounded-lg border border-border px-4 py-3">
+                {t("emailOff")}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <ExploreDemo />
+                <Link href="/register" className="vision-text-action">
+                  {t("createAccount")}
+                </Link>
+              </div>
+            </>
+          ) : success ? (
             <p
               role="status"
               className="rounded-lg border border-primary/45 bg-primary/8 px-4 py-3 text-primary"

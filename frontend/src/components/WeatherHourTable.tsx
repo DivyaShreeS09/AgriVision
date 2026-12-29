@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useLanguage } from "@/components/providers/Language";
 import { fieldClass } from "@/components/ui/Workspace";
+import { useDay } from "@/components/FieldFindings";
 
 export default function WeatherHourTable({
   hourly,
@@ -14,6 +15,7 @@ export default function WeatherHourTable({
   calendar: string;
 }) {
   const { t, text } = useLanguage();
+  const friendly = useDay();
   const [selected, setSelected] = useState("");
   const daySelectId = useId();
   const times = Array.isArray(hourly.time) ? hourly.time : [];
@@ -63,7 +65,9 @@ export default function WeatherHourTable({
         onChange={(event) => setSelected(event.target.value)}
       >
         {[...days.keys()].map((date) => (
-          <option key={date}>{date}</option>
+          <option key={date} value={date}>
+            {friendly(date)}
+          </option>
         ))}
       </select>
       <div
@@ -74,7 +78,7 @@ export default function WeatherHourTable({
       >
         <table className="w-full text-left text-sm [&_th]:p-2 [&_td]:p-2 [&_tr]:border-b [&_tr]:border-border">
           <caption className="text-left font-semibold">
-            {text("Modeled hourly weather", "மாதிரி மணிநேர வானிலை")} · {day} · {calendar}
+            {text("Modeled hourly weather", "மாதிரி மணிநேர வானிலை")} · {friendly(day)} · {calendar}
           </caption>
           <thead>
             <tr>

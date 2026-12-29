@@ -1,5 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/components/providers/Language";
+import { sampleIn } from "@/services/sampleTamil";
 import { backendApi, errorMessage } from "@/services/api";
 import { remember, saved } from "@/services/apiCache";
 
@@ -142,5 +144,7 @@ export function useBrief(farmId: string | null, preparePlan = false) {
     state.path === path
       ? state
       : { brief: path ? (saved<Brief>(path)?.data ?? null) : null, checking: !!path, error: "" };
-  return { brief: current.brief, checking: current.checking, error: current.error, reload };
+  const { language } = useLanguage();
+  const brief = useMemo(() => sampleIn(language, current.brief), [language, current.brief]);
+  return { brief, checking: current.checking, error: current.error, reload };
 }

@@ -154,8 +154,6 @@ export default function Home() {
             {text("From the sky to the soil.", "வானிலிருந்து மண் வரை.")}
             <em>{text("Know where to look first.", "எங்கு முதலில் பார்ப்பது என அறியுங்கள்.")}</em>
           </motion.h1>
-        </motion.div>
-        <div className={s.heroFoot}>
           <p className={s.lead}>
             {text(
               "AgriVision reads satellite images of your field, the week's weather and reported market prices, so you can decide what to check, when to water and where to sell.",
@@ -169,6 +167,8 @@ export default function Home() {
               <ArrowUpRight size={19} aria-hidden="true" />
             </Link>
           </div>
+        </motion.div>
+        <div className={s.heroFoot}>
           {heroFailed && (
             <p role="status" className={s.imageNotice}>
               {text(
@@ -205,8 +205,8 @@ export default function Home() {
         <div>
           <p>
             {text(
-              "From the bund you see the nearest rows. A satellite passes over the whole field every few days and keeps every date, so you can see which corner is falling behind and walk there first. Your eyes, a soil test and a local expert still decide what is wrong.",
-              "வரப்பிலிருந்து அருகிலுள்ள வரிசைகளே தெரியும். செயற்கைக்கோள் சில நாட்களுக்கு ஒருமுறை முழு வயலையும் படமெடுத்து ஒவ்வொரு தேதியையும் வைத்திருக்கிறது; எந்த மூலை பின்தங்குகிறது என அறிந்து முதலில் அங்கு செல்லலாம். என்ன பிரச்சினை என்பதை உங்கள் கண்களும் மண் பரிசோதனையும் உள்ளூர் நிபுணரும்தான் முடிவு செய்ய வேண்டும்.",
+              "From the bund you see the nearest rows. A clear satellite image shows the whole field at once. Satellites pass often, but cloud can hide a field for weeks in the monsoon, so every image here says how much it saw. Where one part reads less green than the rest, you know where to walk first. Your eyes, a soil test and a local expert decide what it means.",
+              "வரப்பிலிருந்து அருகிலுள்ள வரிசைகளே தெரியும். தெளிவான செயற்கைக்கோள் படம் முழு வயலையும் ஒரே பார்வையில் காட்டும். செயற்கைக்கோள்கள் அடிக்கடி கடந்து சென்றாலும், மழைக்காலத்தில் மேகம் வாரக்கணக்கில் வயலை மறைக்கலாம்; எனவே ஒவ்வொரு படமும் எவ்வளவு பகுதியைக் கண்டது என்பதை இங்கே சொல்கிறோம். ஒரு பகுதியின் பசுமை மற்றதைவிடக் குறைவாகத் தெரிந்தால், முதலில் எங்கு நடப்பது என்று தெரியும். அதன் பொருளை உங்கள் கண்களும் மண் பரிசோதனையும் உள்ளூர் நிபுணரும் முடிவு செய்ய வேண்டும்.",
             )}
           </p>
           <a href="#explore" className={s.textLink}>

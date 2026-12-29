@@ -8,9 +8,9 @@
   --veil:
     linear-gradient(180deg, rgb(250 249 243/0.9), rgb(250 249 243/0) 26%),
     radial-gradient(
-      75% 62% at 12% 20%,
-      rgb(250 249 243/0.88),
-      rgb(250 249 243/0.6) 46%,
+      78% 88% at 10% 30%,
+      rgb(250 249 243/0.94),
+      rgb(250 249 243/0.74) 50%,
       rgb(250 249 243/0) 100%
     );
   position: relative;
@@ -24,7 +24,7 @@
 :global(.dark) .hero {
   --veil:
     linear-gradient(180deg, rgb(6 24 16/0.86), rgb(6 24 16/0) 30%),
-    radial-gradient(80% 66% at 10% 20%, rgb(6 24 16/0.86), rgb(6 24 16/0.56) 48%, rgb(6 24 16/0) 100%);
+    radial-gradient(80% 88% at 10% 30%, rgb(6 24 16/0.9), rgb(6 24 16/0.64) 50%, rgb(6 24 16/0) 100%);
   background: #0c2c1e;
 }
 /* Raised so the paddy, not the sky, fills the space above the card. */
@@ -118,13 +118,9 @@
 }
 .heroFoot {
   align-self: end;
-  margin-top: clamp(150px, 34svh, 420px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px clamp(20px, 4vw, 64px);
+  margin-top: clamp(56px, 16svh, 220px);
   margin-bottom: clamp(14px, 3svh, 34px);
-  padding: clamp(14px, 1.6vw, 22px) clamp(16px, 2.2vw, 30px);
+  padding: 4px clamp(16px, 2.2vw, 30px);
   border: 1px solid transparent;
   border-radius: 12px;
   background:
@@ -133,17 +129,15 @@
   box-shadow: 0 30px 60px -30px rgb(0 0 0/0.6);
 }
 .lead {
-  max-width: 54ch;
+  max-width: 46ch;
+  margin-top: clamp(10px, 1.8svh, 20px);
   font: 400 clamp(1.12rem, 1.5vw, 1.4rem)/1.4 var(--display);
 }
 .heroEvidence {
-  grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 clamp(16px, 2.6vw, 40px);
-  padding-top: 8px;
-  border-top: 1px solid hsl(var(--border));
 }
 .heroEvidence a {
   display: inline-flex;
@@ -160,9 +154,10 @@
   color: var(--gold);
 }
 .imageNotice {
-  grid-column: 1/-1;
+  padding-block: 8px;
 }
 .ctas {
+  margin-top: clamp(16px, 2.6svh, 28px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -762,8 +757,7 @@
     display: none;
   }
   .heroFoot {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: clamp(90px, 20svh, 240px);
+    margin-top: clamp(90px, 22svh, 240px);
   }
   .lead {
     font-size: 1.06rem;
@@ -788,10 +782,10 @@
 /* Upright screens get a portrait photograph (page.tsx), with the headline over its sky. */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .hero {
-    --veil: linear-gradient(180deg, rgb(250 249 243/0.94), rgb(250 249 243/0.78) 26%, rgb(250 249 243/0) 46%);
+    --veil: linear-gradient(180deg, rgb(250 249 243/0.95), rgb(250 249 243/0.88) 44%, rgb(250 249 243/0) 66%);
   }
   :global(.dark) .hero {
-    --veil: linear-gradient(180deg, rgb(6 24 16/0.88), rgb(6 24 16/0.72) 26%, rgb(6 24 16/0) 48%);
+    --veil: linear-gradient(180deg, rgb(6 24 16/0.92), rgb(6 24 16/0.8) 44%, rgb(6 24 16/0) 68%);
   }
   .heroPhoto {
     top: 0;

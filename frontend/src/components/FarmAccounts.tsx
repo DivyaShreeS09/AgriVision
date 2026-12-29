@@ -116,7 +116,7 @@ export default function FarmAccounts() {
                   </>
                 ) : (
                   text(
-                    "Profit is not shown yet. Confirm in the diary that all costs and sales are entered.",
+                    "Profit is not shown yet. It appears once the diary confirms that all costs and sales are entered.",
                     "லாபம் இன்னும் காட்டப்படவில்லை. எல்லாச் செலவும் விற்பனையும் சேர்க்கப்பட்டதை நாட்குறிப்பில் உறுதி செய்யவும்.",
                   )
                 )}

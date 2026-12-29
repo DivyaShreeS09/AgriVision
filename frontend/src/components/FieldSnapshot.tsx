@@ -6,6 +6,7 @@ import { useApi } from "@/hooks/useApi";
 import type { Brief } from "@/hooks/useBrief";
 import { useLanguage } from "@/components/providers/Language";
 import { useExperience } from "@/components/providers/Experience";
+import { useDay } from "@/components/FieldFindings";
 import { Message, fieldClass } from "@/components/ui/Workspace";
 import { translateScientific } from "@/services/scientificMessages";
 import type { Farm } from "@/services/types";
@@ -57,6 +58,7 @@ export function FieldReadings({ farm, data }: { farm: Farm; data: Assessment }) 
 export function FieldSnapshot({ farm, data }: { farm: Farm; data: Assessment | null }) {
   const { text, language } = useLanguage();
   const mode = useExperience();
+  const day = useDay();
   const [seasonId, setSeasonId] = useState("");
   const diary = useApi<{
     seasons: {
@@ -197,7 +199,7 @@ export function FieldSnapshot({ farm, data }: { farm: Farm; data: Assessment | n
               <option value="">{text("Select a season record", "பருவப் பதிவைத் தேர்ந்தெடுக்கவும்")}</option>
               {diary.data.seasons.map((season) => (
                 <option key={season._id} value={season._id}>
-                  {season.name} · {season.startDate.slice(0, 10)}
+                  {season.name} · {day(season.startDate)}
                 </option>
               ))}
             </select>
@@ -208,7 +210,7 @@ export function FieldSnapshot({ farm, data }: { farm: Farm; data: Assessment | n
                 {selectedSeason.crops
                   .map((crop) => crop.crop + (crop.variety ? " / " + crop.variety : ""))
                   .join(" · ")}{" "}
-                · {selectedSeason.startDate.slice(0, 10)}
+                · {day(selectedSeason.startDate)}
               </p>
               <dl className="vision-evidence-band">
                 <div>

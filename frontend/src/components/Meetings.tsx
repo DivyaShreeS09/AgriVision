@@ -24,6 +24,8 @@ type Detail = {
   tasks: Task[];
 };
 
+const due = (task: Task) => Date.parse(task.deadline ?? task.dueDate ?? "") || Infinity;
+
 export function ParticipantTasks({
   details,
   kind,
@@ -38,6 +40,7 @@ export function ParticipantTasks({
   const profile = useSession();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [now] = useState(() => Date.now());
   const record = details.meeting || details.room;
   const owner = details.meeting?.organizer || details.room?.createdBy;
   const isOwner = profile.data?.id === owner;
@@ -101,6 +104,14 @@ export function ParticipantTasks({
         )}
       </div>
       <h3>{text("Work in this group", "இக்குழுவின் பணிகள்")}</h3>
+      {!!details.tasks.length && (
+        <p>
+          {text(
+            `${count("completed")} of ${details.tasks.length} done, ${count("in-progress")} in progress.`,
+            `${details.tasks.length} பணிகளில் ${count("completed")} முடிந்தது, ${count("in-progress")} நடைபெறுகிறது.`,
+          )}
+        </p>
+      )}
       {details.tasks.length ? (
         <div
           className="vision-progress"
@@ -120,47 +131,54 @@ export function ParticipantTasks({
         </p>
       )}
       <ul aria-label={text("Assigned tasks", "ஒதுக்கப்பட்ட பணிகள்")} className="vision-result-list">
-        {details.tasks.map((task) => {
-          const next =
-            task.status === "pending" ? "in-progress" : task.status === "in-progress" ? "completed" : null;
-          return (
-            <li key={task._id} className="vision-result-row">
-              <strong className="break-words">{task.title}</strong>{" "}
-              <span>{task.assignedTo?.name ?? text("Unassigned", "ஒதுக்கப்படவில்லை")}</span>{" "}
-              <span
-                className="vision-tag"
-                data-tone={
-                  task.status === "completed" ? "live" : task.status === "in-progress" ? "soon" : undefined
-                }
-              >
-                {stage[task.status] ?? task.status}
-              </span>
-              {(task.deadline ?? task.dueDate) && task.status !== "completed" && (
-                <small className="text-muted-foreground">
-                  {text("Due", "கடைசி நாள்")} {day(task.deadline ?? task.dueDate)}
-                </small>
-              )}
-              {next && task.assignedTo?._id === profile.data?.id && (
-                <button
-                  data-writes=""
-                  className={actionClass}
-                  disabled={busy}
-                  onClick={() =>
-                    void update(() =>
-                      backendApi.patch("/" + kind + "/" + record._id + "/tasks/" + task._id, {
-                        status: next,
-                      }),
-                    )
+        {[...details.tasks]
+          .sort(
+            (a, b) => Number(a.status === "completed") - Number(b.status === "completed") || due(a) - due(b),
+          )
+          .map((task) => {
+            const next =
+              task.status === "pending" ? "in-progress" : task.status === "in-progress" ? "completed" : null;
+            return (
+              <li key={task._id} className="vision-result-row">
+                <strong className="break-words">{task.title}</strong>{" "}
+                <span>{task.assignedTo?.name ?? text("Unassigned", "ஒதுக்கப்படவில்லை")}</span>{" "}
+                <span
+                  className="vision-tag"
+                  data-tone={
+                    task.status === "completed" ? "live" : task.status === "in-progress" ? "soon" : undefined
                   }
                 >
-                  {next === "completed"
-                    ? text("Complete task", "பணியை முடிக்கவும்")
-                    : text("Start task", "பணியைத் தொடங்கவும்")}
-                </button>
-              )}
-            </li>
-          );
-        })}
+                  {stage[task.status] ?? task.status}
+                </span>
+                {(task.deadline ?? task.dueDate) && task.status !== "completed" && (
+                  <small className="text-muted-foreground">
+                    {due(task) + 86400000 < now
+                      ? text("Was due", "தவறிய கடைசி நாள்")
+                      : text("Due", "கடைசி நாள்")}{" "}
+                    {day(task.deadline ?? task.dueDate)}
+                  </small>
+                )}
+                {next && task.assignedTo?._id === profile.data?.id && (
+                  <button
+                    data-writes=""
+                    className={actionClass}
+                    disabled={busy}
+                    onClick={() =>
+                      void update(() =>
+                        backendApi.patch("/" + kind + "/" + record._id + "/tasks/" + task._id, {
+                          status: next,
+                        }),
+                      )
+                    }
+                  >
+                    {next === "completed"
+                      ? text("Complete task", "பணியை முடிக்கவும்")
+                      : text("Start task", "பணியைத் தொடங்கவும்")}
+                  </button>
+                )}
+              </li>
+            );
+          })}
       </ul>
       {isOwner && (
         <>
@@ -220,6 +238,13 @@ export default function Meetings() {
   const [details, setDetails] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [now] = useState(() => Date.now());
+  const time = (item: EventRow) => Date.parse(item.startTime);
+  // The next meeting first; meetings already held follow, newest first.
+  const agenda = [
+    ...(meetings.data ?? []).filter((item) => time(item) >= now).sort((a, b) => time(a) - time(b)),
+    ...(meetings.data ?? []).filter((item) => time(item) < now).sort((a, b) => time(b) - time(a)),
+  ];
   async function open(id: string) {
     try {
       setDetails((await backendApi.get<{ data: Detail }>("/meetings/" + id)).data.data);
@@ -275,7 +300,7 @@ export default function Meetings() {
               <p>{text("No meeting is scheduled.", "கூட்டம் எதுவும் திட்டமிடப்படவில்லை.")}</p>
             </div>
           )}
-          {meetings.data?.map((item) => {
+          {agenda.map((item) => {
             const start = new Date(item.startTime),
               part = (options: Intl.DateTimeFormatOptions) =>
                 new Intl.DateTimeFormat(text("en-IN", "ta-IN"), {
@@ -296,6 +321,7 @@ export default function Meetings() {
                     <time dateTime={item.startTime}>
                       {part({ dateStyle: "medium", timeStyle: "short" })} IST
                     </time>
+                    {time(item) < now && " · " + text("held", "நடந்து முடிந்தது")}
                   </small>
                 </div>
               </div>

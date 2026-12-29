@@ -1,8 +1,13 @@
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from shapely.geometry import shape
+
+# Users pick dates by the Indian calendar, which turns five and a half hours before UTC.
+def india_today():
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+
 
 Finite = Annotated[float, Field(allow_inf_nan=False)]
 
@@ -74,7 +79,7 @@ class SatelliteSearch(Strict):
         if (
             self.end_date < self.start_date
             or (self.end_date - self.start_date).days > 366
-            or self.end_date > date.today()
+            or self.end_date > india_today()
         ):
             raise ValueError("Search interval must be historical and at most 366 days")
         return self
@@ -95,9 +100,9 @@ class RadarSearch(Strict):
         if (
             self.end_date < self.start_date
             or (self.end_date - self.start_date).days > 31
-            or self.end_date > datetime.now(UTC).date()
+            or self.end_date > india_today()
         ):
-            raise ValueError("Use a past UTC radar interval of at most31days")
+            raise ValueError("Use a past radar interval of at most 31 days")
         return self
 
 

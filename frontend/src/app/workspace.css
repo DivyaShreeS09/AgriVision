@@ -926,7 +926,7 @@ p.vision-tag {
   display: grid;
   flex: 4 1 34rem;
   gap: 8px 10px;
-  grid-template-columns: 0.8fr 1fr 0.8fr 1.5fr;
+  grid-template-columns: 0.8fr 1.35fr 0.75fr 1.35fr;
   align-items: end;
 }
 .vision-map-selectors label {
@@ -2364,6 +2364,10 @@ p.vision-tag {
   background: hsl(var(--accent));
   color: hsl(var(--accent-foreground));
 }
+/* Keyboard focus must not land behind the sticky question box. */
+html:has(.vision-chat-form) {
+  scroll-padding-bottom: 200px;
+}
 .vision-chat-form {
   position: sticky;
   bottom: 14px;
@@ -2678,11 +2682,20 @@ p.vision-tag {
   }
   .vision-page-actions {
     order: 1;
-    flex: 1 0 100%;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .vision-heading h1 {
+    font-size: 1.6rem;
   }
   .vision-field-switch {
     flex: 1;
     flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .vision-field-switch select {
+    flex: 1 1 0;
+    min-width: 0;
   }
   .vision-field-switch span {
     flex: none;
@@ -2733,7 +2746,7 @@ p.vision-tag {
     flex: 1 1 100%;
   }
   .vision-map-selectors > * {
-    flex: 0 0 min(44%, 11rem);
+    flex: 0 0 min(56%, 13rem);
   }
   .vision-map-selectors > .vision-compare-control {
     flex-basis: 17rem;
@@ -2996,6 +3009,19 @@ button.vision-row[aria-current] {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+}
+.vision-coverage {
+  padding: 12px 16px;
+  border-inline-start: 3px solid hsl(var(--primary));
+  background: hsl(var(--muted) / 0.5);
+  font-size: 0.95rem;
+}
+.vision-coverage[data-grade="limited"],
+.vision-coverage[data-grade="insufficient"] {
+  border-color: var(--gold-line);
+}
+.vision-coverage[data-grade="insufficient"] {
+  background: color-mix(in srgb, var(--gold-line) 16%, transparent);
 }
 .field-findings {
   display: grid;

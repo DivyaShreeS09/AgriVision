@@ -1,9 +1,10 @@
 const { test, beforeEach } = require("node:test"),
   assert = require("node:assert/strict");
-const { answer } = require("../services/assistant"),
+const { answer, diaryDraft } = require("../services/assistant"),
   { askModel, redact, resume } = require("../services/assistantModel"),
   { understand, evaluate } = require("../services/assistantPlan"),
   { sumFact } = require("../services/assistantEvidence");
+const { indianDate } = require("../services/localDates");
 const farm = {
   _id: "f".repeat(24),
   farmName: "Kaveri block",
@@ -387,4 +388,55 @@ test("a model's wrong date, placeholder or mislabelled record is corrected befor
   );
   assert.equal((await read("How much?", { lookups: [row("seasons")] })).kind, "unclear");
   assert.equal((await read("How much?", { lookups: [row("accounts")] }, "Urea cost?")).kind, "records");
+});
+
+test("a named season, a compared day and a refused crop are kept", async () => {
+  const read = async (question, lookups, previous) =>
+    (await understand({ question, previous, farm, userId: "u" }, says(plan({ question, lookups })))).plan;
+  const seed = await read("குறுவைக்கு விதை செலவு எவ்வளவு?", [row("accounts", { item: "seed" })]);
+  assert.equal(seed.lookups[0].season, "குறுவை");
+  const machines = await read(
+    "And for machines?",
+    [row("accounts", { item: "machinery" })],
+    "Kuruvai seed cost?",
+  );
+  assert.equal(machines.lookups[0].season, "kuruvai");
+  const both = await read("Did Kuruvai or Samba cost more?", [row("accounts")]);
+  assert.equal(both.lookups[0].season, null, "two seasons are left to the lookups");
+
+  const ahead = (n) => new Date(Date.parse(indianDate()) + n * 86400000).toISOString().slice(0, 10),
+    name = (n) => new Date(ahead(n)).toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
+  const days = await read(`Is ${name(3)} drier than ${name(2)}?`, [
+    row("weather", { measure: "rain", from: ahead(3), to: ahead(3) }),
+    row("weather", { measure: "rain", from: ahead(2), to: ahead(2) }),
+  ]);
+  assert.deepEqual(
+    days.lookups.map((r) => r.from),
+    [ahead(3), ahead(2)],
+  );
+
+  let asked;
+  const refused = await answer(
+    { question: "Will tomato rates crash next month?", language: "en", farm, userId: "u" },
+    {
+      ask: says(plan({ refuse: "price_forecast", lookups: [] })),
+      run: {},
+      planned: { market: async ({ product }) => ((asked = product), []) },
+    },
+  );
+  assert.equal(refused.boundary, "price_prediction");
+  assert.equal(asked, "Tomato");
+});
+
+test("a note takes the day it names, and nothing else becomes a note", async () => {
+  const yesterday = new Date(Date.parse(indianDate()) - 86400000).toISOString().slice(0, 10);
+  assert.equal(diaryDraft("Note 45 mm irrigation yesterday").date, yesterday);
+  assert.equal(diaryDraft("Record that I will spray tomorrow").date, indianDate());
+  assert.equal(diaryDraft("Add up everything I spent on Kuruvai"), null);
+  const remove = await answer(
+    { question: "Delete my Kuruvai season", language: "en", farm, userId: "u" },
+    { ask: says(plan({ kind: "note", lookups: [] })), run: {} },
+  );
+  assert.equal(remove.draft, null);
+  assert.match(remove.notice, /cannot change or delete/);
 });

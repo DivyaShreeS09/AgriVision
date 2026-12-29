@@ -1,4 +1,5 @@
 import { useLanguage } from "@/components/providers/Language";
+import { evidenceGrade } from "./zoneReading";
 import { daysSince, percent, type Preview } from "./satellitePreview";
 
 export default function FieldInsights({ scene, viewedAt }: { scene: Preview; viewedAt: number }) {
@@ -57,7 +58,7 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
       key: "EVI",
       title: text("Vegetation density signal", "தாவர அடர்த்திக் குறியீடு"),
       meaning: text(
-        "Provides another view of vegetation greenness and density.",
+        "Another measure of greenness that keeps responding where leaves are dense.",
         "தாவர பசுமை மற்றும் அடர்த்தியைப் புரிந்துகொள்ள உதவுகிறது.",
       ),
       action: text(
@@ -142,10 +143,15 @@ export default function FieldInsights({ scene, viewedAt }: { scene: Preview; vie
 
               {available && stat.valid_coverage < 0.5 && (
                 <p className="text-sm text-muted-foreground">
-                  {text(
-                    "Limited coverage. Avoid conclusions about the whole field.",
-                    "குறைந்த பரப்பு. முழு வயலைப் பற்றிய முடிவுகளைத் தவிர்க்கவும்.",
-                  )}
+                  {evidenceGrade(stat.valid_coverage, stat.valid_pixels) === "insufficient"
+                    ? text(
+                        "Almost none of the field was seen. This number describes a fragment, not the field.",
+                        "வயலின் மிகச் சிறிய பகுதி மட்டுமே தெரிந்தது. இந்த எண் அந்தத் துண்டை மட்டும் குறிக்கும்; முழு வயலை அல்ல.",
+                      )
+                    : text(
+                        "Limited coverage. Avoid conclusions about the whole field.",
+                        "குறைந்த பரப்பு. முழு வயலைப் பற்றிய முடிவுகளைத் தவிர்க்கவும்.",
+                      )}
                 </p>
               )}
             </article>

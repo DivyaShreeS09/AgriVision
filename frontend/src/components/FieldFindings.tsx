@@ -31,7 +31,7 @@ function word(
     (Number(v.cloudy)
       ? " " +
         text(
-          `Clouds hid the field on ${v.cloudy} later passes.`,
+          `Clouds hid the field on ${v.cloudy} later ${Number(v.cloudy) === 1 ? "pass" : "passes"}.`,
           `அதன் பிறகு வந்த ${v.cloudy} பதிவுகளில் மேகம் வயலை மறைத்தது.`,
         )
       : "");
@@ -239,7 +239,7 @@ function word(
       return {
         title: weak
           ? text("Thin green cover in the field", "வயலில் பசுமை குறைவாக உள்ளது")
-          : text("The field looks green", "வயல் பசுமையாக உள்ளது"),
+          : text(`The image showed ${band}`, `படத்தில் ${band} தெரிந்தது`),
         meaning: text(
           `Seen from space on ${day(v.date)}, the field had ${band} (${n(v.value, 2)} on a scale that tops out at 1).`,
           `${day(v.date)} செயற்கைக்கோள் படத்தில் வயலில் ${band} (அளவு ${n(v.value, 2)}; உச்சம் 1).`,
@@ -250,8 +250,8 @@ function word(
               "வெற்று நிலம், புதிய நடவு, அறுவடை முடிந்த நிலம் ஆகியவற்றில் இது இயல்பு. வளரும் பயிரில் சீரற்ற வளர்ச்சியைக் குறிக்கலாம்.",
             )
           : text(
-              "Plants are covering most of the soil, as a growing crop should.",
-              "வளரும் பயிரைப் போலச் செடிகள் மண்ணின் பெரும்பகுதியை மூடியுள்ளன.",
+              "Fields read in this range when leaves cover a good part of the ground. The number cannot tell the crop from weeds, or a healthy plant from a sick one.",
+              "இலைகள் நிலத்தின் கணிசமான பகுதியை மூடும்போது வயல்கள் இந்த அளவைக் காட்டும். பயிரையும் களையையும், நலமான செடியையும் நோயுற்ற செடியையும் இந்த எண்ணால் பிரித்துச் சொல்ல முடியாது.",
             ),
         limits: greenLimit,
         check: weak
@@ -315,7 +315,7 @@ function word(
           "நீங்கள் உள்ளிட்ட தேதிகளிலிருந்து கணக்கிடப்பட்டது; வயலில் பார்த்தது அல்ல.",
         ),
         check: text(
-          "If the crop looks ahead or behind, correct the dates in crop planning.",
+          "If the crop looks ahead or behind this, the dates in crop planning need correcting.",
           "பயிர் முன்னதாகவோ பின்தங்கியோ இருந்தால் பயிர்த் திட்டத்தில் தேதிகளைத் திருத்தவும்.",
         ),
       };
@@ -543,7 +543,7 @@ export default function FieldFindings({
   const label = {
     act: text("Needs a look", "பார்க்க வேண்டும்"),
     watch: text("Keep in mind", "கவனத்தில் கொள்ளவும்"),
-    ok: text("Nothing unusual in this image", "இப்படத்தில் வழக்கத்துக்கு மாறானது இல்லை"),
+    ok: text("Seen in the image", "படத்தில் தெரிந்தது"),
     info: text("Good to know", "தகவல்"),
   };
   return (

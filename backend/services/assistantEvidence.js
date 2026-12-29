@@ -414,7 +414,9 @@ async function accounts(ctx) {
       ];
     }
     if (!costs.length) return [say("no costs are recorded.", "செலவுப் பதிவு இல்லை."), ...evidence];
-    const split = groups.map(([name, amount]) => `${name} ${rupees(amount)}`).join(", ");
+    const total = costs.reduce((n, e) => n + e.amountPaise, 0),
+      perKg = a.harvestKg ? rupees(Math.round(total / a.harvestKg)) : null,
+      split = groups.map(([name, amount]) => `${name} ${rupees(amount)}`).join(", ");
     return [
       ...(row.measure === "largest"
         ? [
@@ -425,8 +427,8 @@ async function accounts(ctx) {
           ]
         : []),
       say(
-        `recorded costs ${rupees(costs.reduce((n, e) => n + e.amountPaise, 0))} (${split}). Recorded income ${rupees(a.receiptPaise)}.`,
-        `பதிவான செலவு ${rupees(costs.reduce((n, e) => n + e.amountPaise, 0))} (${split}). பதிவான வரவு ${rupees(a.receiptPaise)}.`,
+        `recorded costs ${rupees(total)} (${split}). Recorded income ${rupees(a.receiptPaise)}.${perKg ? ` That is ${perKg} of recorded cost for each kg harvested.` : ""}`,
+        `பதிவான செலவு ${rupees(total)} (${split}). பதிவான வரவு ${rupees(a.receiptPaise)}.${perKg ? ` அறுவடையான ஒவ்வொரு கிலோவுக்கும் பதிவான செலவு ${perKg}.` : ""}`,
       ),
       ...evidence,
     ];

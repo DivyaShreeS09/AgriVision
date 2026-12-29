@@ -185,7 +185,14 @@ function ChartTable({
 }
 
 export default function ScienceCharts({ daily, periods }: { daily: Row; periods: Row[] }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const day = useDay();
+  const month = (value: unknown) =>
+    new Intl.DateTimeFormat(language === "ta" ? "ta-IN" : "en-IN", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(String(value) + "-01T00:00:00Z"));
   const weather = Array.isArray(daily.time)
     ? daily.time.map((date, i) => ({
         date: String(date),
@@ -217,9 +224,9 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={weather}>
                 <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" minTickGap={35} />
+                <XAxis dataKey="date" minTickGap={35} tickFormatter={(value) => day(value)} />
                 <YAxis unit=" °C" />
-                <Tooltip />
+                <Tooltip labelFormatter={(value) => day(value)} />
                 <Legend />
                 <Line
                   type="linear"
@@ -247,7 +254,7 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
               t("sciMinimumTemperature") + " (°C)",
               t("sciMaximumTemperature") + " (°C)",
             ]}
-            rows={weather.map((row) => [row.date, row.minimum, row.maximum])}
+            rows={weather.map((row) => [day(row.date), row.minimum, row.maximum])}
           />
         </section>
       )}
@@ -259,9 +266,9 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={weather}>
                 <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" minTickGap={35} />
+                <XAxis dataKey="date" minTickGap={35} tickFormatter={(value) => day(value)} />
                 <YAxis unit=" mm" />
-                <Tooltip />
+                <Tooltip labelFormatter={(value) => day(value)} />
                 <Legend />
                 <Bar dataKey="rainfall" name={t("sciRainfall")} fill="var(--data-3)" />
                 <Bar dataKey="et0" name={t("sciReferenceET")} fill="var(--data-2)" />
@@ -272,7 +279,7 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
           <ChartTable
             title={t("sciRainET")}
             headings={[t("sciDate"), t("sciRainfall") + " (mm)", t("sciReferenceET") + " (mm)"]}
-            rows={weather.map((row) => [row.date, row.rainfall, row.et0])}
+            rows={weather.map((row) => [day(row.date), row.rainfall, row.et0])}
           />
         </section>
       )}
@@ -284,9 +291,9 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={vegetation}>
                 <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis dataKey="month" minTickGap={30} />
+                <XAxis dataKey="month" minTickGap={30} tickFormatter={month} />
                 <YAxis domain={[-1, 1]} />
-                <Tooltip />
+                <Tooltip labelFormatter={month} />
                 <Legend />
                 <Line type="linear" dataKey="ndvi" name="NDVI" stroke="var(--data-1)" connectNulls={false} />
                 <Line type="linear" dataKey="ndmi" name="NDMI" stroke="var(--data-3)" connectNulls={false} />
@@ -297,7 +304,7 @@ export default function ScienceCharts({ daily, periods }: { daily: Row; periods:
           <ChartTable
             title={t("sciVegetationTrends")}
             headings={[t("sciMonth"), "NDVI", "NDMI"]}
-            rows={vegetation.map((row) => [row.month, row.ndvi, row.ndmi])}
+            rows={vegetation.map((row) => [month(row.month), row.ndvi, row.ndmi])}
           />
         </section>
       )}

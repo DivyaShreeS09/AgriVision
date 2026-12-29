@@ -462,7 +462,7 @@ test("Isolated application workflows", async (t) => {
       assert.equal(data.simulation, true);
       assert.equal(data.regional_demand.status, "unavailable");
 
-      const rice = data.crops.find((row) => row.crop === "rice");
+      const rice = data.crops.find((row) => row.crop === "Rice");
 
       assert.ok(rice);
       assert.equal(rice.received_kg, 2);

@@ -1,6 +1,45 @@
-# Feature reference
+# Features and their status
 
-What each part of AgriVision does. The [README](../README.md) gives the short version.
+Every part of AgriVision, what it really is today, and where to check it. The [README](../README.md) gives the short version.
+
+## Status
+
+- **Live data**: works now on real measurements, forecasts or reports from the named provider.
+- **Your records**: works now on what the user enters. Nothing is estimated for them.
+- **Calculator**: a sum on the user's own figures. For learning and planning.
+- **Simulation**: the steps work, but nothing is sold and no money moves.
+- **Research**: results are published; no prediction is offered.
+- **Switched off**: did not pass its test.
+
+| Feature | Status | Depends on | Check it in |
+|---|---|---|---|
+| Field boundary, area and district | Your records | Map tiles for the background | `backend/tests/workflows.integration.test.js` |
+| Sentinel-2 and Landsat images and six indices | Live data | Element 84, Planetary Computer; cloud | [Satellite method](satellite-method.md) |
+| "Where to look" ranking | Live data, not yet tested on the ground | A mostly clear image | `frontend/tests/zones.test.mjs` |
+| Sentinel-1 radar | Live data | Planetary Computer | `ai-service/test_radar_grd.py` |
+| Seven-day forecast | Live data, modelled | Open-Meteo, then MET Norway | `ai-service/test_met_norway.py` |
+| Rainfall and temperature history | Live data, modelled | Open-Meteo ERA5 | `ai-service/test_climate_quality.py` |
+| Crop water need against rain | Live data, estimate | Forecast and planting date | `backend/tests/cropWater.test.js` |
+| Soil laboratory report | Your records | – | `backend/tests/planning.test.js` |
+| Soil map | Live data, 250 m estimate | ISRIC SoilGrids | `ai-service/test_provider_freshness.py` |
+| Crop calendar and suitability | Published reference with live climate | TNAU and FAO tables | `backend/tests/planning.test.js` |
+| Latest market prices | Live data, days old | AGMARKNET through a public API | `ai-service/test_commodity.py` |
+| Market archive to 28 September 2026 | Past records | – | `ai-service/test_foundation_integrity.py` |
+| Diary, costs, seasons, sensors, crop cases | Your records | – | `backend/tests/sessionTwo.integration.test.js` |
+| Farm plan and field checks | Live data and your records | The sources above | `backend/tests/farmTwin.integration.test.js` |
+| Ask AgriVision | Live data and your records | Cloudflare free allowance, then fixed rules | `backend/tests/assistantPlan.test.js` |
+| Speaking and listening | Browser feature | The browser's recogniser and voices | `frontend/tests/voice.mjs` |
+| Season margin, break-even, repayment example | Calculator | Figures the user enters | `backend/tests/workflows.integration.test.js` |
+| Marketplace, orders, traceability | Simulation | – | `backend/tests/supplyChain.test.js` |
+| Auctions | Simulation | – | `backend/tests/workflows.integration.test.js` |
+| Action rooms and meetings | Your records | – | `backend/tests/workflows.integration.test.js` |
+| Official alerts and scheme links | Live data; schemes are links with dated notes | SACHET | `backend/tests/planning.test.js` |
+| Email verification and password reset | Built, not available on the live site | A mail service | `backend/tests/workflows.integration.test.js` |
+| District yield | Research; past records shown | – | [Model research](research.md) |
+| Rice-leaf photographs | Research examples | – | [Model research](research.md) |
+| Paddy disease from a photo | Switched off | – | [Model research](research.md) |
+| Yield prediction | Switched off | – | [Model research](research.md) |
+| Credit score, lending, payments | Not offered | – | The loan routes answer 503 and the score route 410 |
 
 ## Intelligent Farm Management
 
@@ -35,7 +74,7 @@ Personalized Action Plan
 
 ## Satellite & Remote Sensing Intelligence
 
-AgriVision processes genuine publicly accessible satellite acquisitions rather than generating artificial vegetation measurements.
+AgriVision reads public satellite images. The calculation and its checks are described in the [satellite method](satellite-method.md).
 
 ### Supported satellite missions
 

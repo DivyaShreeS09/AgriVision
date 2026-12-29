@@ -17,7 +17,7 @@ import { cropInTamil } from "@/services/crops";
 import { useLanguage } from "@/components/providers/Language";
 import { useSession } from "@/components/providers/Session";
 import { Message, Workspace, actionClass, fieldClass } from "@/components/ui/Workspace";
-import FieldFindings from "@/components/FieldFindings";
+import FieldFindings, { useDay } from "@/components/FieldFindings";
 import type { BriefItem } from "@/hooks/useBrief";
 import FieldPicker from "@/components/ui/FieldPicker";
 import { ReadAloud, VoiceInput } from "@/components/Voice";
@@ -155,6 +155,7 @@ function Draft({ draft, farmId }: { draft: NonNullable<Answer["draft"]>; farmId:
   );
 }
 export default function Assistant() {
+  const day = useDay();
   const { text, language } = useLanguage(),
     farms = useApi<Farm[]>("/farms"),
     [selected, setSelected] = useState(""),
@@ -275,7 +276,7 @@ export default function Assistant() {
                         <ul>
                           {rows.map((f, i) => (
                             <li key={i}>
-                              <p>{f[language]}</p>
+                              <p>{f[language].replace(/\d{4}-\d{2}-\d{2}/g, (date) => day(date))}</p>
                               <small>
                                 {f.url ? (
                                   <a href={f.url} target="_blank" rel="noopener noreferrer">
@@ -284,7 +285,7 @@ export default function Assistant() {
                                 ) : (
                                   text(f.source, ownSources[f.source] || f.source)
                                 )}
-                                {f.time ? " · " + f.time.slice(0, 10) : ""}
+                                {f.time ? " · " + day(f.time) : ""}
                               </small>
                             </li>
                           ))}

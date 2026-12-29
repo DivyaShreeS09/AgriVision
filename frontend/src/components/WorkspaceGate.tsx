@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -90,8 +90,8 @@ const purposes: Record<string, { title: Pair; purpose: Pair; photo: string }> = 
 function DemoNotice() {
   const { text } = useLanguage();
   const router = useRouter();
-  // Lets the stylesheet leave out every control marked data-writes.
-  useEffect(() => {
+  // Lets the stylesheet leave out every control marked data-writes, before the first frame is drawn.
+  useLayoutEffect(() => {
     document.documentElement.dataset.demo = "";
     return () => {
       delete document.documentElement.dataset.demo;
@@ -102,8 +102,8 @@ function DemoNotice() {
       <p>
         <strong>{text("Read-only demo.", "பார்வைக்கு மட்டுமான மாதிரி.")}</strong>{" "}
         {text(
-          "The farmer, trader, diary, costs, orders and meetings are invented for this demo. Weather, satellite images and reported market prices are real. Forms that add or change records are left out.",
-          "விவசாயி, வணிகர், நாட்குறிப்பு, செலவுகள், ஆர்டர்கள், கூட்டங்கள் இந்த மாதிரிக்காக உருவாக்கப்பட்டவை. வானிலை, செயற்கைக்கோள் படங்கள், அறிக்கையிட்ட சந்தை விலைகள் உண்மையானவை. பதிவுகளைச் சேர்க்கும் அல்லது மாற்றும் படிவங்கள் காட்டப்படவில்லை.",
+          "People and farm records are invented. Weather, satellite images and market reports are real.",
+          "மனிதர்களும் வயல் பதிவுகளும் கற்பனை. வானிலை, செயற்கைக்கோள் படங்கள், சந்தை அறிக்கைகள் உண்மை.",
         )}
       </p>
       <div>

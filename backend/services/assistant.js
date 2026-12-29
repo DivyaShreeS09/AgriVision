@@ -166,16 +166,20 @@ function calculate(question) {
         ]),
   ];
 }
-// The note is the farmer's own wording. Nothing is saved until the farmer confirms it.
+/** The farmer's own wording, dated by the day it names if that is not in the future. Nothing is saved until confirmed. */
+const observation = (note, today = indianDate()) => {
+  const day = askedDay(note, today);
+  return { kind: "observation", date: day && day < today ? day : today, note };
+};
 function diaryDraft(question) {
   const m =
-    /^\s*(?:please\s+)?(?:record|note|add|save|log)(?:\s+(?:down|this|in (?:my|the) diary|to (?:my|the) diary|a diary (?:note|entry)))*(?:\s+that)?\s*[:,-]?\s+(.{3,500})$/is.exec(
+    /^\s*(?:please\s+)?(?:record|note|add(?! up\b)|save|log)(?:\s+(?:down|this|in (?:my|the) diary|to (?:my|the) diary|a diary (?:note|entry)))*(?:\s+that)?\s*[:,-]?\s+(.{3,500})$/is.exec(
       question,
     ) ||
     /^\s*(?:நாட்குறிப்பில்\s*(?:பதிவு செய்|எழுது|சேர்)\S*|குறித்துக்கொள்|பதிவு செய்)\s*[:,-]?\s*(.{3,500})$/s.exec(
       question,
     );
-  return m ? { kind: "observation", date: indianDate(), note: m[1].trim() } : null;
+  return m ? observation(m[1].trim()) : null;
 }
 // "What about tomorrow?" or "and in Salem?" only makes sense with the question before it.
 const followUp =
@@ -230,6 +234,10 @@ const wording = {
     en: "Ask about the weather, market prices, your diary, costs, harvests, soil, satellite images, crop choice, pests, storage, schemes or official alerts. To save a note, start with “Record that”.",
     ta: "வானிலை, சந்தை விலை, நாட்குறிப்பு, செலவு, அறுவடை, மண், செயற்கைக்கோள் படங்கள், பயிர்த் தேர்வு, பூச்சிகள், சேமிப்பு, திட்டங்கள், அதிகாரப்பூர்வ எச்சரிக்கைகள் பற்றிக் கேளுங்கள். குறிப்பைச் சேமிக்க “பதிவு செய்:” என்று தொடங்கவும்.",
   },
+  remove: {
+    en: "I cannot change or delete records. Open the farm diary to correct an entry yourself.",
+    ta: "பதிவுகளை என்னால் மாற்றவோ நீக்கவோ முடியாது. பண்ணை நாட்குறிப்பைத் திறந்து நீங்களே திருத்துங்கள்.",
+  },
   sum: {
     en: "I could not work this out from the numbers given and your records.",
     ta: "கொடுத்த எண்களையும் உங்கள் பதிவுகளையும் வைத்து இதைக் கணக்கிட முடியவில்லை.",
@@ -256,7 +264,9 @@ async function fromPlan(plan, base, { farm, season, userId, question, language }
     },
     say = (mode, notice) => ({ ...reply, mode, notice: notice[language] });
   if (plan.kind === "note")
-    return { ...reply, mode: "draft", draft: { kind: "observation", date: indianDate(), note: question } };
+    return /^\s*(please )?(delete|remove|erase)\b|நீக்கு|அழித்து/i.test(question)
+      ? say("unclear", wording.remove)
+      : { ...reply, mode: "draft", draft: observation(question) };
   if (plan.kind === "other") return { ...reply, mode: "out_of_scope" };
   if (plan.kind === "help" || plan.kind === "unclear") return say(plan.kind, wording[plan.kind]);
   if (plan.kind === "calculation") {
@@ -272,6 +282,8 @@ async function fromPlan(plan, base, { farm, season, userId, question, language }
     plan.lookups = (boundary?.tools || []).map((tool) => ({
       ...blank,
       tool,
+      // A refused price question still shows its own crop's reports, not the farm crop's.
+      crop: cropTools.has(tool) ? (otherProducts(question, farm)[0] ?? null) : null,
       season: null,
       activity: null,
       item: null,

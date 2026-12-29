@@ -44,7 +44,7 @@ export default function PaddyArrivals() {
   const [month, setMonth] = useState("");
   const [marketId, setMarketId] = useState("");
   const locale = text("en-IN", "ta-IN");
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const price = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "INR",
@@ -352,8 +352,8 @@ export default function PaddyArrivals() {
         </dl>
         <p className="text-sm">
           {text(
-            "Only reported days enter the median. Missing days are unknown. Arrivals measure produce brought to market. Actual sales and traded quantities are unavailable in this release.",
-            "பதிவான நாட்கள் மட்டுமே இடைநிலைக் கணக்கில் சேரும். பதிவு இல்லாத நாட்களின் வரத்து தெரியாது. சந்தைக்குக் கொண்டுவரப்பட்ட விளைபொருளின் அளவே வரத்து. உண்மையான விற்பனை மற்றும் பரிவர்த்தனை அளவுகள் இந்த வெளியீட்டில் இல்லை.",
+            "Only reported days enter the median. Missing days are unknown. Arrivals measure produce brought to market. Actual sales and traded quantities are not reported. Districts are named as in the source, which still lists some Ranipet markets under Vellore.",
+            "பதிவான நாட்கள் மட்டுமே இடைநிலைக் கணக்கில் சேரும். பதிவு இல்லாத நாட்களின் வரத்து தெரியாது. சந்தைக்குக் கொண்டுவரப்பட்ட விளைபொருளின் அளவே வரத்து. உண்மையான விற்பனை மற்றும் பரிவர்த்தனை அளவுகள் இந்த வெளியீட்டில் இல்லை. மாவட்டப் பெயர்கள் மூலப் பதிவில் உள்ளபடியே உள்ளன; சில ராணிப்பேட்டைச் சந்தைகள் அங்கு வேலூரின் கீழ் உள்ளன.",
           )}
         </p>
         <p className="text-sm">

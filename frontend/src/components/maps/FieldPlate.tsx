@@ -138,10 +138,15 @@ function ZoneNote({ image }: { image: BriefImage }) {
               `Greenness is even here: most of the field reads ${low} to ${high}. No part stands out in this image, so the greenness map is shown.`,
               `இங்கு பசுமை சீராக உள்ளது: வயலின் பெரும்பகுதி ${low} முதல் ${high} வரை. இந்தப் படத்தில் எந்தப் பகுதியும் தனித்துத் தெரியவில்லை; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
             )
-          : text(
-              `Only ${image.indices.NDVI.valid_pixels} clear pixels cover this field. That is too few to compare its parts, so the greenness map is shown.`,
-              `இந்த வயலில் ${image.indices.NDVI.valid_pixels} தெளிவான படப்புள்ளிகள் மட்டுமே உள்ளன. பகுதிகளை ஒப்பிட இது போதாது; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
-            )}
+          : reading.kind === "partial"
+            ? text(
+                `Clouds hid ${hidden}% of the field. Ranking only the part that shows would mislead, so the greenness map is shown.`,
+                `வயலின் ${hidden}% மேகத்தால் மறைந்துள்ளது. தெரியும் பகுதியை மட்டும் வரிசைப்படுத்தினால் தவறான எண்ணம் தரும்; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
+              )
+            : text(
+                `Only ${image.indices.NDVI.valid_pixels} clear pixels cover this field. That is too few to compare its parts, so the greenness map is shown.`,
+                `இந்த வயலில் ${image.indices.NDVI.valid_pixels} தெளிவான படப்புள்ளிகள் மட்டுமே உள்ளன. பகுதிகளை ஒப்பிட இது போதாது; எனவே பசுமை வரைபடம் காட்டப்படுகிறது.`,
+              )}
       </span>
     );
   return (

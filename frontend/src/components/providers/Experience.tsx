@@ -46,12 +46,7 @@ export default function ExperienceControl() {
         <option value="farmer">{text("Farmer view", "விவசாயி பார்வை")}</option>
         <option value="professional">{text("Professional view", "நிபுணர் பார்வை")}</option>
       </select>
-      <span>
-        {text(
-          "Both views use the same records. Scientific detail remains available.",
-          "இரு காட்சிகளும் ஒரே பதிவுகளைப் பயன்படுத்துகின்றன. அறிவியல் விவரங்கள் தொடர்ந்து கிடைக்கும்.",
-        )}
-      </span>
+      <span>{text("Same records, more or less detail.", "ஒரே பதிவுகள்; விவரத்தின் அளவு மட்டும் மாறும்.")}</span>
     </label>
   );
 }

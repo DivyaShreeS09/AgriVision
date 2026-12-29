@@ -14,6 +14,9 @@ import type { FarmOverlay } from "./FarmMap";
 
 import FieldInsights from "./FieldInsights";
 import SceneRecord from "./SceneRecord";
+import CoverageNote from "./CoverageNote";
+import { evidenceGrade } from "./zoneReading";
+import { useDay } from "@/components/FieldFindings";
 import {
   currentPreview,
   daysSince,
@@ -24,6 +27,9 @@ import {
   type Preview,
 } from "./satellitePreview";
 
+const grade = (scene: Preview) =>
+  evidenceGrade(scene.indices.NDVI?.valid_coverage, scene.indices.NDVI?.valid_pixels);
+const sensorNames: Record<string, string> = { "sentinel-2": "Sentinel-2", landsat: "Landsat 8/9" };
 const FarmMap = dynamic(() => import("./FarmMap"), { ssr: false });
 const layerMeaning: Record<string, [string, string]> = {
   RGB: [
@@ -126,6 +132,7 @@ export default function SatelliteWorkspace({ farm }: { farm: Farm }) {
 
 function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
   const { text, language } = useLanguage();
+  const day = useDay();
   const path = previewPath(farm._id);
   const request = useApi<Preview[]>(range ? path + "?" + range : path);
   const [sensor, setSensor] = useState("");
@@ -155,7 +162,6 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
   const images = useSavedImages(previewPath(farm._id));
-  const attempted = useRef(false);
   const cursor = olderCursor === undefined ? request.nextCursor : olderCursor;
   const previews = [...new Map([...(request.data ?? []), ...older].map((item) => [item.id, item])).values()];
   const scenes = previews
@@ -166,6 +172,8 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
 
   const scene =
     scenes.find((item) => item.id === selection) ??
+    // Open on the newest image that shows enough of the field, not on a newer one that is almost all cloud.
+    scenes.find((item) => usableLayers(item).includes(layer) && grade(item) === "adequate") ??
     scenes.find((item) => usableLayers(item).includes(layer)) ??
     scenes[0];
 
@@ -190,9 +198,14 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
             item.sensor !== scene.sensor && scenes.filter((other) => other.sensor === item.sensor).length > 1,
         )?.sensor
       : undefined;
+  // Two dates are put into one sentence only when both images show enough of the field.
+  const previous = comparison ?? earlier.find((item) => grade(item) === "adequate");
   const meaning = layerMeaning[activeLayer],
     now = scene?.indices[activeLayer]?.mean,
-    before = (comparison ?? earlier[0])?.indices[activeLayer]?.mean;
+    before =
+      scene && previous && grade(scene) === "adequate" && grade(previous) === "adequate"
+        ? previous.indices[activeLayer]?.mean
+        : undefined;
 
   async function loadEarlier() {
     if (!cursor || olderBusy) return;
@@ -314,27 +327,6 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
     }
   }
 
-  useEffect(() => {
-    if (range || request.loading || request.error || !request.data || attempted.current) return;
-
-    attempted.current = true;
-
-    if (request.nextCursor || request.data.some((item) => currentPreview(item) && hasImagery(item))) return;
-
-    const controller = new AbortController();
-
-    const timer = window.setTimeout(() => {
-      void recoverImagery(controller.signal);
-    }, 0);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-      attempted.current = false;
-    };
-    // Run initial recovery once per mounted farm workspace.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [request.loading, request.error, request.data]);
   const sceneImage = scene && activeLayer ? images.get(scene, activeLayer) : undefined;
   const comparisonImage = comparison && activeLayer ? images.get(comparison, activeLayer) : undefined;
   usePrefetch(
@@ -496,7 +488,8 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
                   {!scene && <option value="">{text("No saved acquisition", "சேமித்த பதிவு இல்லை")}</option>}
                   {scenes.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.acquired_at.slice(0, 10)} · {item.sensor} · {item.item_id}
+                      {day(item.acquired_at)} · {sensorNames[item.sensor] ?? item.sensor} ·{" "}
+                      {text("field seen", "வயல் தெரிந்தது")} {percent(item.indices.NDVI?.valid_coverage ?? 0)}
                     </option>
                   ))}
                 </select>
@@ -599,7 +592,7 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
                 </span>
                 <span className="vision-acquisition-short">{text("Selected", "தேர்வு")}</span>
                 <time dateTime={scene.acquired_at} title={acquisitionTime(scene)}>
-                  {scene.acquired_at.slice(0, 16).replace("T", " ")} UTC
+                  {day(scene.acquired_at)} · {sensorNames[scene.sensor] ?? scene.sensor}
                 </time>
               </h3>
             )}
@@ -621,7 +614,7 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
                 <span className="vision-acquisition-long">{text("Earlier acquisition", "முந்தைய பதிவு")}</span>
                 <span className="vision-acquisition-short">{text("Earlier", "முந்தைய")}</span>
                 <time dateTime={comparison.acquired_at} title={acquisitionTime(comparison)}>
-                  {comparison.acquired_at.slice(0, 16).replace("T", " ")} UTC
+                  {day(comparison.acquired_at)} · {sensorNames[comparison.sensor] ?? comparison.sensor}
                 </time>
               </h3>
               <FarmMap
@@ -707,6 +700,7 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
             )}
           </div>
         )}
+        {scene && <CoverageNote scene={scene} />}
         {age !== null && age > 30 && (
           <p role="status" className="vision-stale">
             {text(
@@ -732,11 +726,10 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
                   aria-hidden="true"
                   style={{ ["--cover" as string]: percent(item.indices.NDVI?.valid_coverage ?? 0) }}
                 />
-                <time dateTime={item.acquired_at}>{item.acquired_at.slice(0, 10)}</time>
-                <span>{item.sensor}</span>
+                <time dateTime={item.acquired_at}>{day(item.acquired_at)}</time>
+                <span>{sensorNames[item.sensor] ?? item.sensor}</span>
                 <span>
-                  {text("NDVI usable coverage", "NDVI பயன்படும் பரப்பு")}{" "}
-                  {percent(item.indices.NDVI?.valid_coverage)}
+                  {text("Field seen", "தெரிந்த பரப்பு")} {percent(item.indices.NDVI?.valid_coverage)}
                 </span>
               </button>
             ))}
@@ -838,12 +831,12 @@ function SatelliteMaps({ farm, range }: { farm: Farm; range: string }) {
                   {" "}
                   {Math.abs(now - before) < 0.05
                     ? text(
-                        `That is about the same as ${acquisitionTime(comparison ?? earlier[0]).split(",")[0]}.`,
-                        `இது ${acquisitionTime(comparison ?? earlier[0]).split(",")[0]} அளவுக்கு ஏறக்குறைய சமம்.`,
+                        `That is about the same as ${day(previous!.acquired_at)}.`,
+                        `இது ${day(previous!.acquired_at)} அளவுக்கு ஏறக்குறைய சமம்.`,
                       )
                     : text(
-                        `That is ${Math.abs(now - before).toFixed(2)} ${now > before ? "higher" : "lower"} than ${acquisitionTime(comparison ?? earlier[0]).split(",")[0]}.`,
-                        `${acquisitionTime(comparison ?? earlier[0]).split(",")[0]} அளவைவிட ${Math.abs(now - before).toFixed(2)} ${now > before ? "அதிகம்" : "குறைவு"}.`,
+                        `That is ${Math.abs(now - before).toFixed(2)} ${now > before ? "higher" : "lower"} than ${day(previous!.acquired_at)}.`,
+                        `${day(previous!.acquired_at)} அளவைவிட ${Math.abs(now - before).toFixed(2)} ${now > before ? "அதிகம்" : "குறைவு"}.`,
                       )}
                 </>
               )}

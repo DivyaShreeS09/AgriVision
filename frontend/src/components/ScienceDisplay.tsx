@@ -1,7 +1,9 @@
 import { useLanguage } from "@/components/providers/Language";
 import { translateScientific } from "@/services/scientificMessages";
+import { ago } from "@/services/dates";
 import type { ScienceResult } from "@/services/types";
 import { useDay } from "@/components/FieldFindings";
+import { useExperience } from "@/components/providers/Experience";
 import ScienceCharts from "@/components/ScienceCharts";
 import WeatherHourTable from "@/components/WeatherHourTable";
 import SoilIntelligence from "@/components/SoilIntelligence";
@@ -15,9 +17,22 @@ const obj = (value: unknown): Record<string, unknown> =>
 const list = (value: unknown) => (Array.isArray(value) ? value.map(obj) : []);
 const indices = ["NDVI", "NDWI", "NDMI", "NDBI", "EVI", "SAVI"];
 
+/** SoilGrids codes in words. */
+const soilNames: Record<string, [string, string]> = {
+  phh2o: ["pH (in water)", "pH (நீரில்)"],
+  soc: ["Organic carbon", "கரிம கார்பன்"],
+  clay: ["Clay", "களிமண்"],
+  sand: ["Sand", "மணல்"],
+  silt: ["Silt", "வண்டல்"],
+  nitrogen: ["Total nitrogen", "மொத்த நைட்ரஜன்"],
+  cec: ["Cation exchange capacity", "நேரயனி பரிமாற்றத் திறன்"],
+  bdod: ["Bulk density", "மண் அடர்த்தி"],
+};
+
 export default function ScienceDisplay({ data }: { data: ScienceResult | null }) {
   const { language, t } = useLanguage();
   const day = useDay();
+  const mode = useExperience();
   const number = (value: unknown, places = 2) =>
     typeof value === "number" && Number.isFinite(value) ? value.toFixed(places) : t("sciNotReported");
   const label = (value: unknown) => (typeof value === "string" ? value : t("sciNotReported"));
@@ -111,8 +126,8 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
       {rainfallWindows.length > 0 && (
         <section className="space-y-2">
           <p>
-            {text("Completed months through", "முடிவடைந்த மாதங்களின் கடைசித் தேதி")} {label(data.end_date)} · UTC
-            · ERA5 0.25°
+            {text("Completed months through", "முடிவடைந்த மாதங்களின் கடைசித் தேதி")} {day(data.end_date)} · UTC ·
+            ERA5 0.25°
           </p>
           <p className="text-sm">
             {text(
@@ -124,7 +139,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
             {rainfallWindows.map((window) => (
               <div key={String(window.months)} className="border-b border-border py-2">
                 <dt className="font-semibold">
-                  {number(window.months, 0)} {text("months", "மாதங்கள்")} · {label(window.start_date)}
+                  {number(window.months, 0)} {text("months", "மாதங்கள்")} · {day(window.start_date)}
                 </dt>
                 <dd>
                   {window.status === "available" ? (
@@ -168,14 +183,15 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
         <p className="text-sm">
           {language === "ta" ? "மூலத்திலிருந்து பெறப்பட்ட நேரம்" : "Provider retrieval"}{" "}
           {new Date(data.retrieved_at).toLocaleString(language === "ta" ? "ta-IN" : "en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short",
             timeZone: "Asia/Kolkata",
           })}{" "}
           IST
           {data.cache_hit === true && typeof data.cache_age_seconds === "number" && (
             <>
               {" "}
-              · {language === "ta" ? "ஏற்றும்போது சேமித்த தரவு" : "Cached at load"}{" "}
-              {Math.floor(data.cache_age_seconds / 60)} min
+              · {language === "ta" ? "சேமித்த பிரதி," : "Saved copy,"} {ago(data.cache_age_seconds, language)}
             </>
           )}
         </p>
@@ -201,7 +217,8 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
             ))}
           </div>
           <p className="text-sm">
-            {text("Model time", "மாதிரி நேரம்")} {label(currentWeather.time)} · {calendar}.{" "}
+            {text("Model time", "மாதிரி நேரம்")} {day(currentWeather.time)},{" "}
+            {label(currentWeather.time).slice(11, 16)} · {calendar}.{" "}
             {text(
               "Grid-based estimates, not on-farm measurements.",
               "இவை கட்டப் பகுதி மாதிரி மதிப்பீடுகள். நேரடி வயல் அளவீடுகள் அல்ல.",
@@ -420,7 +437,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
               {index} {text("latest usable observation", "பயன்படுத்தக்கூடிய சமீபத்திய பதிவு")}
             </h3>
             <p>
-              {number(latest.value, 3)} · {label(latest.date)} ·{" "}
+              {number(latest.value, 3)} · {day(latest.date)} ·{" "}
               {text("Valid coverage", "பயன்பாட்டுக்குரிய பரப்பு")}{" "}
               {typeof latest.coverage === "number"
                 ? number(latest.coverage * 100, 1) + "%"
@@ -430,8 +447,8 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
             </p>
             {obj(summary.change).previous_date !== undefined && (
               <p>
-                {text("Change since", "பின்வரும் தேதியிலிருந்து மாற்றம்")}{" "}
-                {label(obj(summary.change).previous_date)}: {number(obj(summary.change).difference, 3)}.
+                {text("Change since", "பின்வரும் தேதியிலிருந்து மாற்றம்")} {day(obj(summary.change).previous_date)}
+                : {number(obj(summary.change).difference, 3)}.
               </p>
             )}
             <p>
@@ -579,9 +596,9 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
                 </tr>
               </thead>
               <tbody>
-                {dailyDates.map((day, i) => (
-                  <tr key={String(day)}>
-                    <th scope="row">{label(day)}</th>
+                {dailyDates.map((date, i) => (
+                  <tr key={String(date)}>
+                    <th scope="row">{day(date)}</th>
                     {[
                       "temperature_2m_min",
                       "temperature_2m_max",
@@ -632,7 +649,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
               {typeof period.retrieved_at === "string" && (
                 <p className="text-sm text-muted-foreground">
                   {language === "ta" ? "மூலத்திலிருந்து பெற்ற நேரம்" : "Provider retrieval"}:{" "}
-                  {period.retrieved_at}
+                  {day(period.retrieved_at)}
                   {period.cache_hit === true ? (language === "ta" ? " · சேமித்த தரவு" : " · cached") : ""}
                 </p>
               )}
@@ -653,8 +670,10 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
         <div>
           <p>
             {text("SoilGrids modeled texture", "SoilGrids மண் அமைப்பு மதிப்பீடு")}:{" "}
-            {texture.status === "available" ? tr(label(texture.class)) : tr(label(texture.reason))}.{" "}
-            {text("Grid resolution", "கட்டத் தரவின் இடைவெளி")} {number(data.resolution_m, 0)} m.
+            {texture.status === "available"
+              ? tr(label(texture.class).toLowerCase())
+              : tr(label(texture.reason))}
+            . {text("Grid resolution", "கட்டத் தரவின் இடைவெளி")} {number(data.resolution_m, 0)} m.
           </p>
           <DataTableRegion label={text("Soil values by depth", "ஆழம் வாரியான மண் மதிப்புகள்")}>
             <table className={tableClass}>
@@ -683,7 +702,11 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
               <tbody>
                 {properties.map((row) => (
                   <tr key={String(row.property) + String(row.depth)}>
-                    <th scope="row">{tr(label(row.property))}</th>
+                    <th scope="row">
+                      {text(
+                        ...(soilNames[String(row.property)] ?? [label(row.property), label(row.property)]),
+                      )}
+                    </th>
                     <td>{label(row.depth)}</td>
                     <td>{label(row.unit)}</td>
                     <td>{number(row.mean)}</td>
@@ -696,7 +719,7 @@ export default function ScienceDisplay({ data }: { data: ScienceResult | null })
           </DataTableRegion>
         </div>
       )}
-      {data.status === "available" && (
+      {mode === "professional" && data.status === "available" && (
         <details>
           <summary>{t("evidenceDetails")}</summary>
           <pre className="text-xs max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-background/70 p-4">

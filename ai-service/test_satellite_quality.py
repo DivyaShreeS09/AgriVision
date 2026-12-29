@@ -1,11 +1,11 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
 import numpy as np
 from forecasting import forecast
 from satellite import CATALOG, discover
-from schemas import GrowthForecastRequest, SatelliteSearch
+from schemas import GrowthForecastRequest, SatelliteSearch, india_today
 from science import indices, summarize
 
 
@@ -23,6 +23,12 @@ class SatelliteQualityTests(unittest.TestCase):
             "properties": {"eo:cloud_cover": 10, "datetime": day},
             "geometry": geometry or self.geometry,
         }
+
+    def test_search_accepts_today_in_india_but_not_tomorrow(self):
+        today = india_today()
+        SatelliteSearch(geometry=self.geometry, start_date=today, end_date=today)
+        with self.assertRaises(ValueError):
+            SatelliteSearch(geometry=self.geometry, start_date=today, end_date=today + timedelta(days=1))
 
     def test_catalog_pagination_deduplication_and_utc_filter(self):
         early = self.item("early", "2025-02-01T00:05:00Z")

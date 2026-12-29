@@ -10,7 +10,7 @@ import LanguageControl, { useLanguage } from "@/components/providers/Language";
 import CommandDeck from "./CommandDeck";
 import { translateNotification } from "@/services/messages";
 import { Message } from "@/components/ui/Workspace";
-import { Bell } from "lucide-react";
+import { Bell, UserRound } from "lucide-react";
 
 type Notification = {
   _id: string;
@@ -87,7 +87,8 @@ export default function Navbar() {
         </button>
       )}
       <Link href={!user ? "/login" : user.demo ? "/register" : "/settings"} className="vision-tool">
-        <span className="block max-w-28 truncate">
+        <UserRound size={18} aria-hidden="true" className="sm:hidden" />
+        <span className="sr-only sm:not-sr-only sm:block sm:max-w-48 sm:truncate">
           {!user
             ? text("Sign in", "உள்நுழைக")
             : user.demo

@@ -7,7 +7,7 @@
 
 **Satellite, weather, soil and market evidence for one farm field, in Tamil and English.**
 
-[**Open the live site**](https://agrivision-tn.vercel.app/) · [Features](docs/features.md) · [Architecture](docs/architecture.md) · [Model research](docs/research.md) · [Run it yourself](docs/setup.md)
+[**Open the live site**](https://agrivision-tn.vercel.app/) · [Case study](docs/case-study.md) · [Features and status](docs/features.md) · [Satellite method](docs/satellite-method.md) · [Test results](docs/testing.md) · [Run it yourself](docs/setup.md)
 
 </div>
 
@@ -20,6 +20,8 @@
 A farmer in Tamil Nadu who wants to know which part of a field to walk first, whether rain is coming, or what paddy fetched yesterday has to look in several places. Most of them are in English, and few say how old or how certain their numbers are.
 
 AgriVision puts those answers on one page for one field. Every figure carries its source and date. When data is missing or too weak to use, the page says so.
+
+Services such as Plantix, Fasal and EOSDA already offer some of these parts, often with more data. What AgriVision adds is putting them together for one field in Tamil and English, and refusing to show results the evidence does not support. The [comparison](docs/comparison.md) lists the sources.
 
 ## What it does
 
@@ -70,17 +72,19 @@ flowchart LR
 
 A disease model that is right nine times in ten on its own photographs, and one time in three on other people's, would mislead the people who rely on it. The method and full figures are in [model research](docs/research.md).
 
-**Satellite measurements are not treated as diagnoses.** Greenness can show that one corner differs. It cannot say why. Each finding gives something to check on foot.
+**Satellite measurements are checked, and are not treated as diagnoses.** A second implementation, written without the application's processing code, gives the same six indices on 20 real scenes and on made-up fields with cloud, mixed pixels and missing bands. That proves the arithmetic. It says nothing about the crop, so each finding gives something to check on foot. See [satellite method](docs/satellite-method.md).
+
+**Failures are planned for.** Tests cut downloads short, damage images and stop the database. The page then shows a dated saved copy or a reason, never an invented value. See [test results](docs/testing.md).
 
 **The demo is read-only on the server, too.** The interface hides forms that change records, and the API refuses every such request from a demo session. Sample listings and auctions are kept out of what registered users see.
 
 ## What this is not
 
-- It is a portfolio and research project with no claim of farmer adoption. No field trial has been run.
+- It is a portfolio and research project with no claim of farmer adoption. No field trial has been run; the [protocol and bilingual forms](docs/field-trial.md) are ready.
 - It gives no diagnosis, pesticide dose, loan decision, or price or yield prediction.
 - Weather and soil-map values are model estimates for an area, not readings from the field.
 - Assistant accuracy has been measured only on question sets written for this project, so no accuracy figure is claimed.
-- Speech uses the browser's own recogniser. Support and quality vary by browser, and mixed Tamil–English speech is recognised less reliably than either language alone.
+- Speech uses the browser's own recogniser. In small tests it got about 7% of words wrong in short farm questions read by a computer voice, 39% when Tamil and English were mixed, and 54% in general Tamil sentences read by people.
 - The Tamil text has not been reviewed by an independent native-speaking agronomist.
 - The live site has no email sender, so password reset links cannot be sent.
 
@@ -101,7 +105,7 @@ git clone https://github.com/DivyaShreeS09/AgriVision.git
 
 ## Next steps
 
-1. A supervised trial with farmers, starting with whether "Where to look" saves a walk.
+1. The [field trial](docs/field-trial.md), starting with whether "Where to look" points at something real.
 2. Expert-labelled leaf photographs from Tamil Nadu fields, before the disease model is reconsidered.
 3. Village-level yield records with permission to use them.
 4. Review of the Tamil by a native-speaking agronomist.

@@ -32,7 +32,7 @@ function standInSpeech() {
       getVoices: () => window.voices,
       speak(utterance) {
         window.current = utterance;
-        window.spoken.push({ text: utterance.text, rate: utterance.rate });
+        window.spoken.push({ text: utterance.text, rate: utterance.rate, voice: utterance.voice?.name });
       },
       cancel() {
         const utterance = window.current;
@@ -48,7 +48,7 @@ const answer = {
   notice: null,
   facts: [
     {
-      en: "Rain of 12 mm is forecast.",
+      en: "Rain of 12 mm is forecast on 2025-02-10.",
       ta: "மழை 12 மி.மீ. எதிர்பார்க்கப்படுகிறது.",
       source: "Weather",
       time: "2025-02-10",
@@ -152,7 +152,7 @@ export async function voiceAcceptance(signedIn, origin) {
   assert.equal((await spoken()).length, 0, "Nothing plays before the person asks for it");
   await button("Listen").click();
   await button("Pause").waitFor();
-  assert.equal((await spoken())[0].text, answer.facts[0].en);
+  assert.equal((await spoken())[0].text, "Rain of 12 mm is forecast on 10 Feb 2025.");
   await page.evaluate(() => window.current.onend());
   await button("Pause").click();
   await button("Continue").click();
@@ -161,7 +161,7 @@ export async function voiceAcceptance(signedIn, origin) {
   await page.getByLabel("Speed").selectOption("1.25");
   assert.equal((await spoken()).at(-1).rate, 1.25);
   await button("From the start").click();
-  assert.equal((await spoken()).at(-1).text, answer.facts[0].en);
+  assert.equal((await spoken()).at(-1).text, "Rain of 12 mm is forecast on 10 Feb 2025.");
   await button("Stop").click();
   await button("Listen").waitFor();
 
@@ -169,7 +169,7 @@ export async function voiceAcceptance(signedIn, origin) {
     window.voices = [];
   });
   await button("Listen").click();
-  await page.getByText("No English voice is available").waitFor();
+  await page.getByText("This browser has no English voice").waitFor();
   const before = await page.evaluate(() => {
     window.voices = [{ lang: "en-IN", localService: false }];
     return window.spoken.length;
@@ -179,6 +179,18 @@ export async function voiceAcceptance(signedIn, origin) {
   assert.equal((await spoken()).length, before, "An online voice needs a separate choice");
   await button("Use the online voice").click();
   await button("Pause").waitFor();
+  await button("Stop").click();
+
+  // Chrome answers with an empty list first and announces its voices a moment later.
+  await page.evaluate(() => {
+    window.voices = [];
+    setTimeout(() => {
+      window.voices = [{ lang: "en-IN", localService: true, name: "Late" }];
+    }, 400);
+  });
+  await button("Listen").click();
+  await button("Pause").waitFor();
+  assert.equal((await spoken()).at(-1).voice, "Late", "Voices that load late are used");
   await context.close();
-  console.log("PASS read-aloud controls, missing voice and online voice choice");
+  console.log("PASS read-aloud controls, missing, late and online voices");
 }

@@ -81,7 +81,6 @@ export default function FarmIntelligence({
   district: string;
   farm?: Farm;
 }) {
-  const [showSpatial, setShowSpatial] = useState(false);
   const [spatialRevision, setSpatialRevision] = useState(0);
   const { brief, checking, error: briefError, reload } = useBrief(farmId);
   const vegetation = brief?.items.filter((item) => item.category === "vegetation") ?? [];
@@ -285,7 +284,7 @@ export default function FarmIntelligence({
         ))}
       </nav>
 
-      {farm && (tab === "overview" || (tab === "satellite" && !showSpatial)) && (
+      {farm && tab === "overview" && (
         <section
           className="vision-observatory"
           aria-label={text("Newest clear image of this field", "இந்த வயலின் சமீபத்திய தெளிவான படம்")}
@@ -305,14 +304,7 @@ export default function FarmIntelligence({
                     )}
               </p>
             )}
-            <button
-              className={tab === "satellite" ? actionClass : quietActionClass}
-              type="button"
-              onClick={() => {
-                setTab("satellite");
-                setShowSpatial(true);
-              }}
-            >
+            <button className={quietActionClass} type="button" onClick={() => setTab("satellite")}>
               {text("Open satellite imagery", "செயற்கைக்கோள் படங்களைத் திறக்கவும்")}
             </button>
           </div>
@@ -389,9 +381,7 @@ export default function FarmIntelligence({
         {tab === "overview" && farmId && <CropPhotoCheck farmId={farmId} />}
       </div>
 
-      {tab === "satellite" && farm && showSpatial && (
-        <SatelliteWorkspace key={farmId + ":" + spatialRevision} farm={farm} />
-      )}
+      {tab === "satellite" && farm && <SatelliteWorkspace key={farmId + ":" + spatialRevision} farm={farm} />}
 
       {tab === "satellite" && farm && !records && (
         <button type="button" className={quietActionClass} onClick={() => setOpenRecords(true)}>
