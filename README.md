@@ -25,7 +25,7 @@ An evidence-driven agricultural intelligence platform integrating remote sensing
 
 </div>
 
-![AgriVision — Agricultural Intelligence Platform](docs/screenshots/landing-evidence.webp)
+![AgriVision — Agricultural Intelligence Platform](docs/screenshots/landing-hero.webp)
 
 > A satellite can observe an entire field. A farmer understands what happens within it. AgriVision connects these perspectives to support more informed agricultural decisions.
 
